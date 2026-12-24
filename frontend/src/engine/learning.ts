@@ -1,25 +1,30 @@
 import { toHiragana } from 'wanakana';
 import { Stage, WordEntry, WordProgress } from '../types';
 
+const PROMOTION_STREAK = 3;
+const DEMOTION_MISS_STREAK = 2;
+const DISTRACTOR_COUNT = 3;
+
 export function defaultProgress(): WordProgress {
-  return { stage: 1, streak: 0, missStreak: 0 };
+  return { stage: Stage.MultipleChoice, streak: 0, missStreak: 0 };
 }
 
 export function recordAnswer(progress: WordProgress, correct: boolean): WordProgress {
   if (correct) {
-    if (progress.stage === 4) {
-      return { stage: 4, streak: 0, missStreak: 0 };
+    if (progress.stage === Stage.Mastered) {
+      return { stage: Stage.Mastered, streak: 0, missStreak: 0 };
     }
     const nextStreak = progress.streak + 1;
-    if (nextStreak >= 3) {
+    if (nextStreak >= PROMOTION_STREAK) {
       return { stage: (progress.stage + 1) as Stage, streak: 0, missStreak: 0 };
     }
     return { stage: progress.stage, streak: nextStreak, missStreak: 0 };
   }
 
   const nextMiss = progress.missStreak + 1;
-  if (nextMiss >= 2) {
-    const nextStage = progress.stage > 1 ? ((progress.stage - 1) as Stage) : 1;
+  if (nextMiss >= DEMOTION_MISS_STREAK) {
+    const nextStage =
+      progress.stage > Stage.MultipleChoice ? ((progress.stage - 1) as Stage) : Stage.MultipleChoice;
     return { stage: nextStage, streak: 0, missStreak: 0 };
   }
   return { stage: progress.stage, streak: 0, missStreak: nextMiss };
@@ -44,7 +49,7 @@ export function buildChoices(target: WordEntry, pool: WordEntry[]): WordEntry[] 
     }
     seenRu.add(candidate.ru);
     distractors.push(candidate);
-    if (distractors.length === 3) {
+    if (distractors.length === DISTRACTOR_COUNT) {
       break;
     }
   }
@@ -101,7 +106,7 @@ export function pickNextWord(
 
   const nonMastered = words
     .map((word) => ({ word, progress: progressMap[word.id] ?? defaultProgress() }))
-    .filter(({ progress }) => progress.stage < 4)
+    .filter(({ progress }) => progress.stage < Stage.Mastered)
     .sort((a, b) => a.progress.stage - b.progress.stage || a.progress.streak - b.progress.streak);
 
   if (nonMastered.length > 0) {

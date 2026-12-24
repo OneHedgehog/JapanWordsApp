@@ -1,6 +1,9 @@
 schema: spec-driven
 skillsScope: project
 
+context: |
+  Use descriptive enums or named constants instead of raw magic numbers or literals (e.g., `Stage.Mastered` instead of `4`, `PROMOTION_STREAK` instead of `3`).
+
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.
 # Include constraints an agent cannot infer by reading the code.

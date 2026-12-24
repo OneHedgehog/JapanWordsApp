@@ -7,7 +7,7 @@ Defines the per-word mastery state machine, answer evaluation rules for multiple
 ## ADDED Requirements
 
 ### Requirement: Per-word stage progression and demotion
-The system SHALL track each word independently across four stages (Stage 1: Multiple Choice, Stage 2: Romaji Typing, Stage 3: Japanese Pronunciation, Stage 4: Mastered). Three consecutive correct answers MUST promote a word by one stage and reset its streak. A wrong answer MUST reset its streak to zero; two consecutive wrong answers MUST demote a word by one stage when above Stage 1 and reset its miss streak.
+The system SHALL track each word independently across four named `Stage` enum values (`Stage.MultipleChoice = 1`, `Stage.RomajiTyping = 2`, `Stage.JapanesePronunciation = 3`, `Stage.Mastered = 4`), using named constants for progression and demotion thresholds (`PROMOTION_STREAK = 3`, `DEMOTION_MISS_STREAK = 2`). Three consecutive correct answers MUST promote a word by one stage and reset its streak. A wrong answer MUST reset its streak to zero; two consecutive wrong answers MUST demote a word by one stage when above `Stage.MultipleChoice` and reset its miss streak.
 
 #### Scenario: Promote word after three consecutive correct answers
 - **WHEN** a word at Stage 1 with a streak of 2 is answered correctly

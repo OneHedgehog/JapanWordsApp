@@ -27,7 +27,12 @@ export interface WordEntry {
   ru: string;
 }
 
-export type Stage = 1 | 2 | 3 | 4;
+export enum Stage {
+  MultipleChoice = 1,
+  RomajiTyping = 2,
+  JapanesePronunciation = 3,
+  Mastered = 4,
+}
 
 export interface WordProgress {
   stage: Stage;
