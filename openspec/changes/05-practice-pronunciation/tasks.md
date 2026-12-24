@@ -6,4 +6,4 @@
 
 ## 2. Wire Stage 3 into Practice Screen
 
-- [ ] 2.1 Update `frontend/src/screens/PracticeScreen.tsx` to render `SpeechInput` for Stage 3 (and Mastered review) cards, evaluate final transcripts with `checkSpeechAnswer()`, display heard transcript + `JapaneseWord` TTS feedback, and support per-card fallback to romaji typing without penalizing stage/streak; verify `cd frontend && npx tsc --noEmit` passes and verify Stage 3 speech recognition + typing fallback in an Expo Dev Build
+- [ ] 2.1 Add `Stage.JapanesePronunciation` to `PRACTICE_STAGES` in `frontend/src/engine/learning.ts` and update `frontend/src/screens/PracticeScreen.tsx` to render `SpeechInput` for Stage 3 (and Mastered review) cards, evaluate final transcripts with `checkSpeechAnswer()`, display heard transcript + `JapaneseWord` TTS feedback, and support per-card fallback to romaji typing without penalizing stage/streak; verify `cd frontend && npx tsc --noEmit` passes and verify Stage 3 speech recognition + typing fallback in an Expo Dev Build

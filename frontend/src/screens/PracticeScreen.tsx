@@ -13,8 +13,12 @@ import {
 } from 'react-native';
 import { JapaneseWord } from '../components/JapaneseWord';
 import {
+  PROMOTION_STREAK,
+  RECENT_WORD_COOLDOWN,
+  SESSION_TARGET_CARDS,
   buildChoices,
   checkRomajiAnswer,
+  countRemainingLessonSteps,
   defaultProgress,
   pickNextWord,
   recordAnswer,
@@ -22,9 +26,12 @@ import {
 import { saveProgress } from '../storage/progress';
 import { Stage, WordEntry, WordProgress } from '../types';
 
-const PROMOTION_STREAK = 3;
 const REQUEUE_DELAY_CARDS = 2;
 const CHOICE_DIRECTION_THRESHOLD = 0.5;
+const SECONDS_PER_CARD_ESTIMATE = 8;
+const SECONDS_PER_MINUTE = 60;
+const MIN_CHOICES_POOL_SIZE = 4;
+const FULL_PERCENT = 100;
 
 enum ChoiceDirection {
   JpToRu = 'jp-to-ru',
@@ -53,6 +60,19 @@ interface CardState {
   isCorrect: boolean | null;
 }
 
+interface SessionState {
+  isReviewSession: boolean;
+  isFinalStretch: boolean;
+  sessionTarget: number;
+  completedCards: number;
+  unresolvedIds: string[];
+  requeue: RequeueEntry[];
+  recentIds: string[];
+  masteredAtStart: number;
+  sessionFinished: boolean;
+  card: CardState | null;
+}
+
 interface PracticeScreenProps {
   title: string;
   words: WordEntry[];
@@ -61,6 +81,25 @@ interface PracticeScreenProps {
   showFurigana: boolean;
   onProgressChange: (nextProgress: Record<string, WordProgress>) => void;
   onBack: () => void;
+}
+
+function countMasteredWords(
+  words: WordEntry[],
+  progressMap: Record<string, WordProgress>,
+): number {
+  return words.filter((word) => progressMap[word.id]?.stage === Stage.Mastered).length;
+}
+
+function formatEstimatedTime(cardsLeft: number): string {
+  if (cardsLeft <= 0) {
+    return 'Done';
+  }
+  const estimatedSeconds = cardsLeft * SECONDS_PER_CARD_ESTIMATE;
+  if (estimatedSeconds < SECONDS_PER_MINUTE) {
+    return '< 1 min';
+  }
+  const minutes = Math.ceil(estimatedSeconds / SECONDS_PER_MINUTE);
+  return `~${minutes} min`;
 }
 
 function createCardState(
@@ -84,6 +123,34 @@ function createCardState(
   };
 }
 
+function createSessionState(
+  words: WordEntry[],
+  progressMap: Record<string, WordProgress>,
+  choicePool: WordEntry[],
+): SessionState {
+  const initialRemainingSteps = countRemainingLessonSteps(words, progressMap);
+  const isReviewSession = words.length > 0 && initialRemainingSteps === 0;
+  const isFinalStretch =
+    !isReviewSession && initialRemainingSteps <= SESSION_TARGET_CARDS;
+  const sessionTarget = isReviewSession
+    ? Math.min(SESSION_TARGET_CARDS, words.length)
+    : Math.min(SESSION_TARGET_CARDS, initialRemainingSteps);
+  const firstWord = pickNextWord(words, progressMap);
+
+  return {
+    isReviewSession,
+    isFinalStretch,
+    sessionTarget,
+    completedCards: 0,
+    unresolvedIds: [],
+    requeue: [],
+    recentIds: firstWord ? [firstWord.id] : [],
+    masteredAtStart: countMasteredWords(words, progressMap),
+    sessionFinished: false,
+    card: firstWord ? createCardState(firstWord, progressMap, choicePool) : null,
+  };
+}
+
 export function PracticeScreen({
   title,
   words,
@@ -93,13 +160,158 @@ export function PracticeScreen({
   onProgressChange,
   onBack,
 }: PracticeScreenProps) {
-  const effectivePool = choicePool.length >= 4 ? choicePool : words;
+  const effectivePool =
+    choicePool.length >= MIN_CHOICES_POOL_SIZE ? choicePool : words;
 
-  const [requeue, setRequeue] = useState<RequeueEntry[]>([]);
-  const [card, setCard] = useState<CardState | null>(() => {
-    const first = pickNextWord(words, progress);
-    return first ? createCardState(first, progress, effectivePool) : null;
-  });
+  const [session, setSession] = useState<SessionState>(() =>
+    createSessionState(words, progress, effectivePool),
+  );
+
+  const masteredNow = countMasteredWords(words, progress);
+  const allMastered = words.length > 0 && masteredNow === words.length;
+  const liveRemainingSteps = countRemainingLessonSteps(words, progress);
+
+  const baseRemaining = session.isReviewSession
+    ? Math.max(session.sessionTarget - session.completedCards, 0)
+    : session.isFinalStretch
+      ? liveRemainingSteps
+      : Math.min(
+          Math.max(session.sessionTarget - session.completedCards, 0),
+          liveRemainingSteps,
+        );
+
+  const cardsLeft = Math.max(baseRemaining, session.unresolvedIds.length);
+  const progressTotal = session.completedCards + cardsLeft;
+  const sessionProgressRatio =
+    progressTotal > 0 ? session.completedCards / progressTotal : 1;
+  const timeLabel = formatEstimatedTime(cardsLeft);
+
+  const handleStartNextSession = () => {
+    setSession(createSessionState(words, progress, effectivePool));
+  };
+
+  if (session.sessionFinished) {
+    const isLessonComplete = !session.isReviewSession && allMastered;
+    const newlyMastered = Math.max(masteredNow - session.masteredAtStart, 0);
+    const wordsLeftToMaster = Math.max(words.length - masteredNow, 0);
+    const lessonRatio = words.length > 0 ? masteredNow / words.length : 0;
+
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.topBar}>
+          <Pressable
+            style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
+            onPress={onBack}
+          >
+            <Text style={styles.backText}>← Back</Text>
+          </Pressable>
+          <Text style={styles.titleText} numberOfLines={1}>
+            {title}
+          </Text>
+        </View>
+
+        <View style={styles.summaryWrapper}>
+          <View style={styles.summaryCard}>
+            <View
+              style={[
+                styles.summaryBadge,
+                isLessonComplete
+                  ? styles.summaryBadgeLesson
+                  : styles.summaryBadgeSession,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.summaryBadgeText,
+                  isLessonComplete
+                    ? styles.summaryBadgeTextLesson
+                    : styles.summaryBadgeTextSession,
+                ]}
+              >
+                {isLessonComplete ? 'Completed ✓' : 'Batch Finished'}
+              </Text>
+            </View>
+
+            <Text style={styles.summaryTitle}>
+              {isLessonComplete ? 'Lesson Complete!' : 'Session Complete!'}
+            </Text>
+
+            <Text style={styles.summaryStats}>
+              {session.completedCards} correct answers
+              {newlyMastered > 0 ? ` · +${newlyMastered} newly mastered` : ''}
+            </Text>
+
+            <View style={styles.summaryProgressBox}>
+              <View style={styles.summaryProgressHeader}>
+                <Text style={styles.summaryProgressLabel}>
+                  {masteredNow} / {words.length} mastered
+                </Text>
+                <Text style={styles.summaryProgressRemaining}>
+                  {allMastered ? 'All mastered' : `${wordsLeftToMaster} left`}
+                </Text>
+              </View>
+              <View style={styles.lessonProgressTrack}>
+                <View
+                  style={[
+                    styles.lessonProgressFill,
+                    { width: `${lessonRatio * FULL_PERCENT}%` },
+                  ]}
+                />
+              </View>
+            </View>
+
+            {isLessonComplete ? (
+              <View style={styles.summaryActions}>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.primaryButton,
+                    pressed && styles.pressed,
+                  ]}
+                  onPress={onBack}
+                >
+                  <Text style={styles.primaryButtonText}>Back to Lessons</Text>
+                </Pressable>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.secondaryButton,
+                    pressed && styles.pressed,
+                  ]}
+                  onPress={handleStartNextSession}
+                >
+                  <Text style={styles.secondaryButtonText}>Review Lesson</Text>
+                </Pressable>
+              </View>
+            ) : (
+              <View style={styles.summaryActions}>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.primaryButton,
+                    pressed && styles.pressed,
+                  ]}
+                  onPress={handleStartNextSession}
+                >
+                  <Text style={styles.primaryButtonText}>
+                    {allMastered ? 'Review Again' : 'Continue Practicing'}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.secondaryButton,
+                    pressed && styles.pressed,
+                  ]}
+                  onPress={onBack}
+                >
+                  <Text style={styles.secondaryButtonText}>Back to Lessons</Text>
+                </Pressable>
+              </View>
+            )}
+          </View>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const card = session.card;
 
   if (!card) {
     return (
@@ -126,32 +338,39 @@ export function PracticeScreen({
   const answered = card.isCorrect !== null;
 
   const applyAnswer = (correct: boolean, selectedChoiceId: string | null) => {
-    const currentWordProgress = progress[card.word.id] ?? defaultProgress();
+    const activeWordId = card.word.id;
+    const currentWordProgress = progress[activeWordId] ?? defaultProgress();
     const updatedWordProgress = recordAnswer(currentWordProgress, correct);
     const nextProgress = {
       ...progress,
-      [card.word.id]: updatedWordProgress,
+      [activeWordId]: updatedWordProgress,
     };
 
     onProgressChange(nextProgress);
     void saveProgress(nextProgress);
 
-    if (!correct) {
-      setRequeue((prev) => [
-        ...prev.filter((entry) => entry.id !== card.word.id),
-        { id: card.word.id, turnsLeft: REQUEUE_DELAY_CARDS },
-      ]);
-    }
-
-    setCard((prev) =>
-      prev
+    setSession((prev) => ({
+      ...prev,
+      completedCards: correct ? prev.completedCards + 1 : prev.completedCards,
+      unresolvedIds: correct
+        ? prev.unresolvedIds.filter((id) => id !== activeWordId)
+        : prev.unresolvedIds.includes(activeWordId)
+          ? prev.unresolvedIds
+          : [...prev.unresolvedIds, activeWordId],
+      requeue: correct
+        ? prev.requeue.filter((entry) => entry.id !== activeWordId)
+        : [
+            ...prev.requeue.filter((entry) => entry.id !== activeWordId),
+            { id: activeWordId, turnsLeft: REQUEUE_DELAY_CARDS },
+          ],
+      card: prev.card
         ? {
-            ...prev,
+            ...prev.card,
             selectedChoiceId,
             isCorrect: correct,
           }
         : null,
-    );
+    }));
   };
 
   const handleSelectChoice = (choice: WordEntry) => {
@@ -169,22 +388,35 @@ export function PracticeScreen({
   };
 
   const handleNext = () => {
-    const decremented = requeue.map((entry) => ({
+    if (cardsLeft === 0) {
+      setSession((prev) => ({ ...prev, sessionFinished: true }));
+      return;
+    }
+
+    const decremented = session.requeue.map((entry) => ({
       ...entry,
       turnsLeft: entry.turnsLeft - 1,
     }));
-    const dueIds = decremented
+    const requeueDueIds = decremented
       .filter((entry) => entry.turnsLeft <= 0)
       .map((entry) => entry.id);
+    const dueIds =
+      baseRemaining === 0
+        ? Array.from(new Set([...requeueDueIds, ...session.unresolvedIds]))
+        : requeueDueIds;
 
-    const nextWord = pickNextWord(words, progress, dueIds);
+    const nextWord = pickNextWord(words, progress, dueIds, session.recentIds);
     if (!nextWord) {
       onBack();
       return;
     }
 
-    setRequeue(decremented.filter((entry) => entry.id !== nextWord.id));
-    setCard(createCardState(nextWord, progress, effectivePool));
+    setSession((prev) => ({
+      ...prev,
+      requeue: decremented.filter((entry) => entry.id !== nextWord.id),
+      recentIds: [nextWord.id, ...prev.recentIds].slice(0, RECENT_WORD_COOLDOWN),
+      card: createCardState(nextWord, progress, effectivePool),
+    }));
   };
 
   const streakCount =
@@ -205,7 +437,9 @@ export function PracticeScreen({
           </Pressable>
 
           <View style={styles.stageBadge}>
-            <Text style={styles.stageBadgeText}>{STAGE_LABELS[liveProgress.stage]}</Text>
+            <Text style={styles.stageBadgeText}>
+              {STAGE_LABELS[liveProgress.stage]}
+            </Text>
           </View>
 
           <View style={styles.streakDots}>
@@ -221,12 +455,32 @@ export function PracticeScreen({
           </View>
         </View>
 
+        <View style={styles.sessionStrip}>
+          <View style={styles.sessionMetaRow}>
+            <Text style={styles.sessionDeckText} numberOfLines={1}>
+              {title} ·{' '}
+              {session.isReviewSession
+                ? 'Review'
+                : `${masteredNow}/${words.length} mastered`}
+            </Text>
+            <Text style={styles.sessionRemainingText}>
+              {cardsLeft} left · {timeLabel}
+            </Text>
+          </View>
+          <View style={styles.sessionProgressTrack}>
+            <View
+              style={[
+                styles.sessionProgressFill,
+                { width: `${sessionProgressRatio * FULL_PERCENT}%` },
+              ]}
+            />
+          </View>
+        </View>
+
         <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
-          <Text style={styles.lessonTitle}>{title}</Text>
-
           {card.stage === Stage.MultipleChoice ? (
             <View style={styles.stageSection}>
               <View style={styles.promptCard}>
@@ -244,36 +498,51 @@ export function PracticeScreen({
                   const showCorrect = answered && isTarget;
                   const showWrong = answered && isSelected && !isTarget;
 
+                  const choiceContent =
+                    card.direction === ChoiceDirection.JpToRu ? (
+                      <Text
+                        style={[
+                          styles.choiceText,
+                          showCorrect && styles.choiceTextCorrect,
+                          showWrong && styles.choiceTextWrong,
+                        ]}
+                      >
+                        {choice.ru}
+                      </Text>
+                    ) : (
+                      <JapaneseWord
+                        word={choice}
+                        showFurigana={showFurigana}
+                        showSpeaker={answered}
+                        compact
+                      />
+                    );
+
+                  if (answered) {
+                    return (
+                      <View
+                        key={choice.id}
+                        style={[
+                          styles.choiceButton,
+                          showCorrect && styles.choiceCorrect,
+                          showWrong && styles.choiceWrong,
+                        ]}
+                      >
+                        {choiceContent}
+                      </View>
+                    );
+                  }
+
                   return (
                     <Pressable
                       key={choice.id}
-                      disabled={answered}
                       style={({ pressed }) => [
                         styles.choiceButton,
-                        showCorrect && styles.choiceCorrect,
-                        showWrong && styles.choiceWrong,
-                        pressed && !answered && styles.pressed,
+                        pressed && styles.pressed,
                       ]}
                       onPress={() => handleSelectChoice(choice)}
                     >
-                      {card.direction === ChoiceDirection.JpToRu ? (
-                        <Text
-                          style={[
-                            styles.choiceText,
-                            showCorrect && styles.choiceTextCorrect,
-                            showWrong && styles.choiceTextWrong,
-                          ]}
-                        >
-                          {choice.ru}
-                        </Text>
-                      ) : (
-                        <JapaneseWord
-                          word={choice}
-                          showFurigana={showFurigana}
-                          showSpeaker={false}
-                          compact
-                        />
-                      )}
+                      {choiceContent}
                     </Pressable>
                   );
                 })}
@@ -298,10 +567,15 @@ export function PracticeScreen({
                     </View>
                   )}
                   <Pressable
-                    style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
+                    style={({ pressed }) => [
+                      styles.primaryButton,
+                      pressed && styles.pressed,
+                    ]}
                     onPress={handleNext}
                   >
-                    <Text style={styles.primaryButtonText}>Next</Text>
+                    <Text style={styles.primaryButtonText}>
+                      {cardsLeft === 0 ? 'Finish' : 'Next'}
+                    </Text>
                   </Pressable>
                 </View>
               )}
@@ -316,7 +590,11 @@ export function PracticeScreen({
                 style={styles.romajiInput}
                 value={card.romajiInput}
                 onChangeText={(text) =>
-                  setCard((prev) => (prev ? { ...prev, romajiInput: text } : null))
+                  setSession((prev) =>
+                    prev.card
+                      ? { ...prev, card: { ...prev.card, romajiInput: text } }
+                      : prev,
+                  )
                 }
                 placeholder="Type romaji..."
                 placeholderTextColor="#9ca3af"
@@ -355,10 +633,15 @@ export function PracticeScreen({
                     <Text style={styles.feedbackSubtext}>{card.word.romaji}</Text>
                   </View>
                   <Pressable
-                    style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
+                    style={({ pressed }) => [
+                      styles.primaryButton,
+                      pressed && styles.pressed,
+                    ]}
                     onPress={handleNext}
                   >
-                    <Text style={styles.primaryButtonText}>Next</Text>
+                    <Text style={styles.primaryButtonText}>
+                      {cardsLeft === 0 ? 'Finish' : 'Next'}
+                    </Text>
                   </Pressable>
                 </View>
               )}
@@ -431,15 +714,45 @@ const styles = StyleSheet.create({
   streakDotFilled: {
     backgroundColor: '#10b981',
   },
+  sessionStrip: {
+    backgroundColor: '#ffffff',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e7eb',
+    gap: 8,
+  },
+  sessionMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  sessionDeckText: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '500',
+    color: '#6b7280',
+  },
+  sessionRemainingText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  sessionProgressTrack: {
+    height: 6,
+    backgroundColor: '#e5e7eb',
+    borderRadius: 3,
+    overflow: 'hidden',
+  },
+  sessionProgressFill: {
+    height: '100%',
+    backgroundColor: '#2563eb',
+    borderRadius: 3,
+  },
   content: {
     padding: 16,
     gap: 16,
-  },
-  lessonTitle: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#6b7280',
-    textAlign: 'center',
   },
   stageSection: {
     gap: 16,
@@ -466,8 +779,9 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#e5e7eb',
     borderRadius: 12,
-    paddingVertical: 14,
+    paddingVertical: 12,
     paddingHorizontal: 16,
+    minHeight: 60,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -509,11 +823,22 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     alignItems: 'center',
   },
+  secondaryButton: {
+    backgroundColor: '#eff6ff',
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
   buttonDisabled: {
     backgroundColor: '#93c5fd',
   },
   primaryButtonText: {
     color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  secondaryButtonText: {
+    color: '#1d4ed8',
     fontSize: 16,
     fontWeight: '600',
   },
@@ -542,6 +867,88 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#4b5563',
     textAlign: 'center',
+  },
+  summaryWrapper: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 16,
+  },
+  summaryCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 20,
+    padding: 24,
+    gap: 16,
+    alignItems: 'center',
+  },
+  summaryBadge: {
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  summaryBadgeLesson: {
+    backgroundColor: '#ecfdf5',
+  },
+  summaryBadgeSession: {
+    backgroundColor: '#eff6ff',
+  },
+  summaryBadgeText: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  summaryBadgeTextLesson: {
+    color: '#059669',
+  },
+  summaryBadgeTextSession: {
+    color: '#1d4ed8',
+  },
+  summaryTitle: {
+    fontSize: 26,
+    fontWeight: '700',
+    color: '#111827',
+    textAlign: 'center',
+  },
+  summaryStats: {
+    fontSize: 15,
+    color: '#4b5563',
+    textAlign: 'center',
+  },
+  summaryProgressBox: {
+    alignSelf: 'stretch',
+    backgroundColor: '#f9fafb',
+    borderRadius: 12,
+    padding: 14,
+    gap: 8,
+  },
+  summaryProgressHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  summaryProgressLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  summaryProgressRemaining: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: '#6b7280',
+  },
+  lessonProgressTrack: {
+    height: 8,
+    backgroundColor: '#e5e7eb',
+    borderRadius: 4,
+    overflow: 'hidden',
+  },
+  lessonProgressFill: {
+    height: '100%',
+    backgroundColor: '#10b981',
+    borderRadius: 4,
+  },
+  summaryActions: {
+    alignSelf: 'stretch',
+    gap: 10,
+    marginTop: 4,
   },
   emptyState: {
     flex: 1,

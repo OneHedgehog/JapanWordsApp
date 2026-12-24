@@ -11,7 +11,7 @@ The system SHALL present Stage 3 words (and Mastered review words) by displaying
 
 #### Scenario: Pronounce Japanese word accurately
 - **WHEN** the user sees `"студент"`, activates speech input, and says `"がくせい"` (transcribed as `"学生"` or `"がくせい"`)
-- **THEN** the system marks the answer correct, displays the recognized transcript and Japanese word with a speaker button, and advances the word's streak (promoting to Stage 4 Mastered on the third consecutive correct answer)
+- **THEN** the system marks the answer correct, displays the recognized transcript and Japanese word with a speaker button, and advances the word's streak (promoting to Stage 4 Mastered on the second consecutive correct answer)
 
 #### Scenario: Pronounce Japanese word incorrectly
 - **WHEN** the user speaks a word whose transcript does not match the word's kanji or accepted kana readings

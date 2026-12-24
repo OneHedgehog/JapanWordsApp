@@ -51,7 +51,7 @@ export function JapaneseWord({
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, compact && styles.containerCompact]}>
       <View style={styles.wordBlock}>
         {displayFurigana && (
           <Text style={[styles.furigana, compact && styles.furiganaCompact]}>
@@ -64,12 +64,18 @@ export function JapaneseWord({
       </View>
       {showSpeaker && (
         <Pressable
-          style={({ pressed }) => [styles.speakerButton, pressed && styles.pressed]}
+          style={({ pressed }) => [
+            styles.speakerButton,
+            compact && styles.speakerButtonCompact,
+            pressed && styles.pressed,
+          ]}
           onPress={() => void handleSpeak()}
           accessibilityLabel="Play Japanese pronunciation"
           accessibilityRole="button"
         >
-          <Text style={styles.speakerIcon}>🔊</Text>
+          <Text style={[styles.speakerIcon, compact && styles.speakerIconCompact]}>
+            🔊
+          </Text>
         </Pressable>
       )}
     </View>
@@ -83,6 +89,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     maxWidth: '100%',
     gap: 12,
+  },
+  containerCompact: {
+    gap: 10,
   },
   wordBlock: {
     flexShrink: 1,
@@ -117,8 +126,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  speakerButtonCompact: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+  },
   speakerIcon: {
     fontSize: 20,
+  },
+  speakerIconCompact: {
+    fontSize: 16,
   },
   pressed: {
     opacity: 0.7,

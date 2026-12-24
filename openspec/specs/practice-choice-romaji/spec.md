@@ -1,0 +1,78 @@
+# practice-choice-romaji Specification
+
+## Purpose
+
+Delivers the interactive vocabulary practice flow for Stage 1 (bidirectional multiple choice) and Stage 2 (romaji typing), including Kanji with toggleable furigana, Japanese audio playback, instant feedback, and session re-queuing of missed words.
+
+## Requirements
+
+### Requirement: Japanese word display with toggleable furigana and TTS
+The system SHALL render a Japanese word using its kanji form when present (otherwise its kana form), display the full kana reading above the kanji only when furigana is enabled, and provide a speaker control that plays the Japanese pronunciation using `ja-JP` text-to-speech.
+
+#### Scenario: Display kanji with furigana enabled
+- **WHEN** a word with `kanji` `"先生"` and `kana` `"せんせい"` is rendered with furigana enabled
+- **THEN** `"先生"` is shown as the primary text with `"せんせい"` displayed directly above it
+
+#### Scenario: Hide furigana when disabled
+- **WHEN** the same word is rendered with furigana disabled
+- **THEN** only `"先生"` is shown without the furigana line above it
+
+#### Scenario: Play Japanese pronunciation audio
+- **WHEN** the user taps the speaker button on a Japanese word or feedback panel
+- **THEN** the device speaks the Japanese word in `ja-JP`
+
+### Requirement: Stage 1 bidirectional multiple-choice practice
+The system SHALL present Stage 1 words as a 4-option multiple-choice prompt in a randomly chosen direction (`JP -> RU` or `RU -> JP`), show immediate visual feedback on selection, update and persist the word's progress, and re-queue missed words 2–3 cards later in the session. On `JP -> RU` prompts, the Japanese prompt word SHALL display its `ja-JP` speaker button for manual playback (no auto-play). On `RU -> JP` prompts, the four Japanese option cards SHALL hide their speaker buttons before an answer is selected (so audio cannot reveal kanji readings when furigana is off) and SHALL display working `ja-JP` speaker buttons on all four options once an answer is selected.
+
+#### Scenario: Correct multiple-choice selection
+- **WHEN** the user selects the matching translation among the four choices
+- **THEN** the choice highlights as correct, the word's streak increments and is persisted, and the user can advance to the next card
+
+#### Scenario: Incorrect multiple-choice selection
+- **WHEN** the user selects a wrong choice
+- **THEN** the system highlights the wrong and correct choices, displays the Japanese word with a speaker button, resets the word's streak, persists progress, and re-queues the word 2–3 cards later
+
+#### Scenario: Reveal speaker buttons on Japanese options only after answering
+- **WHEN** a `RU -> JP` multiple-choice card is shown before answering
+- **THEN** no speaker buttons appear on the four Japanese options; once the user selects an option, all four Japanese options display speaker buttons that play each option's `ja-JP` pronunciation when tapped
+
+#### Scenario: Keep manual speaker button on JP to RU prompt
+- **WHEN** a `JP -> RU` multiple-choice card is displayed
+- **THEN** the Japanese prompt displays a speaker button that plays `ja-JP` pronunciation only when tapped
+
+### Requirement: Stage 2 Russian-to-romaji typing practice
+The system SHALL present Stage 2 words by showing the Russian translation and a plain Latin text input (autocapitalize and autocorrect disabled), evaluate the submitted romaji using normalized kana matching, and display feedback with the Japanese word, romaji, and speaker button.
+
+#### Scenario: Submit valid romaji answer
+- **WHEN** the user sees `"учитель/преподаватель"`, types `"sensei"`, and submits
+- **THEN** the system marks the answer correct, reveals the Japanese word with speaker button, updates and persists the word's progress, and advances to the next card
+
+#### Scenario: Submit incorrect romaji answer
+- **WHEN** the user submits romaji that does not match any accepted reading
+- **THEN** the system marks the answer incorrect, shows the expected Japanese word and romaji with a speaker button, updates and persists progress, and re-queues the word 2–3 cards later
+
+### Requirement: Session header with stage and streak status
+The system SHALL display a back button to return to the lessons list, the active word's current stage label, its current streak progress (`0–2`), and a session progress strip showing deck mastery count (or `Review` mode), remaining session cards, a rough remaining time estimate (`"X left · ~Y min"` / `"< 1 min"` / `"Done"`), and a horizontal session progress bar.
+
+#### Scenario: Return to lessons list
+- **WHEN** the user taps the back button during a practice session
+- **THEN** the app returns to the lessons list showing updated mastery counts
+
+#### Scenario: Display remaining cards and estimated practice time
+- **WHEN** the user is mid-session with 11 cards remaining
+- **THEN** the progress strip displays the filled progress bar alongside `11 left · ~2 min`
+
+### Requirement: Bounded practice session with mistake resolution and completion summary
+The system SHALL scope each practice session to `SESSION_TARGET_CARDS = 16` correct answers (or the exact remaining steps needed to master the deck when `<= 16`, or `min(16, words.length)` in review mode). Only correct answers SHALL advance the completed counter, and every word answered incorrectly during the session MUST be answered correctly at least once before the session can end. When `0` cards remain, the primary feedback action SHALL read `Finish` and transition to a **Lesson Complete!** summary (when all words in a learning session have reached `Stage.Mastered`) or a **Session Complete!** summary (with options to continue/review or return to the lessons list).
+
+#### Scenario: Complete a 16-card session batch
+- **WHEN** the user completes 16 correct answers with no unresolved session mistakes while unmastered words remain in the lesson
+- **THEN** tapping `Finish` displays the **Session Complete!** summary showing newly mastered progress and buttons to **Continue Practicing** or go **Back to Lessons**
+
+#### Scenario: Require missed session words to be answered right before finishing
+- **WHEN** the user misses a word near the end of a 16-card session
+- **THEN** the session remains open (`cardsLeft >= 1`) and serves the unresolved missed word until the user answers it correctly at least once
+
+#### Scenario: Finish immediately on Lesson Complete
+- **WHEN** the user masters the final unmastered word in a lesson (with no unresolved session mistakes)
+- **THEN** `cardsLeft` reaches `0` immediately and tapping `Finish` displays the **Lesson Complete!** summary
