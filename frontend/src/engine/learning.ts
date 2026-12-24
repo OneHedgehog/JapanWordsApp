@@ -121,6 +121,14 @@ function stripPunctuationAndSpace(value: string): string {
   return value.replace(/[\s\p{P}\p{S}]/gu, '');
 }
 
+export function convertRomajiInput(input: string): string {
+  return toHiragana(input.toLowerCase(), { IMEMode: true });
+}
+
+export function finalizeRomajiInput(input: string): string {
+  return toHiragana(input.toLowerCase());
+}
+
 export function checkRomajiAnswer(word: WordEntry, input: string): boolean {
   const clean = stripSpace(input.trim().toLowerCase());
   if (!clean) {

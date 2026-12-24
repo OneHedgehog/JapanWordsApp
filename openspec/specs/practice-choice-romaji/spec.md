@@ -41,11 +41,19 @@ The system SHALL present Stage 1 words as a 4-option multiple-choice prompt in a
 - **THEN** the Japanese prompt displays a speaker button that plays `ja-JP` pronunciation only when tapped
 
 ### Requirement: Stage 2 Russian-to-romaji typing practice
-The system SHALL present Stage 2 words by showing the Russian translation and a plain Latin text input (autocapitalize and autocorrect disabled), evaluate the submitted romaji using normalized kana matching, and display feedback with the Japanese word, romaji, and speaker button.
+The system SHALL present Stage 2 words by showing the Russian translation and a text input (autocapitalize and autocorrect disabled) that auto-converts typed Latin romaji live into Japanese hiragana in-app (`wanakana` IME mode, finalizing any trailing `n` to `ん` on submit so no system Japanese keyboard pack is required), evaluate the submitted answer using normalized kana matching, and display feedback with the Japanese word, romaji, and speaker button.
+
+#### Scenario: Live-convert Latin typing to hiragana in-app
+- **WHEN** the user types `"sensei"` on a standard English keyboard in the Stage 2 input
+- **THEN** the input auto-converts the characters in real time to `"せんせい"` without requiring an OS Japanese keyboard
 
 #### Scenario: Submit valid romaji answer
-- **WHEN** the user sees `"учитель/преподаватель"`, types `"sensei"`, and submits
+- **WHEN** the user sees `"учитель/преподаватель"`, types `"sensei"` (converted to `"せんせい"`), and submits
 - **THEN** the system marks the answer correct, reveals the Japanese word with speaker button, updates and persists the word's progress, and advances to the next card
+
+#### Scenario: Finalize trailing n on submit
+- **WHEN** the user types `"nihon"` (live-displayed as `"にほn"`) and submits
+- **THEN** the input finalizes to `"にほん"` and evaluates as correct for `日本`
 
 #### Scenario: Submit incorrect romaji answer
 - **WHEN** the user submits romaji that does not match any accepted reading

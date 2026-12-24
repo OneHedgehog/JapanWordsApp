@@ -18,8 +18,10 @@ import {
   SESSION_TARGET_CARDS,
   buildChoices,
   checkRomajiAnswer,
+  convertRomajiInput,
   countRemainingLessonSteps,
   defaultProgress,
+  finalizeRomajiInput,
   pickNextWord,
   recordAnswer,
 } from '../engine/learning';
@@ -384,7 +386,13 @@ export function PracticeScreen({
     if (answered || !card.romajiInput.trim()) {
       return;
     }
-    applyAnswer(checkRomajiAnswer(card.word, card.romajiInput), null);
+    const finalized = finalizeRomajiInput(card.romajiInput);
+    setSession((prev) =>
+      prev.card
+        ? { ...prev, card: { ...prev.card, romajiInput: finalized } }
+        : prev,
+    );
+    applyAnswer(checkRomajiAnswer(card.word, finalized), null);
   };
 
   const handleNext = () => {
@@ -589,14 +597,15 @@ export function PracticeScreen({
               <TextInput
                 style={styles.romajiInput}
                 value={card.romajiInput}
-                onChangeText={(text) =>
+                onChangeText={(text) => {
+                  const converted = convertRomajiInput(text);
                   setSession((prev) =>
                     prev.card
-                      ? { ...prev, card: { ...prev.card, romajiInput: text } }
+                      ? { ...prev, card: { ...prev.card, romajiInput: converted } }
                       : prev,
-                  )
-                }
-                placeholder="Type romaji..."
+                  );
+                }}
+                placeholder="Type romaji → かな..."
                 placeholderTextColor="#9ca3af"
                 autoCapitalize="none"
                 autoCorrect={false}
