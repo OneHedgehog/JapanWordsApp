@@ -4,6 +4,26 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { WordEntry } from '../types';
 
 const JAPANESE_LANGUAGE = 'ja-JP';
+const JAPANESE_LANGUAGE_PREFIX = 'ja';
+
+let cachedJapaneseVoiceId: string | undefined;
+let voiceLookupAttempted = false;
+
+async function getJapaneseVoiceId(): Promise<string | undefined> {
+  if (voiceLookupAttempted) {
+    return cachedJapaneseVoiceId;
+  }
+  voiceLookupAttempted = true;
+  const voices = await Speech.getAvailableVoicesAsync();
+  const exactMatch = voices.find(
+    (voice) => voice.language.toLowerCase().replace('_', '-') === 'ja-jp',
+  );
+  const prefixMatch = voices.find((voice) =>
+    voice.language.toLowerCase().startsWith(JAPANESE_LANGUAGE_PREFIX),
+  );
+  cachedJapaneseVoiceId = (exactMatch ?? prefixMatch)?.identifier;
+  return cachedJapaneseVoiceId;
+}
 
 interface JapaneseWordProps {
   word: WordEntry;
@@ -21,8 +41,13 @@ export function JapaneseWord({
   const primaryText = word.kanji ?? word.kana;
   const displayFurigana = showFurigana && word.kanji !== null;
 
-  const handleSpeak = () => {
-    Speech.speak(primaryText, { language: JAPANESE_LANGUAGE });
+  const handleSpeak = async () => {
+    const voice = await getJapaneseVoiceId();
+    await Speech.stop();
+    Speech.speak(word.kana, {
+      language: JAPANESE_LANGUAGE,
+      ...(voice ? { voice } : {}),
+    });
   };
 
   return (
@@ -40,7 +65,7 @@ export function JapaneseWord({
       {showSpeaker && (
         <Pressable
           style={({ pressed }) => [styles.speakerButton, pressed && styles.pressed]}
-          onPress={handleSpeak}
+          onPress={() => void handleSpeak()}
           accessibilityLabel="Play Japanese pronunciation"
           accessibilityRole="button"
         >
@@ -56,14 +81,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    maxWidth: '100%',
     gap: 12,
   },
   wordBlock: {
+    flexShrink: 1,
     alignItems: 'center',
   },
   furigana: {
     fontSize: 16,
     color: '#6b7280',
+    textAlign: 'center',
     marginBottom: 2,
   },
   furiganaCompact: {
@@ -81,6 +109,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   speakerButton: {
+    flexShrink: 0,
     width: 44,
     height: 44,
     borderRadius: 22,
