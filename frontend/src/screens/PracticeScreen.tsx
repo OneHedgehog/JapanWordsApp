@@ -11,7 +11,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { JapaneseWord } from '../components/JapaneseWord';
+import { JapaneseWord, speakJapaneseWord } from '../components/JapaneseWord';
 import {
   PROMOTION_STREAK,
   RECENT_WORD_COOLDOWN,
@@ -379,6 +379,7 @@ export function PracticeScreen({
     if (answered) {
       return;
     }
+    void speakJapaneseWord(choice);
     applyAnswer(choice.id === card.word.id, choice.id);
   };
 

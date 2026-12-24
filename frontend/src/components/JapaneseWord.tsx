@@ -25,6 +25,15 @@ async function getJapaneseVoiceId(): Promise<string | undefined> {
   return cachedJapaneseVoiceId;
 }
 
+export async function speakJapaneseWord(word: WordEntry): Promise<void> {
+  const voice = await getJapaneseVoiceId();
+  await Speech.stop();
+  Speech.speak(word.kana, {
+    language: JAPANESE_LANGUAGE,
+    ...(voice ? { voice } : {}),
+  });
+}
+
 interface JapaneseWordProps {
   word: WordEntry;
   showFurigana: boolean;
@@ -41,13 +50,8 @@ export function JapaneseWord({
   const primaryText = word.kanji ?? word.kana;
   const displayFurigana = showFurigana && word.kanji !== null;
 
-  const handleSpeak = async () => {
-    const voice = await getJapaneseVoiceId();
-    await Speech.stop();
-    Speech.speak(word.kana, {
-      language: JAPANESE_LANGUAGE,
-      ...(voice ? { voice } : {}),
-    });
+  const handleSpeak = () => {
+    void speakJapaneseWord(word);
   };
 
   return (

@@ -8,7 +8,7 @@ export const PRACTICE_STAGES: readonly Stage[] = [
 export const PROMOTION_STREAK = 2;
 export const DEMOTION_MISS_STREAK = 2;
 export const ACTIVE_BATCH_SIZE = 5;
-export const RECENT_WORD_COOLDOWN = 2;
+export const RECENT_WORD_COOLDOWN = 4;
 export const SESSION_TARGET_CARDS = 16;
 
 const DISTRACTOR_COUNT = 3;
@@ -160,13 +160,15 @@ function applyCooldown<T>(
   if (items.length <= 1 || recentIds.length === 0) {
     return items;
   }
-  const cooldownWindow = recentIds.slice(0, RECENT_WORD_COOLDOWN);
-  const outsideWindow = items.filter((item) => !cooldownWindow.includes(getId(item)));
-  if (outsideWindow.length > 0) {
-    return outsideWindow;
+  const maxWindow = Math.min(RECENT_WORD_COOLDOWN, recentIds.length);
+  for (let windowSize = maxWindow; windowSize >= 1; windowSize--) {
+    const cooldownWindow = recentIds.slice(0, windowSize);
+    const outsideWindow = items.filter((item) => !cooldownWindow.includes(getId(item)));
+    if (outsideWindow.length > 0) {
+      return outsideWindow;
+    }
   }
-  const notImmediatePrev = items.filter((item) => getId(item) !== recentIds[0]);
-  return notImmediatePrev.length > 0 ? notImmediatePrev : items;
+  return items;
 }
 
 function isWordStarted(progress: WordProgress): boolean {

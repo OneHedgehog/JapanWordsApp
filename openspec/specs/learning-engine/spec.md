@@ -55,7 +55,7 @@ The system SHALL accept a Japanese speech-to-text transcript when, after strippi
 - **THEN** the system evaluates the spoken answer as correct
 
 ### Requirement: Session word scheduling
-The system SHALL prioritize due re-queued or unresolved missed words first, then select from an active batch of up to `ACTIVE_BATCH_SIZE = 5` non-mastered words (taking already-started words ahead of untouched words in lesson order), exclude the last `RECENT_WORD_COOLDOWN = 2` shown words whenever alternatives exist, prioritize highest active stage and streak within the eligible active batch so words graduate steadily to `Stage.Mastered`, and fall back to random `Stage.Mastered` words (respecting the repeat cooldown) only when all words in the deck are mastered.
+The system SHALL prioritize due re-queued or unresolved missed words first, then select from an active batch of up to `ACTIVE_BATCH_SIZE = 5` non-mastered words (taking already-started words ahead of untouched words in lesson order), exclude up to the last `RECENT_WORD_COOLDOWN = 4` shown words (gracefully shrinking the window when fewer unmastered words remain) so all active-batch words rotate before repeating, prioritize highest active stage and streak within the eligible active batch so words graduate steadily to `Stage.Mastered`, and fall back to random `Stage.Mastered` words (respecting the repeat cooldown) only when all words in the deck are mastered.
 
 #### Scenario: Serve re-queued missed word ahead of new words
 - **WHEN** a previously missed word is due in the re-queue list

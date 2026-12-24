@@ -3,15 +3,15 @@
 ## MODIFIED Requirements
 
 ### Requirement: Stage 1 bidirectional multiple-choice practice
-The system SHALL present Stage 1 words as a 4-option multiple-choice prompt in a randomly chosen direction (`JP -> RU` or `RU -> JP`), show immediate visual feedback on selection, update and persist the word's progress, and re-queue missed words 2–3 cards later in the session. On `JP -> RU` prompts, the Japanese prompt word SHALL display its `ja-JP` speaker button for manual playback (no auto-play). On `RU -> JP` prompts, the four Japanese option cards SHALL hide their speaker buttons before an answer is selected (so audio cannot reveal kanji readings when furigana is off) and SHALL display working `ja-JP` speaker buttons on all four options once an answer is selected.
+The system SHALL present Stage 1 words as a 4-option multiple-choice prompt in a randomly chosen direction (`JP -> RU` or `RU -> JP`), show immediate visual feedback on selection, immediately play the `ja-JP` pronunciation of the selected option word (whether correct or incorrect), update and persist the word's progress, and re-queue missed words 2–3 cards later in the session. On `JP -> RU` prompts, the Japanese prompt word SHALL display its `ja-JP` speaker button for manual playback. On `RU -> JP` prompts, the four Japanese option cards SHALL hide their speaker buttons before an answer is selected (so audio cannot reveal kanji readings when furigana is off) and SHALL display working `ja-JP` speaker buttons on all four options once an answer is selected.
 
 #### Scenario: Correct multiple-choice selection
 - **WHEN** the user selects the matching translation among the four choices
-- **THEN** the choice highlights as correct, the word's streak increments and is persisted, and the user can advance to the next card
+- **THEN** the selected word's `ja-JP` pronunciation plays, the choice highlights as correct, the word's streak increments and is persisted, and the user can advance to the next card
 
 #### Scenario: Incorrect multiple-choice selection
 - **WHEN** the user selects a wrong choice
-- **THEN** the system highlights the wrong and correct choices, displays the Japanese word with a speaker button, resets the word's streak, persists progress, and re-queues the word 2–3 cards later
+- **THEN** the selected option word's `ja-JP` pronunciation plays, the system highlights the wrong and correct choices, displays the target Japanese word with a speaker button, resets the word's streak, persists progress, and re-queues the word 2–3 cards later
 
 #### Scenario: Reveal speaker buttons on Japanese options only after answering
 - **WHEN** a `RU -> JP` multiple-choice card is shown before answering
