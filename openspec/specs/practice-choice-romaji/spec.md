@@ -22,7 +22,7 @@ The system SHALL render a Japanese word using its kanji form when present (other
 - **THEN** the device speaks the Japanese word in `ja-JP`
 
 ### Requirement: Stage 1 bidirectional multiple-choice practice
-The system SHALL present Stage 1 words as a 4-option multiple-choice prompt in a randomly chosen direction (`JP -> RU` or `RU -> JP`), show immediate visual feedback on selection, immediately play the `ja-JP` pronunciation of the selected option word (whether correct or incorrect), update and persist the word's progress, and re-queue missed words 2–3 cards later in the session. On `JP -> RU` prompts, the Japanese prompt word SHALL display its `ja-JP` speaker button for manual playback. On `RU -> JP` prompts, the four Japanese option cards SHALL hide their speaker buttons before an answer is selected (so audio cannot reveal kanji readings when furigana is off) and SHALL display working `ja-JP` speaker buttons on all four options once an answer is selected.
+The system SHALL present Stage 1 words as a 4-option multiple-choice prompt in a randomly chosen direction (`JP -> RU` or `RU -> JP`), show immediate visual feedback on selection, immediately play the `ja-JP` pronunciation of the selected option word (whether correct or incorrect), update and persist the word's progress, and re-queue missed words 2–3 cards later in the session. On `JP -> RU` prompts, the system SHALL automatically play the Japanese prompt word's `ja-JP` pronunciation as soon as the card appears and keep its speaker button visible for replay. On `RU -> JP` prompts, the four Japanese option cards SHALL hide their speaker buttons before an answer is selected (so audio cannot reveal kanji readings when furigana is off) and SHALL display working `ja-JP` speaker buttons on all four options once an answer is selected.
 
 #### Scenario: Correct multiple-choice selection
 - **WHEN** the user selects the matching translation among the four choices
@@ -36,12 +36,12 @@ The system SHALL present Stage 1 words as a 4-option multiple-choice prompt in a
 - **WHEN** a `RU -> JP` multiple-choice card is shown before answering
 - **THEN** no speaker buttons appear on the four Japanese options; once the user selects an option, all four Japanese options display speaker buttons that play each option's `ja-JP` pronunciation when tapped
 
-#### Scenario: Keep manual speaker button on JP to RU prompt
-- **WHEN** a `JP -> RU` multiple-choice card is displayed
-- **THEN** the Japanese prompt displays a speaker button that plays `ja-JP` pronunciation only when tapped
+#### Scenario: Auto-play Japanese prompt on JP to RU appearance
+- **WHEN** a new `JP -> RU` multiple-choice card appears
+- **THEN** the device automatically speaks the Japanese prompt word in `ja-JP`, and the speaker button remains available to replay it on tap
 
 ### Requirement: Stage 2 Russian-to-romaji typing practice
-The system SHALL present Stage 2 words by showing the Russian translation and a text input (autocapitalize and autocorrect disabled) that auto-converts typed Latin romaji live into Japanese hiragana in-app (`wanakana` IME mode, finalizing any trailing `n` to `ん` on submit so no system Japanese keyboard pack is required), evaluate the submitted answer using normalized kana matching, and display feedback with the Japanese word, romaji, and speaker button.
+The system SHALL present Stage 2 words by showing the Russian translation and a text input (autocapitalize and autocorrect disabled) that auto-converts typed Latin romaji live into Japanese hiragana in-app (`wanakana` IME mode, finalizing any trailing `n` to `ん` on submit so no system Japanese keyboard pack is required), evaluate the submitted answer using normalized kana matching, automatically play the target Japanese word's `ja-JP` pronunciation when feedback is shown, and display feedback with the Japanese word, romaji, and speaker button.
 
 #### Scenario: Live-convert Latin typing to hiragana in-app
 - **WHEN** the user types `"sensei"` on a standard English keyboard in the Stage 2 input

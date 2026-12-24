@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -168,6 +168,18 @@ export function PracticeScreen({
   const [session, setSession] = useState<SessionState>(() =>
     createSessionState(words, progress, effectivePool),
   );
+
+  useEffect(() => {
+    if (
+      !session.sessionFinished &&
+      session.card &&
+      session.card.stage === Stage.MultipleChoice &&
+      session.card.direction === ChoiceDirection.JpToRu &&
+      session.card.isCorrect === null
+    ) {
+      void speakJapaneseWord(session.card.word);
+    }
+  }, [session.card, session.sessionFinished]);
 
   const masteredNow = countMasteredWords(words, progress);
   const allMastered = words.length > 0 && masteredNow === words.length;
@@ -393,6 +405,7 @@ export function PracticeScreen({
         ? { ...prev, card: { ...prev.card, romajiInput: finalized } }
         : prev,
     );
+    void speakJapaneseWord(card.word);
     applyAnswer(checkRomajiAnswer(card.word, finalized), null);
   };
 
