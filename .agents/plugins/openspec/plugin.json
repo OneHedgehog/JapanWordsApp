@@ -1,0 +1,12 @@
+{
+  "name": "openspec",
+  "displayName": "OpenSpec",
+  "description": "Spec-driven development workflow with OpenSpec: explore ideas, propose changes, apply tasks, sync specs, and archive completed changes.",
+  "homepage": "https://openspec.dev",
+  "repository": "https://github.com/Fission-AI/OpenSpec",
+  "suggestedPrompts": [
+    "Propose a new feature spec with OpenSpec",
+    "Explore requirements and design options before coding",
+    "Apply tasks from the current OpenSpec change"
+  ]
+}
