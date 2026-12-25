@@ -55,7 +55,9 @@ jobs:
         working-directory: frontend
         env:
           EXPO_PUBLIC_E2E: '1'
-        run: npx expo prebuild --platform android --clean --no-install
+        run: |
+          echo "EXPO_PUBLIC_E2E=1" > .env.local
+          npx expo prebuild --platform android --clean --no-install
 
       - name: Build Android E2E APK
         working-directory: frontend/android
@@ -120,7 +122,9 @@ jobs:
         working-directory: frontend
         env:
           EXPO_PUBLIC_E2E: '1'
-        run: npx expo prebuild --platform ios --clean
+        run: |
+          echo "EXPO_PUBLIC_E2E=1" > .env.local
+          npx expo prebuild --platform ios --clean
 
       - name: Build unsigned iOS Simulator app
         working-directory: frontend

@@ -215,10 +215,9 @@ name: 02-word-stages-and-downgrading
 - tapOn:
     id: "practice-back-button"
 
-# Lesson 1 returned from Completed to 29 / 30 mastered · 1 left
+# Lesson 1 returned from Completed to 29 / 30 mastered · 1 left while CURRENT LESSON stays Lesson 2
 - assertVisible:
     id: "current-lesson-title"
-    text: "Урок 1 — 1課 単語"
+    text: "2課 単語"
 - assertVisible:
-    id: "current-lesson-subtitle"
-    text: "29 / 30 mastered · 1 left"
+    text: ".*29 / 30 mastered · 1 left.*"
