@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import { assetLessons } from './src/data/assetLessons';
 import {
   computeNextCurrentLessonId,
+  isLessonCompleted,
   resolveCurrentLesson,
 } from './src/engine/currentLesson';
 import { resetWordProgress } from './src/engine/learning';
@@ -266,9 +267,29 @@ export default function App() {
     })();
   }, []);
 
-  const handleSelectLesson = useCallback((lesson: Lesson) => {
-    setActiveScreen({ kind: 'practice', title: lesson.title, words: lesson.words });
-  }, []);
+  const markVisitedLessonIfActive = useCallback(
+    (lesson: Lesson) => {
+      if (isLessonCompleted(lesson, progress)) {
+        return;
+      }
+      setSettings((prev) => {
+        if (prev.currentLessonId === lesson.id) {
+          return prev;
+        }
+        void saveSettings({ currentLessonId: lesson.id });
+        return { ...prev, currentLessonId: lesson.id };
+      });
+    },
+    [progress],
+  );
+
+  const handleSelectLesson = useCallback(
+    (lesson: Lesson) => {
+      markVisitedLessonIfActive(lesson);
+      setActiveScreen({ kind: 'practice', title: lesson.title, words: lesson.words });
+    },
+    [markVisitedLessonIfActive],
+  );
 
   const handlePracticeAll = useCallback(() => {
     setActiveScreen({
@@ -278,14 +299,18 @@ export default function App() {
     });
   }, [allWords]);
 
-  const handleViewLessonWords = useCallback((lesson: Lesson) => {
-    setActiveScreen({
-      kind: 'words',
-      title: lesson.title,
-      sections: [{ id: lesson.id, title: lesson.title, words: lesson.words }],
-      showSectionHeaders: false,
-    });
-  }, []);
+  const handleViewLessonWords = useCallback(
+    (lesson: Lesson) => {
+      markVisitedLessonIfActive(lesson);
+      setActiveScreen({
+        kind: 'words',
+        title: lesson.title,
+        sections: [{ id: lesson.id, title: lesson.title, words: lesson.words }],
+        showSectionHeaders: false,
+      });
+    },
+    [markVisitedLessonIfActive],
+  );
 
   const handleViewAllWords = useCallback(() => {
     setActiveScreen({

@@ -54,6 +54,13 @@ When adding or editing a reminder, the system SHALL allow selecting a 24-hour ti
 - **WHEN** a one-time date reminder's scheduled timestamp is in the past when the app loads or returns to foreground
 - **THEN** the reminder's enabled state transitions to disabled
 
+### Requirement: Keyboard-safe reminder editor layout
+When adding or editing a reminder, the system SHALL present the reminder editor in a keyboard-avoiding layout with a fixed top action bar so the 24-hour time inputs, Cancel/Save actions, and schedule controls remain visible, scrollable, and responsive to single taps while the on-screen keyboard is open.
+
+#### Scenario: Edit 24-hour time while soft keyboard is open
+- **WHEN** the user focuses the hour or minute input in the reminder editor and the on-screen keyboard appears
+- **THEN** the Cancel/Save header and 24-hour time inputs remain visible above the keyboard, controls respond on the first tap, and the user can scroll through repeat and date options without the keyboard covering the editor
+
 ### Requirement: Notification permission prompt and status banner
 The system SHALL request operating-system notification permission once on initial startup when reminders are enabled, and SHALL display a permission status banner with an enable action on the Settings screen whenever notification permission is not granted.
 

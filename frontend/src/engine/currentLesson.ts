@@ -1,3 +1,4 @@
+import { isWordIntroduced } from './learning';
 import { Lesson, Stage, WordProgress } from '../types';
 
 const EMPTY_LESSON_COUNT = 0;
@@ -19,6 +20,13 @@ export function isLessonCompleted(
     lesson.words.length > EMPTY_LESSON_COUNT &&
     countLessonMastered(lesson, progress) === lesson.words.length
   );
+}
+
+export function isLessonStarted(
+  lesson: Lesson,
+  progress: Record<string, WordProgress>,
+): boolean {
+  return lesson.words.some((word) => isWordIntroduced(progress[word.id]));
 }
 
 export function resolveCurrentLesson(
@@ -46,6 +54,13 @@ export function resolveCurrentLesson(
       }
       return null;
     }
+  }
+
+  const startedUncompleted = lessons.filter(
+    (lesson) => !isLessonCompleted(lesson, progress) && isLessonStarted(lesson, progress),
+  );
+  if (startedUncompleted.length > EMPTY_LESSON_COUNT) {
+    return startedUncompleted[startedUncompleted.length - NEXT_OFFSET_START];
   }
 
   return lessons.find((lesson) => !isLessonCompleted(lesson, progress)) ?? null;

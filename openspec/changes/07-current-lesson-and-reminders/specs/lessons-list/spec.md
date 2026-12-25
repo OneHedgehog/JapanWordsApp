@@ -3,18 +3,22 @@
 ## ADDED Requirements
 
 ### Requirement: Current lesson resolution and automatic advancement
-The system SHALL resolve a current lesson defaulting to the first uncompleted lesson in manifest order, allow the user to explicitly pin any lesson as current without reviewing other lessons overwriting that selection, and automatically advance the current lesson to the next uncompleted lesson (wrapping in manifest order) when the current lesson reaches 100% mastery.
+The system SHALL automatically track the last visited uncompleted lesson (opened for practice or words inspection, or explicitly selected via `Set as current`) as the current lesson without reviewing completed lessons overwriting it, SHALL prefer already-started uncompleted lessons before untouched lessons when no current lesson is saved, and SHALL advance to the next uncompleted lesson (wrapping in manifest order) when the current lesson reaches 100% mastery.
 
-#### Scenario: Default to first uncompleted lesson
-- **WHEN** the user has not manually pinned a lesson and Lesson 1 is completed while Lesson 2 has unmastered words
+#### Scenario: Default to started uncompleted lesson before untouched lessons
+- **WHEN** no current lesson identifier is saved yet and Lesson 13 has practiced words while Lesson 1 is untouched
+- **THEN** Lesson 13 is resolved as the current lesson
+
+#### Scenario: Default to first uncompleted lesson when no lessons are started
+- **WHEN** no current lesson identifier is saved yet and no uncompleted lesson has practiced words (with Lesson 1 completed and Lesson 2 untouched)
 - **THEN** Lesson 2 is resolved as the current lesson
 
-#### Scenario: Manually set an out-of-order lesson as current
-- **WHEN** the user taps `Set as current` on Lesson 13 while Lesson 2 is still uncompleted
+#### Scenario: Automatically track last visited uncompleted lesson
+- **WHEN** the user opens an uncompleted lesson (such as Lesson 13) for practice or words inspection, or taps `Set as current` on it
 - **THEN** Lesson 13 becomes the persisted current lesson
 
-#### Scenario: Keep pinned current lesson when practicing another lesson
-- **WHEN** Lesson 13 is set as the current lesson and the user practices or views Lesson 1
+#### Scenario: Keep current lesson when reviewing a completed lesson
+- **WHEN** Lesson 13 is the current lesson and the user practices or views words of a `100%`-completed Lesson 1
 - **THEN** Lesson 13 remains the current lesson
 
 #### Scenario: Auto-advance current lesson upon reaching 100% mastery

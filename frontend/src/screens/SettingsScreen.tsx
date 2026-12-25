@@ -1,6 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Modal,
+  BackHandler,
+  Keyboard,
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   SafeAreaView,
@@ -40,6 +42,7 @@ const TIME_INPUT_MAX_LENGTH = 2;
 const CALENDAR_COLUMNS = 7;
 const MONDAY_FIRST_JS_OFFSET = 6;
 const FIRST_DAY_OF_MONTH = 1;
+const EDITOR_BOTTOM_PADDING = 32;
 const MONTH_NAMES: readonly string[] = [
   'January',
   'February',
@@ -111,9 +114,7 @@ function createDraftFromReminder(reminder: PracticeReminder | null): EditorDraft
   const hour = reminder ? reminder.hour : DEFAULT_NEW_REMINDER_HOUR;
   const minute = reminder ? reminder.minute : DEFAULT_REMINDER_MINUTE;
   const date = reminder ? reminder.date : null;
-  const weekdays = reminder
-    ? [...reminder.weekdays]
-    : [...ORDERED_WEEKDAYS];
+  const weekdays = reminder ? [...reminder.weekdays] : [...ORDERED_WEEKDAYS];
 
   const initialCalDate =
     date !== null ? (parseReminderDateTimestamp(date, hour, minute) ?? now) : now;
@@ -142,8 +143,47 @@ export function SettingsScreen({
   onBack,
 }: SettingsScreenProps) {
   const [draft, setDraft] = useState<EditorDraft | null>(null);
+  const [keyboardHeight, setKeyboardHeight] = useState(EMPTY_COUNT);
+
+  const isEditing = draft !== null;
+
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+
+    const showSub = Keyboard.addListener(showEvent, (event) => {
+      setKeyboardHeight(event.endCoordinates.height);
+    });
+    const hideSub = Keyboard.addListener(hideEvent, () => {
+      setKeyboardHeight(EMPTY_COUNT);
+    });
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isEditing) {
+      return;
+    }
+    const backSub = BackHandler.addEventListener('hardwareBackPress', () => {
+      Keyboard.dismiss();
+      setDraft(null);
+      return true;
+    });
+    return () => {
+      backSub.remove();
+    };
+  }, [isEditing]);
 
   const sortedReminders = useMemo(() => sortRemindersByTime(reminders), [reminders]);
+
+  const handleCloseEditor = () => {
+    Keyboard.dismiss();
+    setDraft(null);
+  };
 
   const handleToggleReminder = (target: PracticeReminder, enabled: boolean) => {
     const now = new Date();
@@ -167,17 +207,18 @@ export function SettingsScreen({
   };
 
   const handleDeleteReminder = (reminderId: string) => {
+    Keyboard.dismiss();
     onRemindersChange(reminders.filter((item) => item.id !== reminderId));
     if (draft?.editingId === reminderId) {
       setDraft(null);
     }
   };
 
-  const openAddModal = () => {
+  const openAddEditor = () => {
     setDraft(createDraftFromReminder(null));
   };
 
-  const openEditModal = (reminder: PracticeReminder) => {
+  const openEditEditor = (reminder: PracticeReminder) => {
     setDraft(createDraftFromReminder(reminder));
   };
 
@@ -332,6 +373,8 @@ export function SettingsScreen({
       return;
     }
 
+    Keyboard.dismiss();
+
     const updatedItem: PracticeReminder = {
       id: draft.editingId ?? `reminder-${Date.now()}`,
       hour: draft.hour,
@@ -384,11 +427,7 @@ export function SettingsScreen({
     );
   };
 
-  const renderEditorModal = () => {
-    if (!draft) {
-      return null;
-    }
-
+  if (draft) {
     const now = new Date();
     const todayIso = formatDateIsoLocal(now);
     const tomorrowDate = new Date(
@@ -406,299 +445,311 @@ export function SettingsScreen({
       weekdays: draft.weekdays,
       date: draft.date,
     });
+    const androidKeyboardSpacer =
+      Platform.OS === 'android' && keyboardHeight > EMPTY_COUNT ? keyboardHeight : EMPTY_COUNT;
 
     return (
-      <Modal
-        visible
-        animationType="slide"
-        transparent
-        onRequestClose={() => setDraft(null)}
-      >
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalSheet}>
-            <View style={styles.modalHeader}>
+      <SafeAreaView style={styles.container}>
+        <View style={styles.editorHeader}>
+          <Pressable
+            style={({ pressed }) => [styles.editorHeaderBtn, pressed && styles.pressed]}
+            onPress={handleCloseEditor}
+            accessibilityRole="button"
+          >
+            <Text style={styles.editorCancelText}>Cancel</Text>
+          </Pressable>
+          <Text style={styles.editorTitle}>
+            {draft.editingId !== null ? 'Edit Reminder' : 'New Reminder'}
+          </Text>
+          <Pressable
+            style={({ pressed }) => [
+              styles.editorHeaderBtn,
+              isDraftOneTimeInPast && styles.disabledButton,
+              pressed && !isDraftOneTimeInPast && styles.pressed,
+            ]}
+            disabled={isDraftOneTimeInPast}
+            onPress={handleSaveDraft}
+            accessibilityRole="button"
+          >
+            <Text
+              style={[
+                styles.editorSaveText,
+                isDraftOneTimeInPast && styles.editorSaveTextDisabled,
+              ]}
+            >
+              Save
+            </Text>
+          </Pressable>
+        </View>
+
+        <KeyboardAvoidingView
+          style={styles.flex}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <ScrollView
+            style={styles.flex}
+            contentContainerStyle={[
+              styles.editorContent,
+              { paddingBottom: EDITOR_BOTTOM_PADDING + androidKeyboardSpacer },
+            ]}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+          >
+            <Text style={styles.sectionLabel}>TIME (24H)</Text>
+            <View style={styles.timePickerCard}>
+              <View style={styles.timeColumn}>
+                <Pressable
+                  style={({ pressed }) => [styles.stepButton, pressed && styles.pressed]}
+                  onPress={() => updateDraftHour(draft.hour + SINGLE_STEP)}
+                  accessibilityLabel="Increment hour"
+                >
+                  <Text style={styles.stepButtonText}>+1</Text>
+                </Pressable>
+                <TextInput
+                  style={styles.timeInput}
+                  value={draft.hourText}
+                  onChangeText={handleHourTextChange}
+                  onBlur={handleBlurTimeFields}
+                  onSubmitEditing={() => Keyboard.dismiss()}
+                  keyboardType="number-pad"
+                  returnKeyType="done"
+                  maxLength={TIME_INPUT_MAX_LENGTH}
+                  selectTextOnFocus
+                  accessibilityLabel="Hour (00-23)"
+                />
+                <Pressable
+                  style={({ pressed }) => [styles.stepButton, pressed && styles.pressed]}
+                  onPress={() => updateDraftHour(draft.hour - SINGLE_STEP)}
+                  accessibilityLabel="Decrement hour"
+                >
+                  <Text style={styles.stepButtonText}>-1</Text>
+                </Pressable>
+              </View>
+
+              <Text style={styles.timeColon}>:</Text>
+
+              <View style={styles.timeColumn}>
+                <View style={styles.minuteStepperRow}>
+                  <Pressable
+                    style={({ pressed }) => [styles.stepButtonSmall, pressed && styles.pressed]}
+                    onPress={() => updateDraftMinute(draft.minute + SINGLE_STEP)}
+                    accessibilityLabel="Increment minute by 1"
+                  >
+                    <Text style={styles.stepButtonText}>+1</Text>
+                  </Pressable>
+                  <Pressable
+                    style={({ pressed }) => [styles.stepButtonSmall, pressed && styles.pressed]}
+                    onPress={() => updateDraftMinute(draft.minute + MINUTE_COARSE_STEP)}
+                    accessibilityLabel="Increment minute by 5"
+                  >
+                    <Text style={styles.stepButtonText}>+5</Text>
+                  </Pressable>
+                </View>
+                <TextInput
+                  style={styles.timeInput}
+                  value={draft.minuteText}
+                  onChangeText={handleMinuteTextChange}
+                  onBlur={handleBlurTimeFields}
+                  onSubmitEditing={() => Keyboard.dismiss()}
+                  keyboardType="number-pad"
+                  returnKeyType="done"
+                  maxLength={TIME_INPUT_MAX_LENGTH}
+                  selectTextOnFocus
+                  accessibilityLabel="Minute (00-59)"
+                />
+                <View style={styles.minuteStepperRow}>
+                  <Pressable
+                    style={({ pressed }) => [styles.stepButtonSmall, pressed && styles.pressed]}
+                    onPress={() => updateDraftMinute(draft.minute - SINGLE_STEP)}
+                    accessibilityLabel="Decrement minute by 1"
+                  >
+                    <Text style={styles.stepButtonText}>-1</Text>
+                  </Pressable>
+                  <Pressable
+                    style={({ pressed }) => [styles.stepButtonSmall, pressed && styles.pressed]}
+                    onPress={() => updateDraftMinute(draft.minute - MINUTE_COARSE_STEP)}
+                    accessibilityLabel="Decrement minute by 5"
+                  >
+                    <Text style={styles.stepButtonText}>-5</Text>
+                  </Pressable>
+                </View>
+              </View>
+            </View>
+
+            <View style={styles.scheduleHeaderRow}>
+              <Text style={styles.sectionLabel}>REPEAT DAYS</Text>
+              <Text style={styles.schedulePreviewText}>{previewSchedule}</Text>
+            </View>
+
+            <View style={styles.weekdayRow}>
+              {ORDERED_WEEKDAYS.map((day) => {
+                const selected = draft.date === null && draft.weekdays.includes(day);
+                return (
+                  <Pressable
+                    key={day}
+                    style={({ pressed }) => [
+                      styles.weekdayPill,
+                      selected && styles.weekdayPillSelected,
+                      pressed && styles.pressed,
+                    ]}
+                    onPress={() => handleToggleWeekday(day)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                  >
+                    <Text
+                      style={[
+                        styles.weekdayPillText,
+                        selected && styles.weekdayPillTextSelected,
+                      ]}
+                    >
+                      {WEEKDAY_SHORT_LABELS[day]}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            {(draft.date !== null || draft.weekdays.length < DAYS_IN_WEEK) && (
               <Pressable
-                style={({ pressed }) => [styles.modalHeaderBtn, pressed && styles.pressed]}
-                onPress={() => setDraft(null)}
+                style={({ pressed }) => [styles.everyDayChip, pressed && styles.pressed]}
+                onPress={handleSelectEveryDay}
               >
-                <Text style={styles.modalCancelText}>Cancel</Text>
+                <Text style={styles.everyDayChipText}>Select Every day</Text>
               </Pressable>
-              <Text style={styles.modalTitle}>
-                {draft.editingId !== null ? 'Edit Reminder' : 'New Reminder'}
-              </Text>
+            )}
+
+            <Text style={styles.sectionLabel}>SPECIFIC DATE (ONE-TIME)</Text>
+            <View style={styles.dateQuickRow}>
               <Pressable
                 style={({ pressed }) => [
-                  styles.modalHeaderBtn,
-                  isDraftOneTimeInPast && styles.disabledButton,
-                  pressed && !isDraftOneTimeInPast && styles.pressed,
+                  styles.dateQuickChip,
+                  draft.date === todayIso && styles.dateQuickChipSelected,
+                  pressed && styles.pressed,
                 ]}
-                disabled={isDraftOneTimeInPast}
-                onPress={handleSaveDraft}
+                onPress={() => handlePickSpecificDate(todayIso)}
               >
                 <Text
                   style={[
-                    styles.modalSaveText,
-                    isDraftOneTimeInPast && styles.modalSaveTextDisabled,
+                    styles.dateQuickChipText,
+                    draft.date === todayIso && styles.dateQuickChipTextSelected,
                   ]}
                 >
-                  Save
+                  Today ({todayIso})
+                </Text>
+              </Pressable>
+
+              <Pressable
+                style={({ pressed }) => [
+                  styles.dateQuickChip,
+                  draft.date === tomorrowIso && styles.dateQuickChipSelected,
+                  pressed && styles.pressed,
+                ]}
+                onPress={() => handlePickSpecificDate(tomorrowIso)}
+              >
+                <Text
+                  style={[
+                    styles.dateQuickChipText,
+                    draft.date === tomorrowIso && styles.dateQuickChipTextSelected,
+                  ]}
+                >
+                  Tomorrow ({tomorrowIso})
                 </Text>
               </Pressable>
             </View>
 
-            <ScrollView contentContainerStyle={styles.modalContent}>
-              <Text style={styles.sectionLabel}>TIME (24H)</Text>
-              <View style={styles.timePickerCard}>
-                <View style={styles.timeColumn}>
+            <Pressable
+              style={({ pressed }) => [styles.calendarToggleButton, pressed && styles.pressed]}
+              onPress={() => setDraft({ ...draft, showCalendar: !draft.showCalendar })}
+            >
+              <Text style={styles.calendarToggleText}>
+                {draft.showCalendar ? 'Hide calendar ▲' : 'Pick another calendar date ▼'}
+              </Text>
+            </Pressable>
+
+            {draft.showCalendar && (
+              <View style={styles.calendarCard}>
+                <View style={styles.calendarHeader}>
                   <Pressable
-                    style={({ pressed }) => [styles.stepButton, pressed && styles.pressed]}
-                    onPress={() => updateDraftHour(draft.hour + SINGLE_STEP)}
-                    accessibilityLabel="Increment hour"
+                    style={({ pressed }) => [styles.calendarNavBtn, pressed && styles.pressed]}
+                    onPress={() => handleStepCalendarMonth(-SINGLE_STEP)}
                   >
-                    <Text style={styles.stepButtonText}>+1</Text>
+                    <Text style={styles.calendarNavText}>‹</Text>
                   </Pressable>
-                  <TextInput
-                    style={styles.timeInput}
-                    value={draft.hourText}
-                    onChangeText={handleHourTextChange}
-                    onBlur={handleBlurTimeFields}
-                    keyboardType="number-pad"
-                    maxLength={TIME_INPUT_MAX_LENGTH}
-                    selectTextOnFocus
-                    accessibilityLabel="Hour (00-23)"
-                  />
+                  <Text style={styles.calendarMonthTitle}>
+                    {MONTH_NAMES[draft.calendarMonth]} {draft.calendarYear}
+                  </Text>
                   <Pressable
-                    style={({ pressed }) => [styles.stepButton, pressed && styles.pressed]}
-                    onPress={() => updateDraftHour(draft.hour - SINGLE_STEP)}
-                    accessibilityLabel="Decrement hour"
+                    style={({ pressed }) => [styles.calendarNavBtn, pressed && styles.pressed]}
+                    onPress={() => handleStepCalendarMonth(SINGLE_STEP)}
                   >
-                    <Text style={styles.stepButtonText}>-1</Text>
+                    <Text style={styles.calendarNavText}>›</Text>
                   </Pressable>
                 </View>
 
-                <Text style={styles.timeColon}>:</Text>
-
-                <View style={styles.timeColumn}>
-                  <View style={styles.minuteStepperRow}>
-                    <Pressable
-                      style={({ pressed }) => [styles.stepButtonSmall, pressed && styles.pressed]}
-                      onPress={() => updateDraftMinute(draft.minute + SINGLE_STEP)}
-                      accessibilityLabel="Increment minute by 1"
-                    >
-                      <Text style={styles.stepButtonText}>+1</Text>
-                    </Pressable>
-                    <Pressable
-                      style={({ pressed }) => [styles.stepButtonSmall, pressed && styles.pressed]}
-                      onPress={() => updateDraftMinute(draft.minute + MINUTE_COARSE_STEP)}
-                      accessibilityLabel="Increment minute by 5"
-                    >
-                      <Text style={styles.stepButtonText}>+5</Text>
-                    </Pressable>
-                  </View>
-                  <TextInput
-                    style={styles.timeInput}
-                    value={draft.minuteText}
-                    onChangeText={handleMinuteTextChange}
-                    onBlur={handleBlurTimeFields}
-                    keyboardType="number-pad"
-                    maxLength={TIME_INPUT_MAX_LENGTH}
-                    selectTextOnFocus
-                    accessibilityLabel="Minute (00-59)"
-                  />
-                  <View style={styles.minuteStepperRow}>
-                    <Pressable
-                      style={({ pressed }) => [styles.stepButtonSmall, pressed && styles.pressed]}
-                      onPress={() => updateDraftMinute(draft.minute - SINGLE_STEP)}
-                      accessibilityLabel="Decrement minute by 1"
-                    >
-                      <Text style={styles.stepButtonText}>-1</Text>
-                    </Pressable>
-                    <Pressable
-                      style={({ pressed }) => [styles.stepButtonSmall, pressed && styles.pressed]}
-                      onPress={() => updateDraftMinute(draft.minute - MINUTE_COARSE_STEP)}
-                      accessibilityLabel="Decrement minute by 5"
-                    >
-                      <Text style={styles.stepButtonText}>-5</Text>
-                    </Pressable>
-                  </View>
-                </View>
-              </View>
-
-              <View style={styles.scheduleHeaderRow}>
-                <Text style={styles.sectionLabel}>REPEAT DAYS</Text>
-                <Text style={styles.schedulePreviewText}>{previewSchedule}</Text>
-              </View>
-
-              <View style={styles.weekdayRow}>
-                {ORDERED_WEEKDAYS.map((day) => {
-                  const selected = draft.date === null && draft.weekdays.includes(day);
-                  return (
-                    <Pressable
-                      key={day}
-                      style={({ pressed }) => [
-                        styles.weekdayPill,
-                        selected && styles.weekdayPillSelected,
-                        pressed && styles.pressed,
-                      ]}
-                      onPress={() => handleToggleWeekday(day)}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected }}
-                    >
-                      <Text
-                        style={[
-                          styles.weekdayPillText,
-                          selected && styles.weekdayPillTextSelected,
-                        ]}
-                      >
-                        {WEEKDAY_SHORT_LABELS[day]}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-
-              {(draft.date !== null || draft.weekdays.length < DAYS_IN_WEEK) && (
-                <Pressable
-                  style={({ pressed }) => [styles.everyDayChip, pressed && styles.pressed]}
-                  onPress={handleSelectEveryDay}
-                >
-                  <Text style={styles.everyDayChipText}>Select Every day</Text>
-                </Pressable>
-              )}
-
-              <Text style={styles.sectionLabel}>SPECIFIC DATE (ONE-TIME)</Text>
-              <View style={styles.dateQuickRow}>
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.dateQuickChip,
-                    draft.date === todayIso && styles.dateQuickChipSelected,
-                    pressed && styles.pressed,
-                  ]}
-                  onPress={() => handlePickSpecificDate(todayIso)}
-                >
-                  <Text
-                    style={[
-                      styles.dateQuickChipText,
-                      draft.date === todayIso && styles.dateQuickChipTextSelected,
-                    ]}
-                  >
-                    Today ({todayIso})
-                  </Text>
-                </Pressable>
-
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.dateQuickChip,
-                    draft.date === tomorrowIso && styles.dateQuickChipSelected,
-                    pressed && styles.pressed,
-                  ]}
-                  onPress={() => handlePickSpecificDate(tomorrowIso)}
-                >
-                  <Text
-                    style={[
-                      styles.dateQuickChipText,
-                      draft.date === tomorrowIso && styles.dateQuickChipTextSelected,
-                    ]}
-                  >
-                    Tomorrow ({tomorrowIso})
-                  </Text>
-                </Pressable>
-              </View>
-
-              <Pressable
-                style={({ pressed }) => [styles.calendarToggleButton, pressed && styles.pressed]}
-                onPress={() => setDraft({ ...draft, showCalendar: !draft.showCalendar })}
-              >
-                <Text style={styles.calendarToggleText}>
-                  {draft.showCalendar ? 'Hide calendar ▲' : 'Pick another calendar date ▼'}
-                </Text>
-              </Pressable>
-
-              {draft.showCalendar && (
-                <View style={styles.calendarCard}>
-                  <View style={styles.calendarHeader}>
-                    <Pressable
-                      style={({ pressed }) => [styles.calendarNavBtn, pressed && styles.pressed]}
-                      onPress={() => handleStepCalendarMonth(-SINGLE_STEP)}
-                    >
-                      <Text style={styles.calendarNavText}>‹</Text>
-                    </Pressable>
-                    <Text style={styles.calendarMonthTitle}>
-                      {MONTH_NAMES[draft.calendarMonth]} {draft.calendarYear}
+                <View style={styles.calendarWeekHeader}>
+                  {ORDERED_WEEKDAYS.map((day) => (
+                    <Text key={day} style={styles.calendarWeekHeaderCell}>
+                      {WEEKDAY_SHORT_LABELS[day].slice(EMPTY_COUNT, TIME_INPUT_MAX_LENGTH)}
                     </Text>
-                    <Pressable
-                      style={({ pressed }) => [styles.calendarNavBtn, pressed && styles.pressed]}
-                      onPress={() => handleStepCalendarMonth(SINGLE_STEP)}
-                    >
-                      <Text style={styles.calendarNavText}>›</Text>
-                    </Pressable>
-                  </View>
-
-                  <View style={styles.calendarWeekHeader}>
-                    {ORDERED_WEEKDAYS.map((day) => (
-                      <Text key={day} style={styles.calendarWeekHeaderCell}>
-                        {WEEKDAY_SHORT_LABELS[day].slice(EMPTY_COUNT, TIME_INPUT_MAX_LENGTH)}
-                      </Text>
-                    ))}
-                  </View>
-
-                  <View style={styles.calendarGrid}>
-                    {calendarCells.map((cellIso, idx) => {
-                      if (!cellIso) {
-                        return <View key={`blank-${idx}`} style={styles.calendarDayCell} />;
-                      }
-                      const isPastDate = cellIso < todayIso;
-                      const isSelected = draft.date === cellIso;
-                      const dayNumber = Number(cellIso.split('-')[TIME_INPUT_MAX_LENGTH]);
-
-                      return (
-                        <Pressable
-                          key={cellIso}
-                          style={({ pressed }) => [
-                            styles.calendarDayCell,
-                            isSelected && styles.calendarDayCellSelected,
-                            isPastDate && styles.disabledButton,
-                            pressed && !isPastDate && styles.pressed,
-                          ]}
-                          disabled={isPastDate}
-                          onPress={() => handlePickSpecificDate(cellIso)}
-                        >
-                          <Text
-                            style={[
-                              styles.calendarDayText,
-                              isSelected && styles.calendarDayTextSelected,
-                              isPastDate && styles.calendarDayTextPast,
-                            ]}
-                          >
-                            {dayNumber}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
+                  ))}
                 </View>
-              )}
 
-              {isDraftOneTimeInPast && (
-                <Text style={styles.validationWarning}>
-                  {formatTime24h(draft.hour, draft.minute)} on {draft.date} has already passed. Pick a later time or future date.
-                </Text>
-              )}
+                <View style={styles.calendarGrid}>
+                  {calendarCells.map((cellIso, idx) => {
+                    if (!cellIso) {
+                      return <View key={`blank-${idx}`} style={styles.calendarDayCell} />;
+                    }
+                    const isPastDate = cellIso < todayIso;
+                    const isSelected = draft.date === cellIso;
+                    const dayNumber = Number(cellIso.split('-')[TIME_INPUT_MAX_LENGTH]);
 
-              {draft.editingId !== null && (
-                <Pressable
-                  style={({ pressed }) => [styles.modalDeleteButton, pressed && styles.pressed]}
-                  onPress={() => handleDeleteReminder(draft.editingId!)}
-                >
-                  <Text style={styles.modalDeleteButtonText}>Delete Reminder</Text>
-                </Pressable>
-              )}
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
+                    return (
+                      <Pressable
+                        key={cellIso}
+                        style={({ pressed }) => [
+                          styles.calendarDayCell,
+                          isSelected && styles.calendarDayCellSelected,
+                          isPastDate && styles.disabledButton,
+                          pressed && !isPastDate && styles.pressed,
+                        ]}
+                        disabled={isPastDate}
+                        onPress={() => handlePickSpecificDate(cellIso)}
+                      >
+                        <Text
+                          style={[
+                            styles.calendarDayText,
+                            isSelected && styles.calendarDayTextSelected,
+                            isPastDate && styles.calendarDayTextPast,
+                          ]}
+                        >
+                          {dayNumber}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+            )}
+
+            {isDraftOneTimeInPast && (
+              <Text style={styles.validationWarning}>
+                {formatTime24h(draft.hour, draft.minute)} on {draft.date} has already passed. Pick a later time or future date.
+              </Text>
+            )}
+
+            {draft.editingId !== null && (
+              <Pressable
+                style={({ pressed }) => [styles.editorDeleteButton, pressed && styles.pressed]}
+                onPress={() => handleDeleteReminder(draft.editingId!)}
+              >
+                <Text style={styles.editorDeleteButtonText}>Delete Reminder</Text>
+              </Pressable>
+            )}
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
     );
-  };
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -729,7 +780,7 @@ export function SettingsScreen({
             <Text style={styles.sectionLabel}>PRACTICE REMINDERS</Text>
             <Pressable
               style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
-              onPress={openAddModal}
+              onPress={openAddEditor}
               accessibilityRole="button"
             >
               <Text style={styles.addButtonText}>+ Add</Text>
@@ -756,7 +807,7 @@ export function SettingsScreen({
                 >
                   <Pressable
                     style={({ pressed }) => [styles.reminderMain, pressed && styles.pressed]}
-                    onPress={() => openEditModal(reminder)}
+                    onPress={() => openEditEditor(reminder)}
                   >
                     <Text
                       style={[
@@ -779,7 +830,7 @@ export function SettingsScreen({
                   <View style={styles.reminderActions}>
                     <Pressable
                       style={({ pressed }) => [styles.rowActionButton, pressed && styles.pressed]}
-                      onPress={() => openEditModal(reminder)}
+                      onPress={() => openEditEditor(reminder)}
                     >
                       <Text style={styles.editActionText}>Edit</Text>
                     </Pressable>
@@ -801,8 +852,6 @@ export function SettingsScreen({
           </View>
         </View>
       </ScrollView>
-
-      {renderEditorModal()}
     </SafeAreaView>
   );
 }
@@ -812,6 +861,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#f5f5f7',
     paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? EMPTY_COUNT) : EMPTY_COUNT,
+  },
+  flex: {
+    flex: 1,
   },
   topBar: {
     flexDirection: 'row',
@@ -986,52 +1038,39 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#dc2626',
   },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(17, 24, 39, 0.45)',
-    justifyContent: 'flex-end',
-  },
-  modalSheet: {
-    backgroundColor: '#f5f5f7',
-    borderTopLeftRadius: 18,
-    borderTopRightRadius: 18,
-    maxHeight: '88%',
-  },
-  modalHeader: {
+  editorHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 12,
     backgroundColor: '#ffffff',
-    borderTopLeftRadius: 18,
-    borderTopRightRadius: 18,
     borderBottomWidth: 1,
     borderBottomColor: '#e5e7eb',
   },
-  modalHeaderBtn: {
-    paddingVertical: 4,
-    paddingHorizontal: 4,
+  editorHeaderBtn: {
+    paddingVertical: 6,
+    paddingHorizontal: 6,
   },
-  modalCancelText: {
+  editorCancelText: {
     fontSize: 16,
     color: '#4b5563',
     fontWeight: '500',
   },
-  modalTitle: {
-    fontSize: 17,
+  editorTitle: {
+    fontSize: 18,
     fontWeight: '700',
     color: '#111827',
   },
-  modalSaveText: {
+  editorSaveText: {
     fontSize: 16,
     color: '#2563eb',
     fontWeight: '700',
   },
-  modalSaveTextDisabled: {
+  editorSaveTextDisabled: {
     color: '#9ca3af',
   },
-  modalContent: {
+  editorContent: {
     padding: 16,
     gap: 14,
   },
@@ -1247,7 +1286,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
   },
-  modalDeleteButton: {
+  editorDeleteButton: {
     backgroundColor: '#fef2f2',
     borderWidth: 1,
     borderColor: '#fecaca',
@@ -1256,7 +1295,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 6,
   },
-  modalDeleteButtonText: {
+  editorDeleteButtonText: {
     color: '#dc2626',
     fontSize: 15,
     fontWeight: '600',

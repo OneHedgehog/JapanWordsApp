@@ -8,7 +8,7 @@
 
 ## 2. Current Lesson Resolution and Home Screen Updates
 
-- [x] 2.1 Create `frontend/src/engine/currentLesson.ts` implementing `resolveCurrentLesson()` and auto-advance helpers (defaulting to the first uncompleted lesson, honoring a manually pinned lesson, and advancing in manifest order with wrap-around when the pinned lesson reaches 100% mastery), verifying `npx tsc --noEmit` passes
+- [x] 2.1 Create `frontend/src/engine/currentLesson.ts` implementing `resolveCurrentLesson()` and auto-advance helpers (preferring started uncompleted lessons before untouched lessons when unset, honoring the last visited/selected uncompleted lesson, and advancing in manifest order with wrap-around when the current lesson reaches 100% mastery), verifying `npx tsc --noEmit` passes
 - [x] 2.2 Update `frontend/src/screens/LessonsScreen.tsx` to replace the inline `Show Furigana` row with a `Settings` header button, render the **Current Lesson** hero card (`Continue Practice`, mastered/remaining counts, progress bar, and all-completed review fallback), display a `Current` badge on the active lesson card, and render `Set as current` on non-current uncompleted lesson cards, verifying the home screen renders cleanly without TypeScript errors
 
 ## 3. Local Notification Service
@@ -18,8 +18,8 @@
 ## 4. Settings Screen and Reminder Editor
 
 - [x] 4.1 Create `frontend/src/screens/SettingsScreen.tsx` with a minimal `← Back | Settings` top bar, the relocated `Show Furigana` toggle, a notification permission status/enable banner when OS permissions are not granted, and the 24-hour `HH:MM` Practice Reminders list supporting per-item enable/disable and deletion, verifying layout and state updates compile cleanly
-- [x] 4.2 Implement the Add/Edit Reminder modal in `frontend/src/screens/SettingsScreen.tsx` with 24-hour `HH:MM` selection, seven weekday repeat pills (`Mon`–`Sun` displaying `Every day` or selected weekdays), and mutual-exclusion calendar date selection (`YYYY-MM-DD`, defaulting to Today/Tomorrow when zero weekdays are selected), verifying weekday selection clears a one-time date and picking a date clears weekday selection
+- [x] 4.2 Implement the full-screen keyboard-safe Add/Edit Reminder editor in `frontend/src/screens/SettingsScreen.tsx` (`KeyboardAvoidingView`, Android keyboard scroll clearance, `keyboardShouldPersistTaps="handled"`, Android `BackHandler`) with 24-hour `HH:MM` selection, seven weekday repeat pills (`Mon`–`Sun` displaying `Every day` or selected weekdays), and mutual-exclusion calendar date selection (`YYYY-MM-DD`, defaulting to Today/Tomorrow when zero weekdays are selected), verifying weekday selection clears a one-time date and picking a date clears weekday selection
 
 ## 5. App Integration and End-to-End Verification
 
-- [x] 5.1 Wire `SettingsScreen`, `currentLesson` resolution + durable auto-advance on 100% completion, one-time startup notification permission prompt, foreground expired-reminder cleanup, debounced `syncScheduledReminders()`, and cold-start/live notification tap navigation directly into `PracticeScreen` in `frontend/App.tsx`, verifying `cd frontend && npx tsc --noEmit` passes with zero errors
+- [x] 5.1 Wire `SettingsScreen`, `currentLesson` resolution + automatic visit tracking on uncompleted lessons + durable auto-advance on 100% completion, one-time startup notification permission prompt, foreground expired-reminder cleanup, debounced `syncScheduledReminders()`, and cold-start/live notification tap navigation directly into `PracticeScreen` in `frontend/App.tsx`, verifying `cd frontend && npx tsc --noEmit` passes with zero errors
