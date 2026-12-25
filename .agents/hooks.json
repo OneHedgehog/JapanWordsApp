@@ -1,0 +1,12 @@
+{
+  "telegram-session-notify": {
+    "enabled": true,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "./notify-telegram.sh",
+        "timeout": 15
+      }
+    ]
+  }
+}

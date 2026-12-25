@@ -30,14 +30,18 @@ The system SHALL track each word independently across the `Stage` enum (`Stage.M
 - **THEN** the word remains at `Stage.MultipleChoice` with streak 0 and miss streak 0
 
 ### Requirement: Deduplicated multiple-choice distractors
-The system SHALL generate four shuffled answer choices for Stage 1 (the target word plus three distractors) and MUST ensure no two choices share the same Russian translation.
+The system SHALL generate four shuffled answer choices for Stage 1 (the target word plus three distractors) drawn exclusively from the active practice deck (the selected lesson during single-lesson practice, or all loaded lessons during combined practice) and MUST ensure no two choices share the same Russian translation.
+
+#### Scenario: Scope distractors to the active lesson
+- **WHEN** the user is practicing a single lesson (such as Lesson 13)
+- **THEN** all four Stage 1 multiple-choice options come from that lesson's vocabulary rather than other lessons
 
 #### Scenario: Exclude duplicate Russian meanings from distractors
 - **WHEN** choices are built for a word whose Russian translation matches another word in the deck (such as `先生` and `教師` both translating to `учитель/преподаватель`)
 - **THEN** the four returned choices include the target word and three distractors with distinct Russian translations
 
 ### Requirement: Flexible romaji answer evaluation
-The system SHALL accept a typed romaji answer when its normalized kana form matches any accepted reading of the word, ignoring letter case, whitespace, and Hepburn/Kunrei spelling differences.
+The system SHALL accept a typed romaji answer when its normalized kana form matches any accepted reading of the word, ignoring letter case, whitespace, hiragana/katakana script differences, long-vowel mark (`ー`) vs. expanded vowel differences, and Hepburn/Kunrei spelling differences.
 
 #### Scenario: Accept Hepburn and Kunrei variants
 - **WHEN** the user types `watashi` or `watasi` for `わたし`, or `ano hito` or `anohito` for `あの人`
@@ -46,6 +50,25 @@ The system SHALL accept a typed romaji answer when its normalized kana form matc
 #### Scenario: Accept alternative readings for slash words
 - **WHEN** the user types `dare` or `donata` for `だれ/どなた`
 - **THEN** the system evaluates the answer as correct
+
+#### Scenario: Accept katakana long-vowel words in hiragana or katakana
+- **WHEN** the user types `pu-ru` (`ぷーる` or `プール`) or `puuru` (`ぷうる` or `プウル`) for `プール`
+- **THEN** the system evaluates the answer as correct
+
+### Requirement: Character-level kana answer diff
+The system SHALL compute a character-level kana diff between a user's submitted Stage 2 answer and the closest accepted reading of the target word (by edit distance, using normalized kana comparison), classifying each character as `match`, `missing` (present in the expected reading but omitted by the user), or `extra` (typed by the user but not matching the expected reading).
+
+#### Scenario: Highlight a missing kana character
+- **WHEN** the user submits `せんせ` for `先生` (reading `せんせい`)
+- **THEN** the diff returns `せ`, `ん`, `せ` as `match` and `い` as `missing`
+
+#### Scenario: Highlight an extra or substituted kana character
+- **WHEN** the user submits `せんさい` for `先生` (reading `せんせい`)
+- **THEN** the diff returns `せ`, `ん` as `match`, `さ` as `extra`, `せ` as `missing`, and `い` as `match`
+
+#### Scenario: Compare against the closest reading for multi-reading words
+- **WHEN** the user submits `どな` for `だれ/どなた` (readings `だれ`, `どなた`)
+- **THEN** the diff aligns against `どなた` and returns `ど`, `な` as `match` and `た` as `missing`
 
 ### Requirement: Japanese speech transcript evaluation
 The system SHALL accept a Japanese speech-to-text transcript when, after stripping punctuation and whitespace, it matches the word's kanji form or any of its accepted kana readings.
@@ -75,6 +98,42 @@ The system SHALL calculate the remaining consecutive correct answers required fo
 #### Scenario: Compute remaining steps for unmastered and mastered words
 - **WHEN** `PRACTICE_STAGES` has 2 stages (`Choice`, `Romaji`) with `PROMOTION_STREAK = 2`
 - **THEN** an untouched `Stage.MultipleChoice` word requires `4` steps, a `Stage.RomajiTyping` word with streak `1` requires `1` step, and a `Stage.Mastered` word requires `0` steps
+
+### Requirement: Per-word mastery percentage calculation
+The system SHALL compute each word's mastery percentage (`0` to `100`, rounded to the nearest integer) from `PRACTICE_STAGES`, `PROMOTION_STREAK`, and `remainingStepsForWord`, returning `100` for `Stage.Mastered` words.
+
+#### Scenario: Compute mastery percentage across stages and streaks
+- **WHEN** `PRACTICE_STAGES` has 2 stages (`Choice`, `Romaji`) with `PROMOTION_STREAK = 2`
+- **THEN** an untouched `Stage.MultipleChoice` word returns `0%`, `Stage.MultipleChoice` with streak `1` returns `25%`, `Stage.RomajiTyping` with streak `0` returns `50%`, `Stage.RomajiTyping` with streak `1` returns `75%`, and `Stage.Mastered` returns `100%`
+
+### Requirement: Word introduction state tracking
+The system SHALL track whether each word has been introduced before its first quiz via an optional `introduced` flag on `WordProgress`. A word SHALL be treated as already introduced when `introduced === true`, `stage > Stage.MultipleChoice`, `streak > 0`, or `missStreak > 0`, so previously practiced words are not re-introduced. Marking a word introduced SHALL persist `introduced: true` without altering its stage, streak, or mastery percentage, and introduced words SHALL count as started in the active batch.
+
+#### Scenario: Untouched word requires introduction
+- **WHEN** a word has no saved `WordProgress` entry (or was reset)
+- **THEN** `isWordIntroduced` returns `false`
+
+#### Scenario: Previously practiced word skips introduction
+- **WHEN** a word already has `streak > 0`, `missStreak > 0`, `stage > Stage.MultipleChoice`, or `introduced: true`
+- **THEN** `isWordIntroduced` returns `true`
+
+### Requirement: Reset mastered word progress
+The system SHALL support resetting an individual word's saved progress back to its untouched initial state (`Stage.MultipleChoice`, streak `0`, miss streak `0`, `0%` mastery) so that a previously mastered word returns to the lesson's unmastered learning queue.
+
+#### Scenario: Reset a mastered word
+- **WHEN** the progress for a `Stage.Mastered` word is reset
+- **THEN** its entry is cleared to the untouched initial state (`0%` mastery), leaving all other words' progress unchanged, and the scheduler treats it as an unmastered word in future practice sessions
+
+### Requirement: Demote mastered distractor on mistaken selection
+The system SHALL immediately demote a `Stage.Mastered` word back to the final active stage in `PRACTICE_STAGES` (`Stage.RomajiTyping`) with `streak: 0`, `missStreak: 0`, and `introduced: true` when the user wrongly selects that word as a multiple-choice distractor for another word, returning it to the unmastered active deck without re-introducing it. Non-mastered distractors SHALL remain unchanged when selected by mistake.
+
+#### Scenario: Demote mastered distractor immediately on wrong selection
+- **WHEN** a `Stage.Mastered` word is evaluated for demotion after being wrongly selected as a Stage 1 distractor
+- **THEN** its progress transitions to `Stage.RomajiTyping` with `streak: 0`, `missStreak: 0`, and `introduced: true`, and the scheduler treats it as a started unmastered word
+
+#### Scenario: Leave non-mastered distractor unchanged
+- **WHEN** a word at `Stage.MultipleChoice` or `Stage.RomajiTyping` (or untouched) is wrongly selected as a Stage 1 distractor
+- **THEN** its saved progress is not modified
 
 ### Requirement: Local persistence of progress and preferences
 The system SHALL persist per-word mastery progress and the global furigana visibility preference locally on the device across app restarts without requiring user accounts.

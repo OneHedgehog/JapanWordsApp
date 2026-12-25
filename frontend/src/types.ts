@@ -38,6 +38,7 @@ export interface WordProgress {
   stage: Stage;
   streak: number;
   missStreak: number;
+  introduced?: boolean;
 }
 
 export interface AppSettings {

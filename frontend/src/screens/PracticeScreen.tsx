@@ -12,18 +12,27 @@ import {
   View,
 } from 'react-native';
 import { JapaneseWord, speakJapaneseWord } from '../components/JapaneseWord';
+import { SpeechInput } from '../components/SpeechInput';
 import {
+  KanaDiffKind,
+  KanaScript,
   PROMOTION_STREAK,
   RECENT_WORD_COOLDOWN,
   SESSION_TARGET_CARDS,
   buildChoices,
+  buildKanaDiff,
   checkRomajiAnswer,
+  checkSpeechCandidates,
   convertRomajiInput,
   countRemainingLessonSteps,
   defaultProgress,
+  demoteMasteredWord,
   finalizeRomajiInput,
+  isWordIntroduced,
+  markWordIntroduced,
   pickNextWord,
   recordAnswer,
+  resolveSpokenKana,
 } from '../engine/learning';
 import { saveProgress } from '../storage/progress';
 import { Stage, WordEntry, WordProgress } from '../types';
@@ -34,6 +43,8 @@ const SECONDS_PER_CARD_ESTIMATE = 8;
 const SECONDS_PER_MINUTE = 60;
 const MIN_CHOICES_POOL_SIZE = 4;
 const FULL_PERCENT = 100;
+
+const INTRO_STAGE_LABEL = 'New Word';
 
 enum ChoiceDirection {
   JpToRu = 'jp-to-ru',
@@ -55,10 +66,15 @@ interface RequeueEntry {
 interface CardState {
   word: WordEntry;
   stage: Stage;
+  isIntro: boolean;
   direction: ChoiceDirection;
   choices: WordEntry[];
   selectedChoiceId: string | null;
+  demotedChoice: WordEntry | null;
   romajiInput: string;
+  kanaScript: KanaScript;
+  useTypingFallback: boolean;
+  heardTranscript: string;
   isCorrect: boolean | null;
 }
 
@@ -109,7 +125,9 @@ function createCardState(
   progressMap: Record<string, WordProgress>,
   choicePool: WordEntry[],
 ): CardState {
-  const wordProgress = progressMap[word.id] ?? defaultProgress();
+  const savedProgress = progressMap[word.id];
+  const wordProgress = savedProgress ?? defaultProgress();
+  const isIntro = !isWordIntroduced(savedProgress);
   const direction =
     Math.random() < CHOICE_DIRECTION_THRESHOLD
       ? ChoiceDirection.JpToRu
@@ -117,10 +135,15 @@ function createCardState(
   return {
     word,
     stage: wordProgress.stage,
+    isIntro,
     direction,
     choices: buildChoices(word, choicePool),
     selectedChoiceId: null,
+    demotedChoice: null,
     romajiInput: '',
+    kanaScript: KanaScript.Hiragana,
+    useTypingFallback: false,
+    heardTranscript: '',
     isCorrect: null,
   };
 }
@@ -173,9 +196,10 @@ export function PracticeScreen({
     if (
       !session.sessionFinished &&
       session.card &&
-      session.card.stage === Stage.MultipleChoice &&
-      session.card.direction === ChoiceDirection.JpToRu &&
-      session.card.isCorrect === null
+      (session.card.isIntro ||
+        (session.card.stage === Stage.MultipleChoice &&
+          session.card.direction === ChoiceDirection.JpToRu &&
+          session.card.isCorrect === null))
     ) {
       void speakJapaneseWord(session.card.word);
     }
@@ -351,13 +375,21 @@ export function PracticeScreen({
   const liveProgress = progress[card.word.id] ?? defaultProgress();
   const answered = card.isCorrect !== null;
 
-  const applyAnswer = (correct: boolean, selectedChoiceId: string | null) => {
+  const applyAnswer = (correct: boolean, selectedChoice: WordEntry | null) => {
     const activeWordId = card.word.id;
     const currentWordProgress = progress[activeWordId] ?? defaultProgress();
     const updatedWordProgress = recordAnswer(currentWordProgress, correct);
-    const nextProgress = {
+    const demotedProgress =
+      !correct && selectedChoice
+        ? demoteMasteredWord(progress[selectedChoice.id])
+        : null;
+    const demotedChoice = demotedProgress ? selectedChoice : null;
+    const nextProgress: Record<string, WordProgress> = {
       ...progress,
       [activeWordId]: updatedWordProgress,
+      ...(demotedProgress && selectedChoice
+        ? { [selectedChoice.id]: demotedProgress }
+        : {}),
     };
 
     onProgressChange(nextProgress);
@@ -380,7 +412,8 @@ export function PracticeScreen({
       card: prev.card
         ? {
             ...prev.card,
-            selectedChoiceId,
+            selectedChoiceId: selectedChoice?.id ?? null,
+            demotedChoice,
             isCorrect: correct,
           }
         : null,
@@ -392,14 +425,25 @@ export function PracticeScreen({
       return;
     }
     void speakJapaneseWord(choice);
-    applyAnswer(choice.id === card.word.id, choice.id);
+    applyAnswer(choice.id === card.word.id, choice);
+  };
+
+  const handleSelectKanaScript = (script: KanaScript) => {
+    if (answered || card.kanaScript === script) {
+      return;
+    }
+    setSession((prev) =>
+      prev.card
+        ? { ...prev, card: { ...prev.card, kanaScript: script } }
+        : prev,
+    );
   };
 
   const handleSubmitRomaji = () => {
     if (answered || !card.romajiInput.trim()) {
       return;
     }
-    const finalized = finalizeRomajiInput(card.romajiInput);
+    const finalized = finalizeRomajiInput(card.romajiInput, card.kanaScript);
     setSession((prev) =>
       prev.card
         ? { ...prev, card: { ...prev.card, romajiInput: finalized } }
@@ -409,7 +453,35 @@ export function PracticeScreen({
     applyAnswer(checkRomajiAnswer(card.word, finalized), null);
   };
 
-  const handleNext = () => {
+  const handleSpeechResult = (primaryTranscript: string, candidates: string[]) => {
+    if (answered) {
+      return;
+    }
+    const correct = checkSpeechCandidates(card.word, candidates);
+    const spokenKana =
+      resolveSpokenKana(candidates, effectivePool, correct ? card.word : undefined) ||
+      primaryTranscript;
+    setSession((prev) =>
+      prev.card
+        ? { ...prev, card: { ...prev.card, heardTranscript: spokenKana } }
+        : prev,
+    );
+    void speakJapaneseWord(card.word);
+    applyAnswer(correct, null);
+  };
+
+  const handleFallbackToTyping = () => {
+    if (answered) {
+      return;
+    }
+    setSession((prev) =>
+      prev.card
+        ? { ...prev, card: { ...prev.card, useTypingFallback: true } }
+        : prev,
+    );
+  };
+
+  const advanceToNextCard = (currentProgress: Record<string, WordProgress>) => {
     if (cardsLeft === 0) {
       setSession((prev) => ({ ...prev, sessionFinished: true }));
       return;
@@ -427,7 +499,7 @@ export function PracticeScreen({
         ? Array.from(new Set([...requeueDueIds, ...session.unresolvedIds]))
         : requeueDueIds;
 
-    const nextWord = pickNextWord(words, progress, dueIds, session.recentIds);
+    const nextWord = pickNextWord(words, currentProgress, dueIds, session.recentIds);
     if (!nextWord) {
       onBack();
       return;
@@ -437,8 +509,24 @@ export function PracticeScreen({
       ...prev,
       requeue: decremented.filter((entry) => entry.id !== nextWord.id),
       recentIds: [nextWord.id, ...prev.recentIds].slice(0, RECENT_WORD_COOLDOWN),
-      card: createCardState(nextWord, progress, effectivePool),
+      card: createCardState(nextWord, currentProgress, effectivePool),
     }));
+  };
+
+  const handleGotIt = () => {
+    const activeWordId = card.word.id;
+    const nextProgress = {
+      ...progress,
+      [activeWordId]: markWordIntroduced(progress[activeWordId]),
+    };
+
+    onProgressChange(nextProgress);
+    void saveProgress(nextProgress);
+    advanceToNextCard(nextProgress);
+  };
+
+  const handleNext = () => {
+    advanceToNextCard(progress);
   };
 
   const streakCount =
@@ -458,9 +546,14 @@ export function PracticeScreen({
             <Text style={styles.backText}>← Back</Text>
           </Pressable>
 
-          <View style={styles.stageBadge}>
-            <Text style={styles.stageBadgeText}>
-              {STAGE_LABELS[liveProgress.stage]}
+          <View style={[styles.stageBadge, card.isIntro && styles.introBadge]}>
+            <Text
+              style={[
+                styles.stageBadgeText,
+                card.isIntro && styles.introBadgeText,
+              ]}
+            >
+              {card.isIntro ? INTRO_STAGE_LABEL : STAGE_LABELS[liveProgress.stage]}
             </Text>
           </View>
 
@@ -503,7 +596,26 @@ export function PracticeScreen({
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
-          {card.stage === Stage.MultipleChoice ? (
+          {card.isIntro ? (
+            <View style={styles.stageSection}>
+              <View style={styles.introCard}>
+                <JapaneseWord word={card.word} showFurigana={showFurigana} />
+                <View style={styles.introDivider} />
+                <Text style={styles.introTranslation}>{card.word.ru}</Text>
+                <Text style={styles.introRomaji}>{card.word.romaji}</Text>
+              </View>
+
+              <Pressable
+                style={({ pressed }) => [
+                  styles.primaryButton,
+                  pressed && styles.pressed,
+                ]}
+                onPress={handleGotIt}
+              >
+                <Text style={styles.primaryButtonText}>Got it</Text>
+              </Pressable>
+            </View>
+          ) : card.stage === Stage.MultipleChoice ? (
             <View style={styles.stageSection}>
               <View style={styles.promptCard}>
                 {card.direction === ChoiceDirection.JpToRu ? (
@@ -588,6 +700,98 @@ export function PracticeScreen({
                       </Text>
                     </View>
                   )}
+                  {!card.isCorrect && card.demotedChoice && (
+                    <View style={styles.demotedNotice}>
+                      <Text style={styles.demotedNoticeText}>
+                        {card.demotedChoice.kanji ?? card.demotedChoice.kana} (
+                        {card.demotedChoice.ru}) returned to deck
+                      </Text>
+                    </View>
+                  )}
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.primaryButton,
+                      pressed && styles.pressed,
+                    ]}
+                    onPress={handleNext}
+                  >
+                    <Text style={styles.primaryButtonText}>
+                      {cardsLeft === 0 ? 'Finish' : 'Next'}
+                    </Text>
+                  </Pressable>
+                </View>
+              )}
+            </View>
+          ) : (card.stage === Stage.JapanesePronunciation ||
+              card.stage === Stage.Mastered) &&
+            !card.useTypingFallback ? (
+            <View style={styles.stageSection}>
+              <View style={styles.promptCard}>
+                <Text style={styles.russianPrompt}>{card.word.ru}</Text>
+              </View>
+
+              {!answered ? (
+                <SpeechInput
+                  key={`${card.word.id}-${session.completedCards}`}
+                  disabled={answered}
+                  formatTranscript={(candidates) =>
+                    resolveSpokenKana(candidates, effectivePool)
+                  }
+                  onResult={handleSpeechResult}
+                  onFallbackToTyping={handleFallbackToTyping}
+                />
+              ) : (
+                <View style={styles.feedbackCard}>
+                  <Text
+                    style={[
+                      styles.feedbackBanner,
+                      card.isCorrect ? styles.feedbackCorrect : styles.feedbackWrong,
+                    ]}
+                  >
+                    {card.isCorrect ? 'Correct!' : 'Incorrect'}
+                  </Text>
+                  {card.heardTranscript.length > 0 && (
+                    <Text style={styles.heardTranscriptText}>
+                      Heard: "{card.heardTranscript}"
+                    </Text>
+                  )}
+                  <View style={styles.feedbackWord}>
+                    <JapaneseWord word={card.word} showFurigana={showFurigana} />
+                    <Text style={styles.feedbackSubtext}>{card.word.romaji}</Text>
+                  </View>
+                  {!card.isCorrect && card.heardTranscript.length > 0 && (
+                    <View style={styles.diffBox}>
+                      <Text style={styles.diffLabel}>Character diff</Text>
+                      <View style={styles.diffTokensRow}>
+                        {buildKanaDiff(card.word, card.heardTranscript).map(
+                          (token, index) => (
+                            <Text
+                              key={`${index}-${token.kind}-${token.text}`}
+                              style={[
+                                styles.diffToken,
+                                token.kind === KanaDiffKind.Match &&
+                                  styles.diffTokenMatch,
+                                token.kind === KanaDiffKind.Missing &&
+                                  styles.diffTokenMissing,
+                                token.kind === KanaDiffKind.Extra &&
+                                  styles.diffTokenExtra,
+                              ]}
+                            >
+                              {token.text}
+                            </Text>
+                          ),
+                        )}
+                      </View>
+                      <View style={styles.diffLegend}>
+                        <Text style={styles.diffLegendItem}>
+                          <Text style={styles.diffLegendMissing}>Green</Text> = missing
+                        </Text>
+                        <Text style={styles.diffLegendItem}>
+                          <Text style={styles.diffLegendExtra}>Red</Text> = wrong / extra
+                        </Text>
+                      </View>
+                    </View>
+                  )}
                   <Pressable
                     style={({ pressed }) => [
                       styles.primaryButton,
@@ -608,26 +812,85 @@ export function PracticeScreen({
                 <Text style={styles.russianPrompt}>{card.word.ru}</Text>
               </View>
 
-              <TextInput
-                style={styles.romajiInput}
-                value={card.romajiInput}
-                onChangeText={(text) => {
-                  const converted = convertRomajiInput(text);
-                  setSession((prev) =>
-                    prev.card
-                      ? { ...prev, card: { ...prev.card, romajiInput: converted } }
-                      : prev,
-                  );
-                }}
-                placeholder="Type romaji → かな..."
-                placeholderTextColor="#9ca3af"
-                autoCapitalize="none"
-                autoCorrect={false}
-                spellCheck={false}
-                editable={!answered}
-                returnKeyType="done"
-                onSubmitEditing={handleSubmitRomaji}
-              />
+              <View style={styles.romajiInputRow}>
+                <TextInput
+                  style={styles.romajiInput}
+                  value={card.romajiInput}
+                  onChangeText={(text) => {
+                    const converted = convertRomajiInput(text, card.kanaScript);
+                    setSession((prev) =>
+                      prev.card
+                        ? { ...prev, card: { ...prev.card, romajiInput: converted } }
+                        : prev,
+                    );
+                  }}
+                  placeholder={
+                    card.kanaScript === KanaScript.Katakana
+                      ? 'Type romaji → カナ...'
+                      : 'Type romaji → かな...'
+                  }
+                  placeholderTextColor="#9ca3af"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  spellCheck={false}
+                  editable={!answered}
+                  returnKeyType="done"
+                  onSubmitEditing={handleSubmitRomaji}
+                />
+
+                <View style={styles.scriptToggle} accessibilityRole="radiogroup">
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.scriptOption,
+                      card.kanaScript === KanaScript.Hiragana &&
+                        styles.scriptOptionActive,
+                      pressed && !answered && styles.pressed,
+                    ]}
+                    disabled={answered}
+                    accessibilityRole="radio"
+                    accessibilityState={{
+                      selected: card.kanaScript === KanaScript.Hiragana,
+                    }}
+                    accessibilityLabel="Hiragana input mode"
+                    onPress={() => handleSelectKanaScript(KanaScript.Hiragana)}
+                  >
+                    <Text
+                      style={[
+                        styles.scriptOptionText,
+                        card.kanaScript === KanaScript.Hiragana &&
+                          styles.scriptOptionTextActive,
+                      ]}
+                    >
+                      あ
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.scriptOption,
+                      card.kanaScript === KanaScript.Katakana &&
+                        styles.scriptOptionActive,
+                      pressed && !answered && styles.pressed,
+                    ]}
+                    disabled={answered}
+                    accessibilityRole="radio"
+                    accessibilityState={{
+                      selected: card.kanaScript === KanaScript.Katakana,
+                    }}
+                    accessibilityLabel="Katakana input mode"
+                    onPress={() => handleSelectKanaScript(KanaScript.Katakana)}
+                  >
+                    <Text
+                      style={[
+                        styles.scriptOptionText,
+                        card.kanaScript === KanaScript.Katakana &&
+                          styles.scriptOptionTextActive,
+                      ]}
+                    >
+                      ア
+                    </Text>
+                  </Pressable>
+                </View>
+              </View>
 
               {!answered ? (
                 <Pressable
@@ -655,6 +918,39 @@ export function PracticeScreen({
                     <JapaneseWord word={card.word} showFurigana={showFurigana} />
                     <Text style={styles.feedbackSubtext}>{card.word.romaji}</Text>
                   </View>
+                  {!card.isCorrect && (
+                    <View style={styles.diffBox}>
+                      <Text style={styles.diffLabel}>Character diff</Text>
+                      <View style={styles.diffTokensRow}>
+                        {buildKanaDiff(card.word, card.romajiInput).map(
+                          (token, index) => (
+                            <Text
+                              key={`${index}-${token.kind}-${token.text}`}
+                              style={[
+                                styles.diffToken,
+                                token.kind === KanaDiffKind.Match &&
+                                  styles.diffTokenMatch,
+                                token.kind === KanaDiffKind.Missing &&
+                                  styles.diffTokenMissing,
+                                token.kind === KanaDiffKind.Extra &&
+                                  styles.diffTokenExtra,
+                              ]}
+                            >
+                              {token.text}
+                            </Text>
+                          ),
+                        )}
+                      </View>
+                      <View style={styles.diffLegend}>
+                        <Text style={styles.diffLegendItem}>
+                          <Text style={styles.diffLegendMissing}>Green</Text> = missing
+                        </Text>
+                        <Text style={styles.diffLegendItem}>
+                          <Text style={styles.diffLegendExtra}>Red</Text> = wrong / extra
+                        </Text>
+                      </View>
+                    </View>
+                  )}
                   <Pressable
                     style={({ pressed }) => [
                       styles.primaryButton,
@@ -723,6 +1019,12 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#1d4ed8',
   },
+  introBadge: {
+    backgroundColor: '#fef3c7',
+  },
+  introBadgeText: {
+    color: '#b45309',
+  },
   streakDots: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -788,6 +1090,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  introCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 16,
+    padding: 28,
+    alignItems: 'center',
+    gap: 14,
+  },
+  introDivider: {
+    width: '100%',
+    height: 1,
+    backgroundColor: '#e5e7eb',
+  },
+  introTranslation: {
+    fontSize: 22,
+    fontWeight: '600',
+    color: '#111827',
+    textAlign: 'center',
+  },
+  introRomaji: {
+    fontSize: 16,
+    color: '#6b7280',
+    textAlign: 'center',
+  },
   russianPrompt: {
     fontSize: 24,
     fontWeight: '600',
@@ -830,7 +1155,13 @@ const styles = StyleSheet.create({
     color: '#991b1b',
     fontWeight: '600',
   },
+  romajiInputRow: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    gap: 8,
+  },
   romajiInput: {
+    flex: 1,
     backgroundColor: '#ffffff',
     borderWidth: 1,
     borderColor: '#d1d5db',
@@ -839,6 +1170,31 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     fontSize: 18,
     color: '#111827',
+  },
+  scriptToggle: {
+    flexDirection: 'row',
+    backgroundColor: '#e5e7eb',
+    borderRadius: 12,
+    padding: 3,
+    gap: 2,
+  },
+  scriptOption: {
+    minWidth: 42,
+    paddingHorizontal: 10,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scriptOptionActive: {
+    backgroundColor: '#2563eb',
+  },
+  scriptOptionText: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#4b5563',
+  },
+  scriptOptionTextActive: {
+    color: '#ffffff',
   },
   primaryButton: {
     backgroundColor: '#2563eb',
@@ -890,6 +1246,79 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#4b5563',
     textAlign: 'center',
+  },
+  demotedNotice: {
+    backgroundColor: '#fef3c7',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    alignItems: 'center',
+  },
+  demotedNoticeText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#b45309',
+    textAlign: 'center',
+  },
+  diffBox: {
+    backgroundColor: '#f9fafb',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    alignItems: 'center',
+    gap: 8,
+  },
+  diffLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#6b7280',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  diffTokensRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 3,
+  },
+  diffToken: {
+    fontSize: 22,
+    fontWeight: '600',
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    borderRadius: 6,
+    overflow: 'hidden',
+  },
+  diffTokenMatch: {
+    color: '#111827',
+  },
+  diffTokenMissing: {
+    color: '#047857',
+    backgroundColor: '#d1fae5',
+  },
+  diffTokenExtra: {
+    color: '#b91c1c',
+    backgroundColor: '#fee2e2',
+    textDecorationLine: 'line-through',
+  },
+  diffLegend: {
+    flexDirection: 'row',
+    gap: 14,
+  },
+  diffLegendItem: {
+    fontSize: 12,
+    color: '#6b7280',
+  },
+  diffLegendMissing: {
+    fontWeight: '700',
+    color: '#047857',
+  },
+  diffLegendExtra: {
+    fontWeight: '700',
+    color: '#b91c1c',
   },
   summaryWrapper: {
     flex: 1,
@@ -972,6 +1401,12 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     gap: 10,
     marginTop: 4,
+  },
+  heardTranscriptText: {
+    fontSize: 15,
+    fontWeight: '500',
+    color: '#4b5563',
+    textAlign: 'center',
   },
   emptyState: {
     flex: 1,

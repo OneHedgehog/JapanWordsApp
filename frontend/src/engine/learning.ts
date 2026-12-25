@@ -1,21 +1,77 @@
-import { toHiragana } from 'wanakana';
+import { isKana, toHiragana, toKana, toKatakana } from 'wanakana';
 import { Stage, WordEntry, WordProgress } from '../types';
+
+export enum KanaScript {
+  Hiragana = 'hiragana',
+  Katakana = 'katakana',
+}
+
+export enum KanaDiffKind {
+  Match = 'match',
+  Missing = 'missing',
+  Extra = 'extra',
+}
+
+export interface KanaDiffToken {
+  kind: KanaDiffKind;
+  text: string;
+}
 
 export const PRACTICE_STAGES: readonly Stage[] = [
   Stage.MultipleChoice,
   Stage.RomajiTyping,
+  Stage.JapanesePronunciation,
 ];
 export const PROMOTION_STREAK = 2;
 export const DEMOTION_MISS_STREAK = 2;
 export const ACTIVE_BATCH_SIZE = 5;
 export const RECENT_WORD_COOLDOWN = 4;
 export const SESSION_TARGET_CARDS = 16;
+export const FULL_PERCENT = 100;
 
+const ZERO_PERCENT = 0;
 const DISTRACTOR_COUNT = 3;
 const MIN_REMAINING_STEP_IN_STAGE = 1;
 
 export function defaultProgress(): WordProgress {
   return { stage: Stage.MultipleChoice, streak: 0, missStreak: 0 };
+}
+
+export function isWordIntroduced(progress?: WordProgress): boolean {
+  if (!progress) {
+    return false;
+  }
+  return (
+    progress.introduced === true ||
+    progress.stage > Stage.MultipleChoice ||
+    progress.streak > 0 ||
+    progress.missStreak > 0
+  );
+}
+
+export function markWordIntroduced(progress?: WordProgress): WordProgress {
+  const current = progress ?? defaultProgress();
+  return { ...current, introduced: true };
+}
+
+export function resetWordProgress(
+  progressMap: Record<string, WordProgress>,
+  wordId: string,
+): Record<string, WordProgress> {
+  const { [wordId]: _removed, ...rest } = progressMap;
+  return rest;
+}
+
+export function demoteMasteredWord(progress?: WordProgress): WordProgress | null {
+  if (progress?.stage !== Stage.Mastered) {
+    return null;
+  }
+  return {
+    stage: PRACTICE_STAGES[PRACTICE_STAGES.length - 1],
+    streak: 0,
+    missStreak: 0,
+    introduced: true,
+  };
 }
 
 function resolvePracticeStageIndex(stage: Stage): number {
@@ -86,6 +142,20 @@ export function countRemainingLessonSteps(
   );
 }
 
+export function wordMasteryPercent(progress?: WordProgress): number {
+  const resolved = progress ?? defaultProgress();
+  if (resolved.stage >= Stage.Mastered) {
+    return FULL_PERCENT;
+  }
+  const totalSteps = PRACTICE_STAGES.length * PROMOTION_STREAK;
+  if (totalSteps <= 0) {
+    return ZERO_PERCENT;
+  }
+  const remaining = remainingStepsForWord(resolved);
+  const completed = Math.max(totalSteps - remaining, 0);
+  return Math.round((completed / totalSteps) * FULL_PERCENT);
+}
+
 function shuffle<T>(items: T[]): T[] {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -121,12 +191,26 @@ function stripPunctuationAndSpace(value: string): string {
   return value.replace(/[\s\p{P}\p{S}]/gu, '');
 }
 
-export function convertRomajiInput(input: string): string {
-  return toHiragana(input.toLowerCase(), { IMEMode: true });
+function normalizeKanaForComparison(value: string): string {
+  return toHiragana(toKatakana(value));
 }
 
-export function finalizeRomajiInput(input: string): string {
-  return toHiragana(input.toLowerCase());
+export function convertRomajiInput(
+  input: string,
+  script: KanaScript = KanaScript.Hiragana,
+): string {
+  const cased =
+    script === KanaScript.Katakana ? input.toUpperCase() : input.toLowerCase();
+  return toKana(cased, { IMEMode: true });
+}
+
+export function finalizeRomajiInput(
+  input: string,
+  script: KanaScript = KanaScript.Hiragana,
+): string {
+  const cased =
+    script === KanaScript.Katakana ? input.toUpperCase() : input.toLowerCase();
+  return toKana(cased);
 }
 
 export function checkRomajiAnswer(word: WordEntry, input: string): boolean {
@@ -134,8 +218,110 @@ export function checkRomajiAnswer(word: WordEntry, input: string): boolean {
   if (!clean) {
     return false;
   }
-  const normalized = toHiragana(clean);
-  return word.readings.some((reading) => toHiragana(stripSpace(reading)) === normalized);
+  const normalized = normalizeKanaForComparison(clean);
+  return word.readings.some(
+    (reading) => normalizeKanaForComparison(stripSpace(reading)) === normalized,
+  );
+}
+
+function diffReading(
+  actualDisplay: string[],
+  actualNorm: string[],
+  expectedDisplay: string[],
+  expectedNorm: string[],
+): { distance: number; tokens: KanaDiffToken[] } {
+  const m = actualNorm.length;
+  const n = expectedNorm.length;
+  const dp: number[][] = Array.from({ length: m + 1 }, () =>
+    Array<number>(n + 1).fill(0),
+  );
+
+  for (let i = 0; i <= m; i++) {
+    dp[i][n] = m - i;
+  }
+  for (let j = 0; j <= n; j++) {
+    dp[m][j] = n - j;
+  }
+
+  for (let i = m - 1; i >= 0; i--) {
+    for (let j = n - 1; j >= 0; j--) {
+      if (actualNorm[i] === expectedNorm[j]) {
+        dp[i][j] = dp[i + 1][j + 1];
+      } else {
+        dp[i][j] = Math.min(
+          dp[i + 1][j + 1] + 1,
+          dp[i + 1][j] + 1,
+          dp[i][j + 1] + 1,
+        );
+      }
+    }
+  }
+
+  const tokens: KanaDiffToken[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < m || j < n) {
+    if (i < m && j < n && actualNorm[i] === expectedNorm[j]) {
+      tokens.push({ kind: KanaDiffKind.Match, text: expectedDisplay[j] });
+      i++;
+      j++;
+    } else if (i < m && j < n && dp[i][j] === dp[i + 1][j + 1] + 1) {
+      tokens.push({ kind: KanaDiffKind.Extra, text: actualDisplay[i] });
+      tokens.push({ kind: KanaDiffKind.Missing, text: expectedDisplay[j] });
+      i++;
+      j++;
+    } else if (j < n && dp[i][j] === dp[i][j + 1] + 1) {
+      tokens.push({ kind: KanaDiffKind.Missing, text: expectedDisplay[j] });
+      j++;
+    } else {
+      tokens.push({ kind: KanaDiffKind.Extra, text: actualDisplay[i] });
+      i++;
+    }
+  }
+
+  return { distance: dp[0][0], tokens };
+}
+
+export function buildKanaDiff(word: WordEntry, input: string): KanaDiffToken[] {
+  const cleanActual = stripPunctuationAndSpace(input.trim());
+  if (!cleanActual || word.readings.length === 0) {
+    return [];
+  }
+
+  const actualDisplay = Array.from(cleanActual);
+  const actualNorm = actualDisplay.map((char) =>
+    normalizeKanaForComparison(char.toLowerCase()),
+  );
+
+  let best: { distance: number; tokens: KanaDiffToken[] } | null = null;
+  for (const reading of word.readings) {
+    const cleanReading = stripPunctuationAndSpace(reading);
+    const expectedDisplay = Array.from(cleanReading);
+    const expectedNorm = expectedDisplay.map((char) =>
+      normalizeKanaForComparison(char.toLowerCase()),
+    );
+    const candidate = diffReading(
+      actualDisplay,
+      actualNorm,
+      expectedDisplay,
+      expectedNorm,
+    );
+    if (!best || candidate.distance < best.distance) {
+      best = candidate;
+    }
+  }
+
+  return best ? best.tokens : [];
+}
+
+function getAcceptedKanjiVariants(kanji: string): string[] {
+  const withBracketContent = stripPunctuationAndSpace(kanji);
+  const withoutBracketSegments = stripPunctuationAndSpace(
+    kanji.replace(/\[[^\]]*\]/g, ''),
+  );
+  return withoutBracketSegments && withoutBracketSegments !== withBracketContent
+    ? [withBracketContent, withoutBracketSegments]
+    : [withBracketContent];
 }
 
 export function checkSpeechAnswer(word: WordEntry, transcript: string): boolean {
@@ -143,13 +329,87 @@ export function checkSpeechAnswer(word: WordEntry, transcript: string): boolean 
   if (!clean) {
     return false;
   }
-  if (word.kanji && stripPunctuationAndSpace(word.kanji) === clean) {
+  if (word.kanji && getAcceptedKanjiVariants(word.kanji).includes(clean)) {
     return true;
   }
-  const normalizedKana = toHiragana(clean);
+  const normalizedKana = normalizeKanaForComparison(clean);
   return word.readings.some(
-    (reading) => toHiragana(stripPunctuationAndSpace(reading)) === normalizedKana,
+    (reading) =>
+      normalizeKanaForComparison(stripPunctuationAndSpace(reading)) === normalizedKana,
   );
+}
+
+export function checkSpeechCandidates(
+  word: WordEntry,
+  transcripts: string[],
+): boolean {
+  return transcripts.some((transcript) => checkSpeechAnswer(word, transcript));
+}
+
+function isPureKana(value: string): boolean {
+  const clean = stripPunctuationAndSpace(value);
+  return clean.length > 0 && isKana(clean);
+}
+
+function resolveWordKanjiToKana(
+  word: WordEntry,
+  cleanTranscript: string,
+): string | null {
+  if (!word.kanji) {
+    return null;
+  }
+  const withBracketContent = stripPunctuationAndSpace(word.kanji);
+  const withoutBracketSegments = stripPunctuationAndSpace(
+    word.kanji.replace(/\[[^\]]*\]/g, ''),
+  );
+  if (cleanTranscript === withoutBracketSegments) {
+    return word.readings[0] ?? word.kana;
+  }
+  if (cleanTranscript === withBracketContent) {
+    return word.readings[word.readings.length - 1] ?? word.kana;
+  }
+  return null;
+}
+
+export function resolveSpokenKana(
+  candidates: string[],
+  knownWords: WordEntry[] = [],
+  matchedWord?: WordEntry,
+): string {
+  const cleaned = candidates
+    .map((candidate) => stripPunctuationAndSpace(candidate))
+    .filter((candidate) => candidate.length > 0);
+  if (cleaned.length === 0) {
+    return '';
+  }
+
+  if (matchedWord) {
+    for (const candidate of cleaned) {
+      if (isPureKana(candidate) && checkSpeechAnswer(matchedWord, candidate)) {
+        return candidate;
+      }
+      const fromKanji = resolveWordKanjiToKana(matchedWord, candidate);
+      if (fromKanji) {
+        return fromKanji;
+      }
+    }
+  }
+
+  const pureKana = cleaned.find((candidate) => isPureKana(candidate));
+  if (pureKana) {
+    return pureKana;
+  }
+
+  for (const candidate of cleaned) {
+    for (const entry of knownWords) {
+      const fromKanji = resolveWordKanjiToKana(entry, candidate);
+      if (fromKanji) {
+        return fromKanji;
+      }
+    }
+  }
+
+  return cleaned[0];
 }
 
 function applyCooldown<T>(
@@ -173,6 +433,7 @@ function applyCooldown<T>(
 
 function isWordStarted(progress: WordProgress): boolean {
   return (
+    progress.introduced === true ||
     progress.stage !== PRACTICE_STAGES[0] ||
     progress.streak > 0 ||
     progress.missStreak > 0

@@ -20,6 +20,7 @@ Constraints: minimal code, 2 screens total, happy-path only (no `try`/`catch`), 
 
 - **React state screen switching in `frontend/App.tsx` instead of a router**: With only 2 screens (`LessonsScreen` and `PracticeScreen`), a single `activeSession` state variable (`{ title: string; words: WordEntry[] } | null`) saves dependencies and boilerplate.
 - **Load all lessons from manifest on mount/refresh**: Keeps `Practice All Lessons` and per-lesson mastery counts instant from memory and matches how cached GCS JSON files will behave later.
+- **Built-in Android status bar inset via `StatusBar.currentHeight`**: React Native's built-in `SafeAreaView` only applies top insets on iOS; adding `Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) : 0` keeps the header clear of the Android status bar without adding `react-native-safe-area-context`.
 
 ## Risks / Trade-offs
 

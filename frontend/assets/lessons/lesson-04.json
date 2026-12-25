@@ -1,0 +1,487 @@
+{
+  "id": "lesson-04",
+  "title": "4課 単語",
+  "words": [
+    {
+      "id": "l04-01",
+      "kana": "おきます",
+      "kanji": "起きます",
+      "readings": [
+        "おきます"
+      ],
+      "romaji": "okimasu",
+      "ru": "вставать/просыпаться"
+    },
+    {
+      "id": "l04-02",
+      "kana": "ねます",
+      "kanji": "寝ます",
+      "readings": [
+        "ねます"
+      ],
+      "romaji": "nemasu",
+      "ru": "ложиться спать/спать"
+    },
+    {
+      "id": "l04-03",
+      "kana": "はたらきます",
+      "kanji": "働きます",
+      "readings": [
+        "はたらきます"
+      ],
+      "romaji": "hatarakimasu",
+      "ru": "работать"
+    },
+    {
+      "id": "l04-04",
+      "kana": "やすみます",
+      "kanji": "休みます",
+      "readings": [
+        "やすみます"
+      ],
+      "romaji": "yasumimasu",
+      "ru": "отдыхать/брать отпуск"
+    },
+    {
+      "id": "l04-05",
+      "kana": "べんきょうします",
+      "kanji": "勉強します",
+      "readings": [
+        "べんきょうします"
+      ],
+      "romaji": "benkyou shimasu",
+      "ru": "заниматься/учиться"
+    },
+    {
+      "id": "l04-06",
+      "kana": "おわります",
+      "kanji": "終わります",
+      "readings": [
+        "おわります"
+      ],
+      "romaji": "owarimasu",
+      "ru": "заканчивать/заканчиваться"
+    },
+    {
+      "id": "l04-07",
+      "kana": "デパート",
+      "kanji": null,
+      "readings": [
+        "デパート"
+      ],
+      "romaji": "depaato",
+      "ru": "универмаг"
+    },
+    {
+      "id": "l04-08",
+      "kana": "ぎんこう",
+      "kanji": "銀行",
+      "readings": [
+        "ぎんこう"
+      ],
+      "romaji": "ginkou",
+      "ru": "банк"
+    },
+    {
+      "id": "l04-09",
+      "kana": "ゆうびんきょく",
+      "kanji": "郵便局",
+      "readings": [
+        "ゆうびんきょく"
+      ],
+      "romaji": "yuubinkyoku",
+      "ru": "почта"
+    },
+    {
+      "id": "l04-10",
+      "kana": "としょかん",
+      "kanji": "図書館",
+      "readings": [
+        "としょかん"
+      ],
+      "romaji": "toshokan",
+      "ru": "библиотека"
+    },
+    {
+      "id": "l04-11",
+      "kana": "びじゅつかん",
+      "kanji": "美術館",
+      "readings": [
+        "びじゅつかん"
+      ],
+      "romaji": "bijutsukan",
+      "ru": "художественный музей"
+    },
+    {
+      "id": "l04-12",
+      "kana": "いま",
+      "kanji": "今",
+      "readings": [
+        "いま"
+      ],
+      "romaji": "ima",
+      "ru": "сейчас"
+    },
+    {
+      "id": "l04-13",
+      "kana": "じ",
+      "kanji": "時",
+      "readings": [
+        "じ"
+      ],
+      "romaji": "ji",
+      "ru": "〜 часов"
+    },
+    {
+      "id": "l04-14",
+      "kana": "ふん/ぷん",
+      "kanji": "分",
+      "readings": [
+        "ふん",
+        "ぷん"
+      ],
+      "romaji": "fun / pun",
+      "ru": "〜 минут"
+    },
+    {
+      "id": "l04-15",
+      "kana": "はん",
+      "kanji": "半",
+      "readings": [
+        "はん"
+      ],
+      "romaji": "han",
+      "ru": "половина"
+    },
+    {
+      "id": "l04-16",
+      "kana": "なんじ",
+      "kanji": "何時",
+      "readings": [
+        "なんじ"
+      ],
+      "romaji": "nanji",
+      "ru": "сколько времени"
+    },
+    {
+      "id": "l04-17",
+      "kana": "なんぷん",
+      "kanji": "何分",
+      "readings": [
+        "なんぷん"
+      ],
+      "romaji": "nanpun",
+      "ru": "сколько минут"
+    },
+    {
+      "id": "l04-18",
+      "kana": "ごぜん",
+      "kanji": "午前",
+      "readings": [
+        "ごぜん"
+      ],
+      "romaji": "gozen",
+      "ru": "первая половина дня"
+    },
+    {
+      "id": "l04-19",
+      "kana": "ごご",
+      "kanji": "午後",
+      "readings": [
+        "ごご"
+      ],
+      "romaji": "gogo",
+      "ru": "вторая половина дня"
+    },
+    {
+      "id": "l04-20",
+      "kana": "あさ",
+      "kanji": "朝",
+      "readings": [
+        "あさ"
+      ],
+      "romaji": "asa",
+      "ru": "утро"
+    },
+    {
+      "id": "l04-21",
+      "kana": "ひる",
+      "kanji": "昼",
+      "readings": [
+        "ひる"
+      ],
+      "romaji": "hiru",
+      "ru": "день"
+    },
+    {
+      "id": "l04-22",
+      "kana": "ばん",
+      "kanji": "晩",
+      "readings": [
+        "ばん"
+      ],
+      "romaji": "ban",
+      "ru": "вечер"
+    },
+    {
+      "id": "l04-23",
+      "kana": "よる",
+      "kanji": "夜",
+      "readings": [
+        "よる"
+      ],
+      "romaji": "yoru",
+      "ru": "вечер (поздний вечер)"
+    },
+    {
+      "id": "l04-24",
+      "kana": "おととい",
+      "kanji": null,
+      "readings": [
+        "おととい"
+      ],
+      "romaji": "ototoi",
+      "ru": "позавчера"
+    },
+    {
+      "id": "l04-25",
+      "kana": "きのう",
+      "kanji": null,
+      "readings": [
+        "きのう"
+      ],
+      "romaji": "kinou",
+      "ru": "вчера"
+    },
+    {
+      "id": "l04-26",
+      "kana": "きょう",
+      "kanji": null,
+      "readings": [
+        "きょう"
+      ],
+      "romaji": "kyou",
+      "ru": "сегодня"
+    },
+    {
+      "id": "l04-27",
+      "kana": "あした",
+      "kanji": null,
+      "readings": [
+        "あした"
+      ],
+      "romaji": "ashita",
+      "ru": "завтра"
+    },
+    {
+      "id": "l04-28",
+      "kana": "あさって",
+      "kanji": null,
+      "readings": [
+        "あさって"
+      ],
+      "romaji": "asatte",
+      "ru": "послезавтра"
+    },
+    {
+      "id": "l04-29",
+      "kana": "けさ",
+      "kanji": null,
+      "readings": [
+        "けさ"
+      ],
+      "romaji": "kesa",
+      "ru": "Сегодня утром"
+    },
+    {
+      "id": "l04-30",
+      "kana": "こんばん",
+      "kanji": "今晩",
+      "readings": [
+        "こんばん"
+      ],
+      "romaji": "konban",
+      "ru": "сегодня вечером"
+    },
+    {
+      "id": "l04-31",
+      "kana": "やすみ",
+      "kanji": "休み",
+      "readings": [
+        "やすみ"
+      ],
+      "romaji": "yasumi",
+      "ru": "выходной день/праздничный день, отдых/перерыв"
+    },
+    {
+      "id": "l04-32",
+      "kana": "ひるやすみ",
+      "kanji": "昼休み",
+      "readings": [
+        "ひるやすみ"
+      ],
+      "romaji": "hiruyasumi",
+      "ru": "обеденный перерыв"
+    },
+    {
+      "id": "l04-33",
+      "kana": "しけん",
+      "kanji": "試験",
+      "readings": [
+        "しけん"
+      ],
+      "romaji": "shiken",
+      "ru": "экзамен"
+    },
+    {
+      "id": "l04-34",
+      "kana": "かいぎ",
+      "kanji": "会議",
+      "readings": [
+        "かいぎ"
+      ],
+      "romaji": "kaigi",
+      "ru": "собрание/заседание/совещание"
+    },
+    {
+      "id": "l04-35",
+      "kana": "えいが",
+      "kanji": "映画",
+      "readings": [
+        "えいが"
+      ],
+      "romaji": "eiga",
+      "ru": "кинофильм"
+    },
+    {
+      "id": "l04-36",
+      "kana": "まいあさ",
+      "kanji": "毎朝",
+      "readings": [
+        "まいあさ"
+      ],
+      "romaji": "maiasa",
+      "ru": "каждое утро"
+    },
+    {
+      "id": "l04-37",
+      "kana": "まいばん",
+      "kanji": "毎晩",
+      "readings": [
+        "まいばん"
+      ],
+      "romaji": "maiban",
+      "ru": "каждый вечер"
+    },
+    {
+      "id": "l04-38",
+      "kana": "まいにち",
+      "kanji": "毎日",
+      "readings": [
+        "まいにち"
+      ],
+      "romaji": "mainichi",
+      "ru": "каждый день"
+    },
+    {
+      "id": "l04-39",
+      "kana": "げつようび",
+      "kanji": "月曜日",
+      "readings": [
+        "げつようび"
+      ],
+      "romaji": "getsuyoubi",
+      "ru": "понедельник"
+    },
+    {
+      "id": "l04-40",
+      "kana": "かようび",
+      "kanji": "火曜日",
+      "readings": [
+        "かようび"
+      ],
+      "romaji": "kayoubi",
+      "ru": "вторник"
+    },
+    {
+      "id": "l04-41",
+      "kana": "すいようび",
+      "kanji": "水曜日",
+      "readings": [
+        "すいようび"
+      ],
+      "romaji": "suiyoubi",
+      "ru": "среда"
+    },
+    {
+      "id": "l04-42",
+      "kana": "もくようび",
+      "kanji": "木曜日",
+      "readings": [
+        "もくようび"
+      ],
+      "romaji": "mokuyoubi",
+      "ru": "четверг"
+    },
+    {
+      "id": "l04-43",
+      "kana": "きんようび",
+      "kanji": "金曜日",
+      "readings": [
+        "きんようび"
+      ],
+      "romaji": "kinyoubi",
+      "ru": "пятница"
+    },
+    {
+      "id": "l04-44",
+      "kana": "どようび",
+      "kanji": "土曜日",
+      "readings": [
+        "どようび"
+      ],
+      "romaji": "doyoubi",
+      "ru": "суббота"
+    },
+    {
+      "id": "l04-45",
+      "kana": "にちようび",
+      "kanji": "日曜日",
+      "readings": [
+        "にちようび"
+      ],
+      "romaji": "nichiyoubi",
+      "ru": "воскресенье"
+    },
+    {
+      "id": "l04-46",
+      "kana": "なんようび",
+      "kanji": "何曜日",
+      "readings": [
+        "なんようび"
+      ],
+      "romaji": "nanyoubi",
+      "ru": "какой день недели"
+    },
+    {
+      "id": "l04-47",
+      "kana": "〜から",
+      "kanji": null,
+      "readings": [
+        "から"
+      ],
+      "romaji": "~kara",
+      "ru": "с〜"
+    },
+    {
+      "id": "l04-48",
+      "kana": "〜まで",
+      "kanji": null,
+      "readings": [
+        "まで"
+      ],
+      "romaji": "~made",
+      "ru": "до〜"
+    }
+  ]
+}

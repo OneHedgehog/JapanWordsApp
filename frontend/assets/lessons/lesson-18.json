@@ -1,0 +1,217 @@
+{
+  "id": "lesson-18",
+  "title": "18課 単語",
+  "words": [
+    {
+      "id": "l18-01",
+      "kana": "できます",
+      "kanji": null,
+      "readings": [
+        "できます"
+      ],
+      "romaji": "dekimasu",
+      "ru": "быть в состоянии, мочь, уметь"
+    },
+    {
+      "id": "l18-02",
+      "kana": "あらいます",
+      "kanji": "洗います",
+      "readings": [
+        "あらいます"
+      ],
+      "romaji": "araimasu",
+      "ru": "мыть, стирать"
+    },
+    {
+      "id": "l18-03",
+      "kana": "ひきます",
+      "kanji": "弾きます",
+      "readings": [
+        "ひきます"
+      ],
+      "romaji": "hikimasu",
+      "ru": "играть (на музыкальных инструментах)"
+    },
+    {
+      "id": "l18-04",
+      "kana": "うたいます",
+      "kanji": "歌います",
+      "readings": [
+        "うたいます"
+      ],
+      "romaji": "utaimasu",
+      "ru": "петь"
+    },
+    {
+      "id": "l18-05",
+      "kana": "あつめます",
+      "kanji": "集めます",
+      "readings": [
+        "あつめます"
+      ],
+      "romaji": "atsumemasu",
+      "ru": "собирать, коллекционировать"
+    },
+    {
+      "id": "l18-06",
+      "kana": "すてます",
+      "kanji": "捨てます",
+      "readings": [
+        "すてます"
+      ],
+      "romaji": "sutemasu",
+      "ru": "выбрасывать"
+    },
+    {
+      "id": "l18-07",
+      "kana": "かえます",
+      "kanji": "換えます",
+      "readings": [
+        "かえます"
+      ],
+      "romaji": "kaemasu",
+      "ru": "менять, обменивать"
+    },
+    {
+      "id": "l18-08",
+      "kana": "うんてんします",
+      "kanji": "運転します",
+      "readings": [
+        "うんてんします"
+      ],
+      "romaji": "unten shimasu",
+      "ru": "водить машину (и др. транспорт)"
+    },
+    {
+      "id": "l18-09",
+      "kana": "よやくします",
+      "kanji": "予約します",
+      "readings": [
+        "よやくします"
+      ],
+      "romaji": "yoyaku shimasu",
+      "ru": "заказывать, бронировать"
+    },
+    {
+      "id": "l18-10",
+      "kana": "ピアノ",
+      "kanji": null,
+      "readings": [
+        "ピアノ"
+      ],
+      "romaji": "piano",
+      "ru": "пианино, рояль"
+    },
+    {
+      "id": "l18-11",
+      "kana": "-メートル",
+      "kanji": null,
+      "readings": [
+        "メートル",
+        "-メートル"
+      ],
+      "romaji": "-meetoru",
+      "ru": "- метров"
+    },
+    {
+      "id": "l18-12",
+      "kana": "げんきん",
+      "kanji": "現金",
+      "readings": [
+        "げんきん"
+      ],
+      "romaji": "genkin",
+      "ru": "наличные деньги"
+    },
+    {
+      "id": "l18-13",
+      "kana": "しゅみ",
+      "kanji": "趣味",
+      "readings": [
+        "しゅみ"
+      ],
+      "romaji": "shumi",
+      "ru": "увлечение, хобби"
+    },
+    {
+      "id": "l18-14",
+      "kana": "にっき",
+      "kanji": "日記",
+      "readings": [
+        "にっき"
+      ],
+      "romaji": "nikki",
+      "ru": "дневник"
+    },
+    {
+      "id": "l18-15",
+      "kana": "おいのり",
+      "kanji": "お祈り",
+      "readings": [
+        "おいのり"
+      ],
+      "romaji": "oinori",
+      "ru": "молитва (〜をします — молиться)"
+    },
+    {
+      "id": "l18-16",
+      "kana": "かちょう",
+      "kanji": "課長",
+      "readings": [
+        "かちょう"
+      ],
+      "romaji": "kachou",
+      "ru": "начальник отдела"
+    },
+    {
+      "id": "l18-17",
+      "kana": "ぶちょう",
+      "kanji": "部長",
+      "readings": [
+        "ぶちょう"
+      ],
+      "romaji": "buchou",
+      "ru": "начальник департамента"
+    },
+    {
+      "id": "l18-18",
+      "kana": "しゃちょう",
+      "kanji": "社長",
+      "readings": [
+        "しゃちょう"
+      ],
+      "romaji": "shachou",
+      "ru": "президент компании"
+    },
+    {
+      "id": "l18-19",
+      "kana": "どうぶつ",
+      "kanji": "動物",
+      "readings": [
+        "どうぶつ"
+      ],
+      "romaji": "doubutsu",
+      "ru": "животное"
+    },
+    {
+      "id": "l18-20",
+      "kana": "うま",
+      "kanji": "馬",
+      "readings": [
+        "うま"
+      ],
+      "romaji": "uma",
+      "ru": "лошадь"
+    },
+    {
+      "id": "l18-21",
+      "kana": "インターネット",
+      "kanji": null,
+      "readings": [
+        "インターネット"
+      ],
+      "romaji": "intaanetto",
+      "ru": "Интернет"
+    }
+  ]
+}

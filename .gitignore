@@ -1,0 +1,9 @@
+# Local environment secrets (never commit)
+.env
+.env.*
+!.env.example
+.agents/.env
+.agents/.env.*
+
+# macOS
+.DS_Store

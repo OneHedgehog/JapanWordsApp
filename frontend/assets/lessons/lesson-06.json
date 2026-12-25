@@ -1,0 +1,521 @@
+{
+  "id": "lesson-06",
+  "title": "6課 単語",
+  "words": [
+    {
+      "id": "l06-01",
+      "kana": "たべます",
+      "kanji": "食べます",
+      "readings": [
+        "たべます"
+      ],
+      "romaji": "tabemasu",
+      "ru": "есть"
+    },
+    {
+      "id": "l06-02",
+      "kana": "のみます",
+      "kanji": "飲みます",
+      "readings": [
+        "のみます"
+      ],
+      "romaji": "nomimasu",
+      "ru": "пить/глотать"
+    },
+    {
+      "id": "l06-03",
+      "kana": "たばこを 〜すいます",
+      "kanji": "たばこを 〜吸います",
+      "readings": [
+        "たばこをすいます",
+        "すいます"
+      ],
+      "romaji": "tabako o suimasu",
+      "ru": "курить [сигареты, табак]"
+    },
+    {
+      "id": "l06-04",
+      "kana": "みます",
+      "kanji": "見ます",
+      "readings": [
+        "みます"
+      ],
+      "romaji": "mimasu",
+      "ru": "смотреть"
+    },
+    {
+      "id": "l06-05",
+      "kana": "ききます",
+      "kanji": "聞きます",
+      "readings": [
+        "ききます"
+      ],
+      "romaji": "kikimasu",
+      "ru": "слушать"
+    },
+    {
+      "id": "l06-06",
+      "kana": "よみます",
+      "kanji": "読みます",
+      "readings": [
+        "よみます"
+      ],
+      "romaji": "yomimasu",
+      "ru": "читать/произносить"
+    },
+    {
+      "id": "l06-07",
+      "kana": "かきます/かきます",
+      "kanji": "書きます/描きます",
+      "readings": [
+        "かきます"
+      ],
+      "romaji": "kakimasu",
+      "ru": "писать / рисовать"
+    },
+    {
+      "id": "l06-08",
+      "kana": "かいます",
+      "kanji": "買います",
+      "readings": [
+        "かいます"
+      ],
+      "romaji": "kaimasu",
+      "ru": "покупать"
+    },
+    {
+      "id": "l06-09",
+      "kana": "とります",
+      "kanji": "撮ります",
+      "readings": [
+        "とります"
+      ],
+      "romaji": "torimasu",
+      "ru": "снимать [фотографию]"
+    },
+    {
+      "id": "l06-10",
+      "kana": "します",
+      "kanji": null,
+      "readings": [
+        "します"
+      ],
+      "romaji": "shimasu",
+      "ru": "делать"
+    },
+    {
+      "id": "l06-11",
+      "kana": "ともだちに〜あいます",
+      "kanji": "友達に〜会います",
+      "readings": [
+        "ともだちにあいます",
+        "あいます"
+      ],
+      "romaji": "tomodachi ni aimasu",
+      "ru": "встречать [друга]"
+    },
+    {
+      "id": "l06-12",
+      "kana": "ごはん",
+      "kanji": null,
+      "readings": [
+        "ごはん"
+      ],
+      "romaji": "gohan",
+      "ru": "еда/варёный рис"
+    },
+    {
+      "id": "l06-13",
+      "kana": "あさごはん",
+      "kanji": "朝ごはん",
+      "readings": [
+        "あさごはん"
+      ],
+      "romaji": "asagohan",
+      "ru": "завтрак"
+    },
+    {
+      "id": "l06-14",
+      "kana": "ひるごはん",
+      "kanji": "昼ごはん",
+      "readings": [
+        "ひるごはん"
+      ],
+      "romaji": "hirugohan",
+      "ru": "обед"
+    },
+    {
+      "id": "l06-15",
+      "kana": "ばんごはん/よるごはん",
+      "kanji": "晩ごはん/夜ごはん",
+      "readings": [
+        "ばんごはん",
+        "よるごはん"
+      ],
+      "romaji": "bangohan / yorugohan",
+      "ru": "ужин"
+    },
+    {
+      "id": "l06-16",
+      "kana": "パン",
+      "kanji": null,
+      "readings": [
+        "パン"
+      ],
+      "romaji": "pan",
+      "ru": "хлеб"
+    },
+    {
+      "id": "l06-17",
+      "kana": "たまご",
+      "kanji": "卵",
+      "readings": [
+        "たまご"
+      ],
+      "romaji": "tamago",
+      "ru": "яйцо"
+    },
+    {
+      "id": "l06-18",
+      "kana": "にく",
+      "kanji": "肉",
+      "readings": [
+        "にく"
+      ],
+      "romaji": "niku",
+      "ru": "мясо"
+    },
+    {
+      "id": "l06-19",
+      "kana": "さかな",
+      "kanji": "魚",
+      "readings": [
+        "さかな"
+      ],
+      "romaji": "sakana",
+      "ru": "рыба"
+    },
+    {
+      "id": "l06-20",
+      "kana": "やさい",
+      "kanji": "野菜",
+      "readings": [
+        "やさい"
+      ],
+      "romaji": "yasai",
+      "ru": "овощи"
+    },
+    {
+      "id": "l06-21",
+      "kana": "くだもの",
+      "kanji": "果物",
+      "readings": [
+        "くだもの"
+      ],
+      "romaji": "kudamono",
+      "ru": "фрукты"
+    },
+    {
+      "id": "l06-22",
+      "kana": "みず",
+      "kanji": "水",
+      "readings": [
+        "みず"
+      ],
+      "romaji": "mizu",
+      "ru": "вода"
+    },
+    {
+      "id": "l06-23",
+      "kana": "おちゃ",
+      "kanji": "お茶",
+      "readings": [
+        "おちゃ"
+      ],
+      "romaji": "ocha",
+      "ru": "японский чай"
+    },
+    {
+      "id": "l06-24",
+      "kana": "こうちゃ",
+      "kanji": "紅茶",
+      "readings": [
+        "こうちゃ"
+      ],
+      "romaji": "koucha",
+      "ru": "чёрный чай"
+    },
+    {
+      "id": "l06-25",
+      "kana": "ぎゅうにゅう",
+      "kanji": "牛乳",
+      "readings": [
+        "ぎゅうにゅう"
+      ],
+      "romaji": "gyuunyuu",
+      "ru": "молоко"
+    },
+    {
+      "id": "l06-26",
+      "kana": "ジュース",
+      "kanji": null,
+      "readings": [
+        "ジュース"
+      ],
+      "romaji": "juusu",
+      "ru": "сок"
+    },
+    {
+      "id": "l06-27",
+      "kana": "ビール",
+      "kanji": null,
+      "readings": [
+        "ビール"
+      ],
+      "romaji": "biiru",
+      "ru": "пиво"
+    },
+    {
+      "id": "l06-28",
+      "kana": "(お)さけ",
+      "kanji": "(お)酒",
+      "readings": [
+        "おさけ",
+        "さけ"
+      ],
+      "romaji": "(o)sake",
+      "ru": "спиртное/японское рисовое вино"
+    },
+    {
+      "id": "l06-29",
+      "kana": "たばこ",
+      "kanji": null,
+      "readings": [
+        "たばこ"
+      ],
+      "romaji": "tabako",
+      "ru": "табак/сигареты"
+    },
+    {
+      "id": "l06-30",
+      "kana": "てがみ",
+      "kanji": "手紙",
+      "readings": [
+        "てがみ"
+      ],
+      "romaji": "tegami",
+      "ru": "письмо"
+    },
+    {
+      "id": "l06-31",
+      "kana": "レポート",
+      "kanji": null,
+      "readings": [
+        "レポート"
+      ],
+      "romaji": "repooto",
+      "ru": "доклад"
+    },
+    {
+      "id": "l06-32",
+      "kana": "しゃしん",
+      "kanji": "写真",
+      "readings": [
+        "しゃしん"
+      ],
+      "romaji": "shashin",
+      "ru": "фотография"
+    },
+    {
+      "id": "l06-33",
+      "kana": "ビデオ",
+      "kanji": null,
+      "readings": [
+        "ビデオ"
+      ],
+      "romaji": "bideo",
+      "ru": "видео"
+    },
+    {
+      "id": "l06-34",
+      "kana": "みせ",
+      "kanji": "店",
+      "readings": [
+        "みせ"
+      ],
+      "romaji": "mise",
+      "ru": "магазин/заведение"
+    },
+    {
+      "id": "l06-35",
+      "kana": "にわ",
+      "kanji": "庭",
+      "readings": [
+        "にわ"
+      ],
+      "romaji": "niwa",
+      "ru": "сад"
+    },
+    {
+      "id": "l06-36",
+      "kana": "しゅくだい",
+      "kanji": "宿題",
+      "readings": [
+        "しゅくだい"
+      ],
+      "romaji": "shukudai",
+      "ru": "домашнее задание"
+    },
+    {
+      "id": "l06-37",
+      "kana": "テニス",
+      "kanji": null,
+      "readings": [
+        "テニス"
+      ],
+      "romaji": "tenisu",
+      "ru": "теннис"
+    },
+    {
+      "id": "l06-38",
+      "kana": "サッカー",
+      "kanji": null,
+      "readings": [
+        "サッカー"
+      ],
+      "romaji": "sakkaa",
+      "ru": "футбол"
+    },
+    {
+      "id": "l06-39",
+      "kana": "(お)はなみ",
+      "kanji": "(お)花見",
+      "readings": [
+        "おはなみ",
+        "はなみ"
+      ],
+      "romaji": "(o)hanami",
+      "ru": "любование цветением сакуры"
+    },
+    {
+      "id": "l06-40",
+      "kana": "なに",
+      "kanji": "何",
+      "readings": [
+        "なに"
+      ],
+      "romaji": "nani",
+      "ru": "что (вопросительное местоимение)"
+    },
+    {
+      "id": "l06-41",
+      "kana": "いっしょに",
+      "kanji": "一緒に",
+      "readings": [
+        "いっしょに"
+      ],
+      "romaji": "issho ni",
+      "ru": "вместе"
+    },
+    {
+      "id": "l06-42",
+      "kana": "ちょっと",
+      "kanji": null,
+      "readings": [
+        "ちょっと"
+      ],
+      "romaji": "chotto",
+      "ru": "немного (о времени, о количестве вещей и т.д.)"
+    },
+    {
+      "id": "l06-43",
+      "kana": "いつも",
+      "kanji": null,
+      "readings": [
+        "いつも"
+      ],
+      "romaji": "itsumo",
+      "ru": "всегда"
+    },
+    {
+      "id": "l06-44",
+      "kana": "ときどき",
+      "kanji": "時々",
+      "readings": [
+        "ときどき"
+      ],
+      "romaji": "tokidoki",
+      "ru": "иногда"
+    },
+    {
+      "id": "l06-45",
+      "kana": "それから",
+      "kanji": null,
+      "readings": [
+        "それから"
+      ],
+      "romaji": "sorekara",
+      "ru": "после, далее, затем"
+    },
+    {
+      "id": "l06-46",
+      "kana": "いいですね",
+      "kanji": null,
+      "readings": [
+        "いいですね"
+      ],
+      "romaji": "ii desu ne",
+      "ru": "Хорошо!/Замечательно!"
+    },
+    {
+      "id": "l06-47",
+      "kana": "〜ばんせん",
+      "kanji": "〜番線",
+      "readings": [
+        "ばんせん"
+      ],
+      "romaji": "~bansen",
+      "ru": "платформа (путь) №~"
+    },
+    {
+      "id": "l06-48",
+      "kana": "つぎの",
+      "kanji": "次の",
+      "readings": [
+        "つぎの"
+      ],
+      "romaji": "tsugi no",
+      "ru": "следующий"
+    },
+    {
+      "id": "l06-49",
+      "kana": "ふつう",
+      "kanji": "普通",
+      "readings": [
+        "ふつう"
+      ],
+      "romaji": "futsuu",
+      "ru": "обычный поезд (со всеми остановками)"
+    },
+    {
+      "id": "l06-50",
+      "kana": "きゅうこう",
+      "kanji": "急行",
+      "readings": [
+        "きゅうこう"
+      ],
+      "romaji": "kyuukou",
+      "ru": "поезд-экспресс"
+    },
+    {
+      "id": "l06-51",
+      "kana": "とっきゅう",
+      "kanji": "特急",
+      "readings": [
+        "とっきゅう"
+      ],
+      "romaji": "tokkyuu",
+      "ru": "скорый поезд"
+    }
+  ]
+}

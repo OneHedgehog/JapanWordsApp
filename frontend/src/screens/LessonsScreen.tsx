@@ -11,9 +11,8 @@ import {
   Text,
   View,
 } from 'react-native';
+import { FULL_PERCENT } from '../engine/learning';
 import { Lesson, Stage, WordProgress } from '../types';
-
-const FULL_PERCENT = 100;
 
 interface LessonsScreenProps {
   lessons: Lesson[];
@@ -24,6 +23,8 @@ interface LessonsScreenProps {
   onToggleFurigana: (value: boolean) => void;
   onSelectLesson: (lesson: Lesson) => void;
   onPracticeAll: () => void;
+  onViewLessonWords: (lesson: Lesson) => void;
+  onViewAllWords: () => void;
 }
 
 function countMastered(lesson: Lesson, progress: Record<string, WordProgress>): number {
@@ -39,7 +40,15 @@ export function LessonsScreen({
   onToggleFurigana,
   onSelectLesson,
   onPracticeAll,
+  onViewLessonWords,
+  onViewAllWords,
 }: LessonsScreenProps) {
+  const totalWords = lessons.reduce((sum, lesson) => sum + lesson.words.length, 0);
+  const totalMastered = lessons.reduce(
+    (sum, lesson) => sum + countMastered(lesson, progress),
+    0,
+  );
+
   const renderHeader = () => (
     <View style={styles.header}>
       <Text style={styles.appTitle}>Japanese Words</Text>
@@ -53,6 +62,14 @@ export function LessonsScreen({
       >
         <Text style={styles.practiceAllText}>Practice All Lessons</Text>
       </Pressable>
+      <Pressable
+        style={({ pressed }) => [styles.allWordsButton, pressed && styles.pressed]}
+        onPress={onViewAllWords}
+      >
+        <Text style={styles.allWordsText}>
+          All Words · {totalMastered} / {totalWords} mastered
+        </Text>
+      </Pressable>
     </View>
   );
 
@@ -61,34 +78,51 @@ export function LessonsScreen({
     const mastered = countMastered(item, progress);
     const isCompleted = total > 0 && mastered === total;
     const remaining = Math.max(total - mastered, 0);
-    const ratio = total > 0 ? mastered / total : 0;
+    const percent = total > 0 ? Math.round((mastered / total) * FULL_PERCENT) : 0;
 
     return (
-      <Pressable
-        style={({ pressed }) => [
-          styles.card,
-          isCompleted && styles.cardCompleted,
-          pressed && styles.pressed,
-        ]}
-        onPress={() => onSelectLesson(item)}
-      >
-        <View style={styles.cardHeader}>
-          <Text style={styles.cardTitle}>{item.title}</Text>
-          {isCompleted && (
-            <View style={styles.completedBadge}>
-              <Text style={styles.completedBadgeText}>Completed ✓</Text>
+      <View style={[styles.card, isCompleted && styles.cardCompleted]}>
+        <Pressable
+          style={({ pressed }) => [styles.cardBody, pressed && styles.pressed]}
+          onPress={() => onSelectLesson(item)}
+        >
+          <View style={styles.cardHeader}>
+            <Text style={styles.cardTitle}>{item.title}</Text>
+            {isCompleted && (
+              <View style={styles.completedBadge}>
+                <Text style={styles.completedBadgeText}>Completed ✓</Text>
+              </View>
+            )}
+          </View>
+          <Text style={styles.cardSubtitle}>
+            {isCompleted
+              ? `${mastered} / ${total} mastered · Tap to review`
+              : `${mastered} / ${total} mastered · ${remaining} left`}
+          </Text>
+          <View style={styles.progressRow}>
+            <View style={styles.progressTrack}>
+              <View style={[styles.progressFill, { width: `${percent}%` }]} />
             </View>
-          )}
+            <Text
+              style={[
+                styles.progressPercent,
+                isCompleted && styles.progressPercentCompleted,
+              ]}
+            >
+              {percent}%
+            </Text>
+          </View>
+        </Pressable>
+
+        <View style={styles.cardFooter}>
+          <Pressable
+            style={({ pressed }) => [styles.wordsButton, pressed && styles.pressed]}
+            onPress={() => onViewLessonWords(item)}
+          >
+            <Text style={styles.wordsButtonText}>View words ›</Text>
+          </Pressable>
         </View>
-        <Text style={styles.cardSubtitle}>
-          {isCompleted
-            ? `${mastered} / ${total} mastered · Tap to review`
-            : `${mastered} / ${total} mastered · ${remaining} left`}
-        </Text>
-        <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: `${ratio * FULL_PERCENT}%` }]} />
-        </View>
-      </Pressable>
+      </View>
     );
   };
 
@@ -150,13 +184,45 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
+  allWordsButton: {
+    backgroundColor: '#ffffff',
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#dbeafe',
+    alignItems: 'center',
+  },
+  allWordsText: {
+    color: '#1d4ed8',
+    fontSize: 15,
+    fontWeight: '600',
+  },
   card: {
     backgroundColor: '#ffffff',
-    padding: 16,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: 'transparent',
+    overflow: 'hidden',
+  },
+  cardBody: {
+    padding: 16,
     gap: 8,
+  },
+  cardFooter: {
+    borderTopWidth: 1,
+    borderTopColor: '#f3f4f6',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    alignItems: 'flex-end',
+  },
+  wordsButton: {
+    paddingVertical: 4,
+    paddingHorizontal: 6,
+  },
+  wordsButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#2563eb',
   },
   cardCompleted: {
     borderColor: '#a7f3d0',
@@ -189,7 +255,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#6b7280',
   },
+  progressRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
   progressTrack: {
+    flex: 1,
     height: 8,
     backgroundColor: '#e5e7eb',
     borderRadius: 4,
@@ -199,6 +271,16 @@ const styles = StyleSheet.create({
     height: '100%',
     backgroundColor: '#10b981',
     borderRadius: 4,
+  },
+  progressPercent: {
+    minWidth: 38,
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#4b5563',
+    textAlign: 'right',
+  },
+  progressPercentCompleted: {
+    color: '#059669',
   },
   pressed: {
     opacity: 0.75,

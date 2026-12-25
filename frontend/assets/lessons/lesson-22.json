@@ -1,0 +1,189 @@
+{
+  "id": "lesson-22",
+  "title": "22課 単語",
+  "words": [
+    {
+      "id": "l22-01",
+      "kana": "きます",
+      "kanji": "着ます",
+      "readings": [
+        "きます"
+      ],
+      "romaji": "kimasu",
+      "ru": "надевать (одежду на верхнюю часть тела)"
+    },
+    {
+      "id": "l22-02",
+      "kana": "はきます",
+      "kanji": null,
+      "readings": [
+        "はきます"
+      ],
+      "romaji": "hakimasu",
+      "ru": "надевать (одежду на нижнюю часть тела, а также обувь)"
+    },
+    {
+      "id": "l22-03",
+      "kana": "かぶります",
+      "kanji": null,
+      "readings": [
+        "かぶります"
+      ],
+      "romaji": "kaburimasu",
+      "ru": "надевать (головной убор)"
+    },
+    {
+      "id": "l22-04",
+      "kana": "かけます",
+      "kanji": "[眼鏡を～]かけます",
+      "readings": [
+        "かけます",
+        "めがねをかけます"
+      ],
+      "romaji": "[megane o] kakemasu",
+      "ru": "надевать, навешивать [очки]"
+    },
+    {
+      "id": "l22-05",
+      "kana": "します",
+      "kanji": null,
+      "readings": [
+        "します",
+        "ネクタイをします"
+      ],
+      "romaji": "[nekutai o] shimasu",
+      "ru": "прикалывать, повязывать [галстук]"
+    },
+    {
+      "id": "l22-06",
+      "kana": "うまれます",
+      "kanji": "生まれます",
+      "readings": [
+        "うまれます"
+      ],
+      "romaji": "umaremasu",
+      "ru": "родиться"
+    },
+    {
+      "id": "l22-07",
+      "kana": "わたしたち",
+      "kanji": null,
+      "readings": [
+        "わたしたち"
+      ],
+      "romaji": "watashitachi",
+      "ru": "мы"
+    },
+    {
+      "id": "l22-08",
+      "kana": "コート",
+      "kanji": null,
+      "readings": [
+        "コート"
+      ],
+      "romaji": "kōto",
+      "ru": "пальто"
+    },
+    {
+      "id": "l22-09",
+      "kana": "セーター",
+      "kanji": null,
+      "readings": [
+        "セーター"
+      ],
+      "romaji": "sētā",
+      "ru": "свитер"
+    },
+    {
+      "id": "l22-10",
+      "kana": "スーツ",
+      "kanji": null,
+      "readings": [
+        "スーツ"
+      ],
+      "romaji": "sūtsu",
+      "ru": "костюм"
+    },
+    {
+      "id": "l22-11",
+      "kana": "ぼうし",
+      "kanji": "帽子",
+      "readings": [
+        "ぼうし"
+      ],
+      "romaji": "bōshi",
+      "ru": "головной убор (шапка, шляпа и т.д.)"
+    },
+    {
+      "id": "l22-12",
+      "kana": "めがね",
+      "kanji": "眼鏡",
+      "readings": [
+        "めがね"
+      ],
+      "romaji": "megane",
+      "ru": "очки"
+    },
+    {
+      "id": "l22-13",
+      "kana": "ケーキ",
+      "kanji": null,
+      "readings": [
+        "ケーキ"
+      ],
+      "romaji": "kēki",
+      "ru": "торт, пирожное"
+    },
+    {
+      "id": "l22-14",
+      "kana": "おべんとう",
+      "kanji": "[お]弁当",
+      "readings": [
+        "おべんとう",
+        "べんとう"
+      ],
+      "romaji": "(o)bentō",
+      "ru": "(о-)бэнто, коробка с готовым обедом"
+    },
+    {
+      "id": "l22-15",
+      "kana": "ロボット",
+      "kanji": null,
+      "readings": [
+        "ロボット"
+      ],
+      "romaji": "robotto",
+      "ru": "робот"
+    },
+    {
+      "id": "l22-16",
+      "kana": "ユーモア",
+      "kanji": null,
+      "readings": [
+        "ユーモア"
+      ],
+      "romaji": "yūmoa",
+      "ru": "юмор"
+    },
+    {
+      "id": "l22-17",
+      "kana": "つごう",
+      "kanji": "都合",
+      "readings": [
+        "つごう"
+      ],
+      "romaji": "tsugō",
+      "ru": "обстоятельства, ситуация, обстановка"
+    },
+    {
+      "id": "l22-18",
+      "kana": "よく",
+      "kanji": null,
+      "readings": [
+        "よく"
+      ],
+      "romaji": "yoku",
+      "ru": "часто"
+    }
+  ]
+}

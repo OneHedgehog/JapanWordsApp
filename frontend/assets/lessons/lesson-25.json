@@ -1,0 +1,96 @@
+{
+  "id": "lesson-25",
+  "title": "25課 単語",
+  "words": [
+    {
+      "id": "l25-01",
+      "kana": "かんがえます",
+      "kanji": "考えます",
+      "readings": [
+        "かんがえます"
+      ],
+      "romaji": "kangaemasu",
+      "ru": "думать, полагать, считать"
+    },
+    {
+      "id": "l25-02",
+      "kana": "つきます",
+      "kanji": "着きます",
+      "readings": [
+        "つきます"
+      ],
+      "romaji": "tsukimasu",
+      "ru": "прибывать, приходить"
+    },
+    {
+      "id": "l25-03",
+      "kana": "としをとります",
+      "kanji": "年を取ります",
+      "readings": [
+        "としをとります"
+      ],
+      "romaji": "toshi o torimasu",
+      "ru": "становиться старше"
+    },
+    {
+      "id": "l25-04",
+      "kana": "たります",
+      "kanji": "足ります",
+      "readings": [
+        "たります"
+      ],
+      "romaji": "tarimasu",
+      "ru": "хватать, быть достаточным"
+    },
+    {
+      "id": "l25-05",
+      "kana": "いなか",
+      "kanji": "田舎",
+      "readings": [
+        "いなか"
+      ],
+      "romaji": "inaka",
+      "ru": "сельская местность, (родная) деревня"
+    },
+    {
+      "id": "l25-06",
+      "kana": "チャンス",
+      "kanji": null,
+      "readings": [
+        "チャンス"
+      ],
+      "romaji": "chansu",
+      "ru": "шанс"
+    },
+    {
+      "id": "l25-07",
+      "kana": "おく",
+      "kanji": "億",
+      "readings": [
+        "おく"
+      ],
+      "romaji": "oku",
+      "ru": "сто миллионов"
+    },
+    {
+      "id": "l25-08",
+      "kana": "もし",
+      "kanji": null,
+      "readings": [
+        "もし"
+      ],
+      "romaji": "moshi",
+      "ru": "если ～"
+    },
+    {
+      "id": "l25-09",
+      "kana": "いみ",
+      "kanji": "意味",
+      "readings": [
+        "いみ"
+      ],
+      "romaji": "imi",
+      "ru": "значение, смысл"
+    }
+  ]
+}

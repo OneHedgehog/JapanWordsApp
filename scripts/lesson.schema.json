@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "properties": {
+    "id": { "type": "string" },
+    "title": { "type": "string" },
+    "words": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "kanji": { "type": ["string", "null"] },
+          "kana": { "type": "string" },
+          "readings": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "romaji": { "type": "string" },
+          "ru": { "type": "string" }
+        },
+        "required": ["id", "kanji", "kana", "readings", "romaji", "ru"]
+      }
+    }
+  },
+  "required": ["id", "title", "words"]
+}

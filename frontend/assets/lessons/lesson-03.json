@@ -1,0 +1,320 @@
+{
+  "id": "lesson-03",
+  "title": "3課 単語",
+  "words": [
+    {
+      "id": "l03-01",
+      "kana": "ここ",
+      "kanji": null,
+      "readings": [
+        "ここ"
+      ],
+      "romaji": "koko",
+      "ru": "здесь"
+    },
+    {
+      "id": "l03-02",
+      "kana": "そこ",
+      "kanji": null,
+      "readings": [
+        "そこ"
+      ],
+      "romaji": "soko",
+      "ru": "там"
+    },
+    {
+      "id": "l03-03",
+      "kana": "あそこ",
+      "kanji": null,
+      "readings": [
+        "あそこ"
+      ],
+      "romaji": "asoko",
+      "ru": "Вон там"
+    },
+    {
+      "id": "l03-04",
+      "kana": "どこ",
+      "kanji": null,
+      "readings": [
+        "どこ"
+      ],
+      "romaji": "doko",
+      "ru": "где"
+    },
+    {
+      "id": "l03-05",
+      "kana": "こちら",
+      "kanji": null,
+      "readings": [
+        "こちら"
+      ],
+      "romaji": "kochira",
+      "ru": "здесь/сюда (вежливый эквивалент ここ)"
+    },
+    {
+      "id": "l03-06",
+      "kana": "そちら",
+      "kanji": null,
+      "readings": [
+        "そちら"
+      ],
+      "romaji": "sochira",
+      "ru": "там/туда (вежливый эквивалент そこ)"
+    },
+    {
+      "id": "l03-07",
+      "kana": "あちら",
+      "kanji": null,
+      "readings": [
+        "あちら"
+      ],
+      "romaji": "achira",
+      "ru": "Вон там / туда (вежливый эквивалент あそこ)"
+    },
+    {
+      "id": "l03-08",
+      "kana": "どちら",
+      "kanji": null,
+      "readings": [
+        "どちら"
+      ],
+      "romaji": "dochira",
+      "ru": "где/куда (вежливый эквивалент どこ)"
+    },
+    {
+      "id": "l03-09",
+      "kana": "きょうしつ",
+      "kanji": "教室",
+      "readings": [
+        "きょうしつ"
+      ],
+      "romaji": "kyōshitsu",
+      "ru": "аудитория/класс"
+    },
+    {
+      "id": "l03-10",
+      "kana": "しょくどう",
+      "kanji": "食堂",
+      "readings": [
+        "しょくどう"
+      ],
+      "romaji": "shokudō",
+      "ru": "столовая"
+    },
+    {
+      "id": "l03-11",
+      "kana": "じむしょ",
+      "kanji": "事務所",
+      "readings": [
+        "じむしょ"
+      ],
+      "romaji": "jimusho",
+      "ru": "контора/офис"
+    },
+    {
+      "id": "l03-12",
+      "kana": "かいぎしつ",
+      "kanji": "会議室",
+      "readings": [
+        "かいぎしつ"
+      ],
+      "romaji": "kaigishitsu",
+      "ru": "зал заседаний"
+    },
+    {
+      "id": "l03-13",
+      "kana": "うけつけ",
+      "kanji": "受付",
+      "readings": [
+        "うけつけ"
+      ],
+      "romaji": "uketsuke",
+      "ru": "регистратура/ресепшен"
+    },
+    {
+      "id": "l03-14",
+      "kana": "ロビー",
+      "kanji": null,
+      "readings": [
+        "ロビー"
+      ],
+      "romaji": "robī",
+      "ru": "вестибюль/холл"
+    },
+    {
+      "id": "l03-15",
+      "kana": "へや",
+      "kanji": "部屋",
+      "readings": [
+        "へや"
+      ],
+      "romaji": "heya",
+      "ru": "комната"
+    },
+    {
+      "id": "l03-16",
+      "kana": "トイレ/おてあらい",
+      "kanji": "トイレ/お手洗い",
+      "readings": [
+        "トイレ",
+        "おてあらい"
+      ],
+      "romaji": "toire / otearai",
+      "ru": "туалет/уборная"
+    },
+    {
+      "id": "l03-17",
+      "kana": "かいだん",
+      "kanji": "階段",
+      "readings": [
+        "かいだん"
+      ],
+      "romaji": "kaidan",
+      "ru": "лестница"
+    },
+    {
+      "id": "l03-18",
+      "kana": "エレベーター",
+      "kanji": null,
+      "readings": [
+        "エレベーター"
+      ],
+      "romaji": "erebētā",
+      "ru": "лифт"
+    },
+    {
+      "id": "l03-19",
+      "kana": "エスカレーター",
+      "kanji": null,
+      "readings": [
+        "エスカレーター"
+      ],
+      "romaji": "esukarētā",
+      "ru": "эскалатор"
+    },
+    {
+      "id": "l03-20",
+      "kana": "じどうはんばいき(じはんき)",
+      "kanji": "自動販売機(自販機)",
+      "readings": [
+        "じどうはんばいき",
+        "じはんき"
+      ],
+      "romaji": "jidōhanbaiki (jihanki)",
+      "ru": "автомат по продаже"
+    },
+    {
+      "id": "l03-21",
+      "kana": "でんわ",
+      "kanji": "電話",
+      "readings": [
+        "でんわ"
+      ],
+      "romaji": "denwa",
+      "ru": "телефон/телефонный"
+    },
+    {
+      "id": "l03-22",
+      "kana": "(お)くに",
+      "kanji": "(お)国",
+      "readings": [
+        "くに",
+        "おくに"
+      ],
+      "romaji": "(o)kuni",
+      "ru": "страна"
+    },
+    {
+      "id": "l03-23",
+      "kana": "かいしゃ",
+      "kanji": "会社",
+      "readings": [
+        "かいしゃ"
+      ],
+      "romaji": "kaisha",
+      "ru": "компания"
+    },
+    {
+      "id": "l03-24",
+      "kana": "うち",
+      "kanji": null,
+      "readings": [
+        "うち"
+      ],
+      "romaji": "uchi",
+      "ru": "дом"
+    },
+    {
+      "id": "l03-25",
+      "kana": "くつ",
+      "kanji": "靴",
+      "readings": [
+        "くつ"
+      ],
+      "romaji": "kutsu",
+      "ru": "обувь"
+    },
+    {
+      "id": "l03-26",
+      "kana": "ネクタイ",
+      "kanji": null,
+      "readings": [
+        "ネクタイ"
+      ],
+      "romaji": "nekutai",
+      "ru": "галстук"
+    },
+    {
+      "id": "l03-27",
+      "kana": "ワイン",
+      "kanji": null,
+      "readings": [
+        "ワイン"
+      ],
+      "romaji": "wain",
+      "ru": "вино"
+    },
+    {
+      "id": "l03-28",
+      "kana": "うりば",
+      "kanji": "売り場",
+      "readings": [
+        "うりば"
+      ],
+      "romaji": "uriba",
+      "ru": "прилавок/отдел в магазине"
+    },
+    {
+      "id": "l03-29",
+      "kana": "ちか",
+      "kanji": "地下",
+      "readings": [
+        "ちか"
+      ],
+      "romaji": "chika",
+      "ru": "Подвал"
+    },
+    {
+      "id": "l03-30",
+      "kana": "かい",
+      "kanji": "階",
+      "readings": [
+        "かい"
+      ],
+      "romaji": "kai",
+      "ru": "этаж"
+    },
+    {
+      "id": "l03-31",
+      "kana": "なんかい/なんがい",
+      "kanji": "何階",
+      "readings": [
+        "なんかい",
+        "なんがい"
+      ],
+      "romaji": "nankai / nangai",
+      "ru": "какой этаж?"
+    }
+  ]
+}

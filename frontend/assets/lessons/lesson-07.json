@@ -1,0 +1,356 @@
+{
+  "id": "lesson-07",
+  "title": "7課 単語",
+  "words": [
+    {
+      "id": "l07-01",
+      "kana": "きります",
+      "kanji": "切ります",
+      "readings": [
+        "きります"
+      ],
+      "romaji": "kirimasu",
+      "ru": "резать, нарезать"
+    },
+    {
+      "id": "l07-02",
+      "kana": "おくります",
+      "kanji": "送ります",
+      "readings": [
+        "おくります"
+      ],
+      "romaji": "okurimasu",
+      "ru": "посылать, отправлять (факс, посылку, груз)"
+    },
+    {
+      "id": "l07-03",
+      "kana": "あげます",
+      "kanji": null,
+      "readings": [
+        "あげます"
+      ],
+      "romaji": "agemasu",
+      "ru": "давать, преподносить, отдавать, дарить"
+    },
+    {
+      "id": "l07-04",
+      "kana": "もらいます",
+      "kanji": null,
+      "readings": [
+        "もらいます"
+      ],
+      "romaji": "moraimasu",
+      "ru": "получать"
+    },
+    {
+      "id": "l07-05",
+      "kana": "かします",
+      "kanji": "貸します",
+      "readings": [
+        "かします"
+      ],
+      "romaji": "kashimasu",
+      "ru": "давать в долг, на прокат"
+    },
+    {
+      "id": "l07-06",
+      "kana": "かります",
+      "kanji": "借ります",
+      "readings": [
+        "かります"
+      ],
+      "romaji": "karimasu",
+      "ru": "брать в долг, на прокат, в лизинг"
+    },
+    {
+      "id": "l07-07",
+      "kana": "おしえます",
+      "kanji": "教えます",
+      "readings": [
+        "おしえます"
+      ],
+      "romaji": "oshiemasu",
+      "ru": "преподавать, обучать"
+    },
+    {
+      "id": "l07-08",
+      "kana": "ならいます",
+      "kanji": "習います",
+      "readings": [
+        "ならいます"
+      ],
+      "romaji": "naraimasu",
+      "ru": "изучать"
+    },
+    {
+      "id": "l07-09",
+      "kana": "でんわをかけます",
+      "kanji": "電話をかけます",
+      "readings": [
+        "でんわをかけます"
+      ],
+      "romaji": "denwa o kakemasu",
+      "ru": "звонить"
+    },
+    {
+      "id": "l07-10",
+      "kana": "て",
+      "kanji": "手",
+      "readings": [
+        "て"
+      ],
+      "romaji": "te",
+      "ru": "рука, кисть"
+    },
+    {
+      "id": "l07-11",
+      "kana": "はし",
+      "kanji": null,
+      "readings": [
+        "はし"
+      ],
+      "romaji": "hashi",
+      "ru": "палочки для еды"
+    },
+    {
+      "id": "l07-12",
+      "kana": "スプーン",
+      "kanji": null,
+      "readings": [
+        "スプーン"
+      ],
+      "romaji": "supūn",
+      "ru": "ложка"
+    },
+    {
+      "id": "l07-13",
+      "kana": "ナイフ",
+      "kanji": null,
+      "readings": [
+        "ナイフ"
+      ],
+      "romaji": "naifu",
+      "ru": "нож"
+    },
+    {
+      "id": "l07-14",
+      "kana": "フォーク",
+      "kanji": null,
+      "readings": [
+        "フォーク"
+      ],
+      "romaji": "fōku",
+      "ru": "вилка"
+    },
+    {
+      "id": "l07-15",
+      "kana": "はさみ",
+      "kanji": null,
+      "readings": [
+        "はさみ"
+      ],
+      "romaji": "hasami",
+      "ru": "ножницы"
+    },
+    {
+      "id": "l07-16",
+      "kana": "パソコン",
+      "kanji": null,
+      "readings": [
+        "パソコン"
+      ],
+      "romaji": "pasokon",
+      "ru": "персональный компьютер"
+    },
+    {
+      "id": "l07-17",
+      "kana": "ケータイ",
+      "kanji": null,
+      "readings": [
+        "ケータイ"
+      ],
+      "romaji": "kētai",
+      "ru": "мобильный телефон"
+    },
+    {
+      "id": "l07-18",
+      "kana": "メール",
+      "kanji": null,
+      "readings": [
+        "メール"
+      ],
+      "romaji": "mēru",
+      "ru": "электронное письмо"
+    },
+    {
+      "id": "l07-19",
+      "kana": "ねんがじょう",
+      "kanji": "年賀状",
+      "readings": [
+        "ねんがじょう"
+      ],
+      "romaji": "nengajō",
+      "ru": "новогодняя открытка"
+    },
+    {
+      "id": "l07-20",
+      "kana": "あなあけパンチ",
+      "kanji": "穴あけパンチ",
+      "readings": [
+        "あなあけパンチ"
+      ],
+      "romaji": "anaake panchi",
+      "ru": "дырокол"
+    },
+    {
+      "id": "l07-21",
+      "kana": "ホッチキス",
+      "kanji": null,
+      "readings": [
+        "ホッチキス"
+      ],
+      "romaji": "hotchikisu",
+      "ru": "стаплер"
+    },
+    {
+      "id": "l07-22",
+      "kana": "セロテープ",
+      "kanji": null,
+      "readings": [
+        "セロテープ"
+      ],
+      "romaji": "serotēpu",
+      "ru": "клейкая лента, скотч"
+    },
+    {
+      "id": "l07-23",
+      "kana": "けしゴム",
+      "kanji": "消しゴム",
+      "readings": [
+        "けしゴム"
+      ],
+      "romaji": "keshigomu",
+      "ru": "ластик, резинка"
+    },
+    {
+      "id": "l07-24",
+      "kana": "かみ",
+      "kanji": "紙",
+      "readings": [
+        "かみ"
+      ],
+      "romaji": "kami",
+      "ru": "бумага"
+    },
+    {
+      "id": "l07-25",
+      "kana": "はな",
+      "kanji": "花",
+      "readings": [
+        "はな"
+      ],
+      "romaji": "hana",
+      "ru": "цветок, цветы"
+    },
+    {
+      "id": "l07-26",
+      "kana": "シャツ",
+      "kanji": null,
+      "readings": [
+        "シャツ"
+      ],
+      "romaji": "shatsu",
+      "ru": "рубашка"
+    },
+    {
+      "id": "l07-27",
+      "kana": "プレゼント",
+      "kanji": null,
+      "readings": [
+        "プレゼント"
+      ],
+      "romaji": "purezento",
+      "ru": "подарок"
+    },
+    {
+      "id": "l07-28",
+      "kana": "にもつ",
+      "kanji": "荷物",
+      "readings": [
+        "にもつ"
+      ],
+      "romaji": "nimotsu",
+      "ru": "багаж, груз, посылка"
+    },
+    {
+      "id": "l07-29",
+      "kana": "おかね",
+      "kanji": "お金",
+      "readings": [
+        "おかね"
+      ],
+      "romaji": "okane",
+      "ru": "деньги"
+    },
+    {
+      "id": "l07-30",
+      "kana": "きっぷ",
+      "kanji": "切符",
+      "readings": [
+        "きっぷ"
+      ],
+      "romaji": "kippu",
+      "ru": "билет"
+    },
+    {
+      "id": "l07-31",
+      "kana": "クリスマス",
+      "kanji": null,
+      "readings": [
+        "クリスマス"
+      ],
+      "romaji": "kurisumasu",
+      "ru": "Рождество"
+    },
+    {
+      "id": "l07-32",
+      "kana": "ちち",
+      "kanji": "父",
+      "readings": [
+        "ちち"
+      ],
+      "romaji": "chichi",
+      "ru": "(мой) отец"
+    },
+    {
+      "id": "l07-33",
+      "kana": "はは",
+      "kanji": "母",
+      "readings": [
+        "はは"
+      ],
+      "romaji": "haha",
+      "ru": "(моя) мать"
+    },
+    {
+      "id": "l07-34",
+      "kana": "おとうさん",
+      "kanji": "お父さん",
+      "readings": [
+        "おとうさん"
+      ],
+      "romaji": "otōsan",
+      "ru": "(чей-то) отец"
+    },
+    {
+      "id": "l07-35",
+      "kana": "おかあさん",
+      "kanji": "お母さん",
+      "readings": [
+        "おかあさん"
+      ],
+      "romaji": "okāsan",
+      "ru": "(чья-то) мать"
+    }
+  ]
+}

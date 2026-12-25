@@ -1,0 +1,441 @@
+{
+  "id": "lesson-10",
+  "title": "10課 単語",
+  "words": [
+    {
+      "id": "l10-01",
+      "kana": "があります",
+      "kanji": null,
+      "readings": [
+        "があります"
+      ],
+      "romaji": "ga arimasu",
+      "ru": "быть/находиться (о неодушевлённых предметах)"
+    },
+    {
+      "id": "l10-02",
+      "kana": "がいます",
+      "kanji": null,
+      "readings": [
+        "がいます"
+      ],
+      "romaji": "ga imasu",
+      "ru": "быть/находиться (об одушевлённых предметах)"
+    },
+    {
+      "id": "l10-03",
+      "kana": "いろいろ(な)",
+      "kanji": null,
+      "readings": [
+        "いろいろ",
+        "いろいろな"
+      ],
+      "romaji": "iroiro (na)",
+      "ru": "различный"
+    },
+    {
+      "id": "l10-04",
+      "kana": "おとこのひと",
+      "kanji": "男の人",
+      "readings": [
+        "おとこのひと"
+      ],
+      "romaji": "otoko no hito",
+      "ru": "мужчина"
+    },
+    {
+      "id": "l10-05",
+      "kana": "おんなのひと",
+      "kanji": "女の人",
+      "readings": [
+        "おんなのひと"
+      ],
+      "romaji": "onna no hito",
+      "ru": "женщина"
+    },
+    {
+      "id": "l10-06",
+      "kana": "おとこのこ",
+      "kanji": "男の子",
+      "readings": [
+        "おとこのこ"
+      ],
+      "romaji": "otoko no ko",
+      "ru": "мальчик"
+    },
+    {
+      "id": "l10-07",
+      "kana": "おんなのこ",
+      "kanji": "女の子",
+      "readings": [
+        "おんなのこ"
+      ],
+      "romaji": "onna no ko",
+      "ru": "девочка"
+    },
+    {
+      "id": "l10-08",
+      "kana": "いぬ",
+      "kanji": "犬",
+      "readings": [
+        "いぬ"
+      ],
+      "romaji": "inu",
+      "ru": "собака"
+    },
+    {
+      "id": "l10-09",
+      "kana": "ねこ",
+      "kanji": "猫",
+      "readings": [
+        "ねこ"
+      ],
+      "romaji": "neko",
+      "ru": "кот/кошка"
+    },
+    {
+      "id": "l10-10",
+      "kana": "パンダ",
+      "kanji": null,
+      "readings": [
+        "パンダ"
+      ],
+      "romaji": "panda",
+      "ru": "панда"
+    },
+    {
+      "id": "l10-11",
+      "kana": "ぞう",
+      "kanji": "象",
+      "readings": [
+        "ぞう"
+      ],
+      "romaji": "zō",
+      "ru": "слон"
+    },
+    {
+      "id": "l10-12",
+      "kana": "き",
+      "kanji": "木",
+      "readings": [
+        "き"
+      ],
+      "romaji": "ki",
+      "ru": "дерево/древесина"
+    },
+    {
+      "id": "l10-13",
+      "kana": "もの",
+      "kanji": "物",
+      "readings": [
+        "もの"
+      ],
+      "romaji": "mono",
+      "ru": "вещь"
+    },
+    {
+      "id": "l10-14",
+      "kana": "でんち",
+      "kanji": "電池",
+      "readings": [
+        "でんち"
+      ],
+      "romaji": "denchi",
+      "ru": "батарейка"
+    },
+    {
+      "id": "l10-15",
+      "kana": "はこ",
+      "kanji": "箱",
+      "readings": [
+        "はこ"
+      ],
+      "romaji": "hako",
+      "ru": "коробка"
+    },
+    {
+      "id": "l10-16",
+      "kana": "スイッチ",
+      "kanji": null,
+      "readings": [
+        "スイッチ"
+      ],
+      "romaji": "suitchi",
+      "ru": "выключатель"
+    },
+    {
+      "id": "l10-17",
+      "kana": "れいぞうこ",
+      "kanji": "冷蔵庫",
+      "readings": [
+        "れいぞうこ"
+      ],
+      "romaji": "reizōko",
+      "ru": "холодильник"
+    },
+    {
+      "id": "l10-18",
+      "kana": "テーブル",
+      "kanji": null,
+      "readings": [
+        "テーブル"
+      ],
+      "romaji": "tēburu",
+      "ru": "стол (обеденный)"
+    },
+    {
+      "id": "l10-19",
+      "kana": "ベッド",
+      "kanji": null,
+      "readings": [
+        "ベッド"
+      ],
+      "romaji": "beddo",
+      "ru": "кровать"
+    },
+    {
+      "id": "l10-20",
+      "kana": "たな",
+      "kanji": "棚",
+      "readings": [
+        "たな"
+      ],
+      "romaji": "tana",
+      "ru": "полка"
+    },
+    {
+      "id": "l10-21",
+      "kana": "ドア",
+      "kanji": null,
+      "readings": [
+        "ドア"
+      ],
+      "romaji": "doa",
+      "ru": "дверь"
+    },
+    {
+      "id": "l10-22",
+      "kana": "まど",
+      "kanji": "窓",
+      "readings": [
+        "まど"
+      ],
+      "romaji": "mado",
+      "ru": "окно"
+    },
+    {
+      "id": "l10-23",
+      "kana": "ポスト",
+      "kanji": null,
+      "readings": [
+        "ポスト"
+      ],
+      "romaji": "posuto",
+      "ru": "почтовый ящик"
+    },
+    {
+      "id": "l10-24",
+      "kana": "ビル",
+      "kanji": null,
+      "readings": [
+        "ビル"
+      ],
+      "romaji": "biru",
+      "ru": "здание"
+    },
+    {
+      "id": "l10-25",
+      "kana": "エーティーエム",
+      "kanji": "ATM",
+      "readings": [
+        "エーティーエム",
+        "ATM"
+      ],
+      "romaji": "ē tī emu",
+      "ru": "банкомат"
+    },
+    {
+      "id": "l10-26",
+      "kana": "コンビニ",
+      "kanji": null,
+      "readings": [
+        "コンビニ"
+      ],
+      "romaji": "konbini",
+      "ru": "круглосуточный магазин товаров"
+    },
+    {
+      "id": "l10-27",
+      "kana": "こうえん",
+      "kanji": "公園",
+      "readings": [
+        "こうえん"
+      ],
+      "romaji": "kōen",
+      "ru": "парк"
+    },
+    {
+      "id": "l10-28",
+      "kana": "きっさてん",
+      "kanji": "喫茶店",
+      "readings": [
+        "きっさてん"
+      ],
+      "romaji": "kissaten",
+      "ru": "кафе (ретро)"
+    },
+    {
+      "id": "l10-29",
+      "kana": "〜や",
+      "kanji": "〜屋",
+      "readings": [
+        "や",
+        "〜や"
+      ],
+      "romaji": "~ya",
+      "ru": "~магазин"
+    },
+    {
+      "id": "l10-30",
+      "kana": "のりば",
+      "kanji": "乗り場",
+      "readings": [
+        "のりば"
+      ],
+      "romaji": "noriba",
+      "ru": "место, где садятся на транспорт"
+    },
+    {
+      "id": "l10-31",
+      "kana": "けん",
+      "kanji": "県",
+      "readings": [
+        "けん"
+      ],
+      "romaji": "ken",
+      "ru": "префектура"
+    },
+    {
+      "id": "l10-32",
+      "kana": "うえ",
+      "kanji": "上",
+      "readings": [
+        "うえ"
+      ],
+      "romaji": "ue",
+      "ru": "верх"
+    },
+    {
+      "id": "l10-33",
+      "kana": "した",
+      "kanji": "下",
+      "readings": [
+        "した"
+      ],
+      "romaji": "shita",
+      "ru": "низ"
+    },
+    {
+      "id": "l10-34",
+      "kana": "まえ",
+      "kanji": "前",
+      "readings": [
+        "まえ"
+      ],
+      "romaji": "mae",
+      "ru": "перед"
+    },
+    {
+      "id": "l10-35",
+      "kana": "うしろ",
+      "kanji": null,
+      "readings": [
+        "うしろ"
+      ],
+      "romaji": "ushiro",
+      "ru": "зад/позади"
+    },
+    {
+      "id": "l10-36",
+      "kana": "みぎ",
+      "kanji": "右",
+      "readings": [
+        "みぎ"
+      ],
+      "romaji": "migi",
+      "ru": "право/справа/направо"
+    },
+    {
+      "id": "l10-37",
+      "kana": "ひだり",
+      "kanji": "左",
+      "readings": [
+        "ひだり"
+      ],
+      "romaji": "hidari",
+      "ru": "лево/налево/слева"
+    },
+    {
+      "id": "l10-38",
+      "kana": "なか",
+      "kanji": "中",
+      "readings": [
+        "なか"
+      ],
+      "romaji": "naka",
+      "ru": "внутри"
+    },
+    {
+      "id": "l10-39",
+      "kana": "そと",
+      "kanji": "外",
+      "readings": [
+        "そと"
+      ],
+      "romaji": "soto",
+      "ru": "снаружи"
+    },
+    {
+      "id": "l10-40",
+      "kana": "となり",
+      "kanji": "隣",
+      "readings": [
+        "となり"
+      ],
+      "romaji": "tonari",
+      "ru": "рядом/по соседству"
+    },
+    {
+      "id": "l10-41",
+      "kana": "ちかく",
+      "kanji": "近く",
+      "readings": [
+        "ちかく"
+      ],
+      "romaji": "chikaku",
+      "ru": "близко/окрестность"
+    },
+    {
+      "id": "l10-42",
+      "kana": "あいだ",
+      "kanji": "間",
+      "readings": [
+        "あいだ"
+      ],
+      "romaji": "aida",
+      "ru": "между/посреди"
+    },
+    {
+      "id": "l10-43",
+      "kana": "〜や〜(など)",
+      "kanji": null,
+      "readings": [
+        "〜や〜",
+        "〜や〜など",
+        "や"
+      ],
+      "romaji": "~ya~ (nado)",
+      "ru": "~ и так далее"
+    }
+  ]
+}

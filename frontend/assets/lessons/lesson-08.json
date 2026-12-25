@@ -1,0 +1,458 @@
+{
+  "id": "lesson-08",
+  "title": "8課 単語",
+  "words": [
+    {
+      "id": "l08-01",
+      "kana": "ハンサム[な]",
+      "kanji": null,
+      "readings": [
+        "ハンサム",
+        "ハンサムな"
+      ],
+      "romaji": "hansamu [na]",
+      "ru": "красавец, привлекательный"
+    },
+    {
+      "id": "l08-02",
+      "kana": "きれい[な]",
+      "kanji": null,
+      "readings": [
+        "きれい",
+        "きれいな"
+      ],
+      "romaji": "kirei [na]",
+      "ru": "красивый, чистый"
+    },
+    {
+      "id": "l08-03",
+      "kana": "しずか[な]",
+      "kanji": "静か[な]",
+      "readings": [
+        "しずか",
+        "しずかな"
+      ],
+      "romaji": "shizuka [na]",
+      "ru": "тихий, спокойный"
+    },
+    {
+      "id": "l08-04",
+      "kana": "にぎやか[な]",
+      "kanji": null,
+      "readings": [
+        "にぎやか",
+        "にぎやかな"
+      ],
+      "romaji": "nigiyaka [na]",
+      "ru": "оживлённый, шумный"
+    },
+    {
+      "id": "l08-05",
+      "kana": "ゆうめい[な]",
+      "kanji": "有名[な]",
+      "readings": [
+        "ゆうめい",
+        "ゆうめいな"
+      ],
+      "romaji": "yūmei [na]",
+      "ru": "знаменитый"
+    },
+    {
+      "id": "l08-06",
+      "kana": "しんせつ[な]",
+      "kanji": "親切[な]",
+      "readings": [
+        "しんせつ",
+        "しんせつな"
+      ],
+      "romaji": "shinsetsu [na]",
+      "ru": "добрый, доброжелательный"
+    },
+    {
+      "id": "l08-07",
+      "kana": "げんき[な]",
+      "kanji": "元気[な]",
+      "readings": [
+        "げんき",
+        "げんきな"
+      ],
+      "romaji": "genki [na]",
+      "ru": "здоровый, бодрый"
+    },
+    {
+      "id": "l08-08",
+      "kana": "ひま[な]",
+      "kanji": "暇[な]",
+      "readings": [
+        "ひま",
+        "ひまな"
+      ],
+      "romaji": "hima [na]",
+      "ru": "свободный (о времени)"
+    },
+    {
+      "id": "l08-09",
+      "kana": "べんり[な]",
+      "kanji": "便利[な]",
+      "readings": [
+        "べんり",
+        "べんりな"
+      ],
+      "romaji": "benri [na]",
+      "ru": "удобный"
+    },
+    {
+      "id": "l08-10",
+      "kana": "すてき[な]",
+      "kanji": null,
+      "readings": [
+        "すてき",
+        "すてきな"
+      ],
+      "romaji": "suteki [na]",
+      "ru": "красивый, изящный, чудесный"
+    },
+    {
+      "id": "l08-11",
+      "kana": "おおきい",
+      "kanji": "大きい",
+      "readings": [
+        "おおきい"
+      ],
+      "romaji": "ōkii",
+      "ru": "большой, обширный"
+    },
+    {
+      "id": "l08-12",
+      "kana": "ちいさい",
+      "kanji": "小さい",
+      "readings": [
+        "ちいさい"
+      ],
+      "romaji": "chiisai",
+      "ru": "маленький"
+    },
+    {
+      "id": "l08-13",
+      "kana": "あたらしい",
+      "kanji": "新しい",
+      "readings": [
+        "あたらしい"
+      ],
+      "romaji": "atarashii",
+      "ru": "новый"
+    },
+    {
+      "id": "l08-14",
+      "kana": "ふるい",
+      "kanji": "古い",
+      "readings": [
+        "ふるい"
+      ],
+      "romaji": "furui",
+      "ru": "старый"
+    },
+    {
+      "id": "l08-15",
+      "kana": "いい (よい)",
+      "kanji": null,
+      "readings": [
+        "いい",
+        "よい"
+      ],
+      "romaji": "ii (yoi)",
+      "ru": "хороший"
+    },
+    {
+      "id": "l08-16",
+      "kana": "わるい",
+      "kanji": "悪い",
+      "readings": [
+        "わるい"
+      ],
+      "romaji": "warui",
+      "ru": "плохой"
+    },
+    {
+      "id": "l08-17",
+      "kana": "あつい",
+      "kanji": "熱い",
+      "readings": [
+        "あつい"
+      ],
+      "romaji": "atsui",
+      "ru": "горячий"
+    },
+    {
+      "id": "l08-18",
+      "kana": "あつい",
+      "kanji": "暑い",
+      "readings": [
+        "あつい"
+      ],
+      "romaji": "atsui",
+      "ru": "жаркий"
+    },
+    {
+      "id": "l08-19",
+      "kana": "さむい",
+      "kanji": "寒い",
+      "readings": [
+        "さむい"
+      ],
+      "romaji": "samui",
+      "ru": "холодный (о температуре, напр.)"
+    },
+    {
+      "id": "l08-20",
+      "kana": "つめたい",
+      "kanji": "冷たい",
+      "readings": [
+        "つめたい"
+      ],
+      "romaji": "tsumetai",
+      "ru": "холодный, прохладный"
+    },
+    {
+      "id": "l08-21",
+      "kana": "むずかしい",
+      "kanji": "難しい",
+      "readings": [
+        "むずかしい"
+      ],
+      "romaji": "muzukashii",
+      "ru": "трудный, сложный"
+    },
+    {
+      "id": "l08-22",
+      "kana": "やさしい",
+      "kanji": "易しい",
+      "readings": [
+        "やさしい"
+      ],
+      "romaji": "yasashii",
+      "ru": "лёгкий, простой"
+    },
+    {
+      "id": "l08-23",
+      "kana": "たかい",
+      "kanji": "高い",
+      "readings": [
+        "たかい"
+      ],
+      "romaji": "takai",
+      "ru": "высокий, дорогой"
+    },
+    {
+      "id": "l08-24",
+      "kana": "やすい",
+      "kanji": "安い",
+      "readings": [
+        "やすい"
+      ],
+      "romaji": "yasui",
+      "ru": "дешёвый"
+    },
+    {
+      "id": "l08-25",
+      "kana": "ひくい",
+      "kanji": "低い",
+      "readings": [
+        "ひくい"
+      ],
+      "romaji": "hikui",
+      "ru": "низкий"
+    },
+    {
+      "id": "l08-26",
+      "kana": "おもしろい",
+      "kanji": null,
+      "readings": [
+        "おもしろい"
+      ],
+      "romaji": "omoshiroi",
+      "ru": "интересный"
+    },
+    {
+      "id": "l08-27",
+      "kana": "おいしい",
+      "kanji": null,
+      "readings": [
+        "おいしい"
+      ],
+      "romaji": "oishii",
+      "ru": "вкусный"
+    },
+    {
+      "id": "l08-28",
+      "kana": "いそがしい",
+      "kanji": "忙しい",
+      "readings": [
+        "いそがしい"
+      ],
+      "romaji": "isogashii",
+      "ru": "занятый"
+    },
+    {
+      "id": "l08-29",
+      "kana": "たのしい",
+      "kanji": "楽しい",
+      "readings": [
+        "たのしい"
+      ],
+      "romaji": "tanoshii",
+      "ru": "радостный, приятный, весёлый"
+    },
+    {
+      "id": "l08-30",
+      "kana": "しろい",
+      "kanji": "白い",
+      "readings": [
+        "しろい"
+      ],
+      "romaji": "shiroi",
+      "ru": "белый"
+    },
+    {
+      "id": "l08-31",
+      "kana": "くろい",
+      "kanji": "黒い",
+      "readings": [
+        "くろい"
+      ],
+      "romaji": "kuroi",
+      "ru": "чёрный"
+    },
+    {
+      "id": "l08-32",
+      "kana": "あかい",
+      "kanji": "赤い",
+      "readings": [
+        "あかい"
+      ],
+      "romaji": "akai",
+      "ru": "красный"
+    },
+    {
+      "id": "l08-33",
+      "kana": "あおい",
+      "kanji": "青い",
+      "readings": [
+        "あおい"
+      ],
+      "romaji": "aoi",
+      "ru": "синий, голубой"
+    },
+    {
+      "id": "l08-34",
+      "kana": "さくら",
+      "kanji": "桜",
+      "readings": [
+        "さくら"
+      ],
+      "romaji": "sakura",
+      "ru": "сакура"
+    },
+    {
+      "id": "l08-35",
+      "kana": "やま",
+      "kanji": "山",
+      "readings": [
+        "やま"
+      ],
+      "romaji": "yama",
+      "ru": "гора"
+    },
+    {
+      "id": "l08-36",
+      "kana": "まち",
+      "kanji": "町",
+      "readings": [
+        "まち"
+      ],
+      "romaji": "machi",
+      "ru": "город"
+    },
+    {
+      "id": "l08-37",
+      "kana": "たべもの",
+      "kanji": "食べ物",
+      "readings": [
+        "たべもの"
+      ],
+      "romaji": "tabemono",
+      "ru": "еда, продукты"
+    },
+    {
+      "id": "l08-38",
+      "kana": "ところ",
+      "kanji": "所",
+      "readings": [
+        "ところ"
+      ],
+      "romaji": "tokoro",
+      "ru": "место"
+    },
+    {
+      "id": "l08-39",
+      "kana": "りょう",
+      "kanji": "寮",
+      "readings": [
+        "りょう"
+      ],
+      "romaji": "ryō",
+      "ru": "общежитие"
+    },
+    {
+      "id": "l08-40",
+      "kana": "レストラン",
+      "kanji": null,
+      "readings": [
+        "レストラン"
+      ],
+      "romaji": "resutoran",
+      "ru": "ресторан"
+    },
+    {
+      "id": "l08-41",
+      "kana": "せいかつ",
+      "kanji": "生活",
+      "readings": [
+        "せいかつ"
+      ],
+      "romaji": "seikatsu",
+      "ru": "жизнь, быт"
+    },
+    {
+      "id": "l08-42",
+      "kana": "[お]しごと",
+      "kanji": "[お]仕事",
+      "readings": [
+        "おしごと",
+        "しごと"
+      ],
+      "romaji": "[o]shigoto",
+      "ru": "работа"
+    },
+    {
+      "id": "l08-43",
+      "kana": "とても",
+      "kanji": null,
+      "readings": [
+        "とても"
+      ],
+      "romaji": "totemo",
+      "ru": "очень, весьма"
+    },
+    {
+      "id": "l08-44",
+      "kana": "あまり",
+      "kanji": null,
+      "readings": [
+        "あまり"
+      ],
+      "romaji": "amari",
+      "ru": "не очень (употребляется в отрицательной форме)"
+    }
+  ]
+}

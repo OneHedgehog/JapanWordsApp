@@ -39,6 +39,7 @@ interface JapaneseWordProps {
   showFurigana: boolean;
   showSpeaker?: boolean;
   compact?: boolean;
+  align?: 'center' | 'left';
 }
 
 export function JapaneseWord({
@@ -46,23 +47,43 @@ export function JapaneseWord({
   showFurigana,
   showSpeaker = true,
   compact = false,
+  align = 'center',
 }: JapaneseWordProps) {
   const primaryText = word.kanji ?? word.kana;
   const displayFurigana = showFurigana && word.kanji !== null;
+  const isLeft = align === 'left';
 
   const handleSpeak = () => {
     void speakJapaneseWord(word);
   };
 
   return (
-    <View style={[styles.container, compact && styles.containerCompact]}>
-      <View style={styles.wordBlock}>
+    <View
+      style={[
+        styles.container,
+        compact && styles.containerCompact,
+        isLeft && styles.containerLeft,
+      ]}
+    >
+      <View style={[styles.wordBlock, isLeft && styles.wordBlockLeft]}>
         {displayFurigana && (
-          <Text style={[styles.furigana, compact && styles.furiganaCompact]}>
+          <Text
+            style={[
+              styles.furigana,
+              compact && styles.furiganaCompact,
+              isLeft && styles.textLeft,
+            ]}
+          >
             {word.kana}
           </Text>
         )}
-        <Text style={[styles.primary, compact && styles.primaryCompact]}>
+        <Text
+          style={[
+            styles.primary,
+            compact && styles.primaryCompact,
+            isLeft && styles.textLeft,
+          ]}
+        >
           {primaryText}
         </Text>
       </View>
@@ -97,9 +118,18 @@ const styles = StyleSheet.create({
   containerCompact: {
     gap: 10,
   },
+  containerLeft: {
+    justifyContent: 'flex-start',
+  },
   wordBlock: {
     flexShrink: 1,
     alignItems: 'center',
+  },
+  wordBlockLeft: {
+    alignItems: 'flex-start',
+  },
+  textLeft: {
+    textAlign: 'left',
   },
   furigana: {
     fontSize: 16,

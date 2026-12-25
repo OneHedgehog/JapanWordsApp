@@ -1,0 +1,400 @@
+{
+  "id": "lesson-02",
+  "title": "2課 単語",
+  "words": [
+    {
+      "id": "l02-01",
+      "kana": "ほん",
+      "kanji": "本",
+      "readings": [
+        "ほん"
+      ],
+      "romaji": "hon",
+      "ru": "книга"
+    },
+    {
+      "id": "l02-02",
+      "kana": "じしょ",
+      "kanji": "辞書",
+      "readings": [
+        "じしょ"
+      ],
+      "romaji": "jisho",
+      "ru": "словарь"
+    },
+    {
+      "id": "l02-03",
+      "kana": "ざっし",
+      "kanji": "雑誌",
+      "readings": [
+        "ざっし"
+      ],
+      "romaji": "zasshi",
+      "ru": "журнал"
+    },
+    {
+      "id": "l02-04",
+      "kana": "しんぶん",
+      "kanji": "新聞",
+      "readings": [
+        "しんぶん"
+      ],
+      "romaji": "shinbun",
+      "ru": "газета"
+    },
+    {
+      "id": "l02-05",
+      "kana": "ノート",
+      "kanji": null,
+      "readings": [
+        "ノート"
+      ],
+      "romaji": "nōto",
+      "ru": "тетрадь"
+    },
+    {
+      "id": "l02-06",
+      "kana": "てちょう",
+      "kanji": "手帳",
+      "readings": [
+        "てちょう"
+      ],
+      "romaji": "techō",
+      "ru": "блокнот"
+    },
+    {
+      "id": "l02-07",
+      "kana": "めいし",
+      "kanji": "名刺",
+      "readings": [
+        "めいし"
+      ],
+      "romaji": "meishi",
+      "ru": "визитная карточка"
+    },
+    {
+      "id": "l02-08",
+      "kana": "カード",
+      "kanji": null,
+      "readings": [
+        "カード"
+      ],
+      "romaji": "kādo",
+      "ru": "карта"
+    },
+    {
+      "id": "l02-09",
+      "kana": "えんぴつ",
+      "kanji": "鉛筆",
+      "readings": [
+        "えんぴつ"
+      ],
+      "romaji": "enpitsu",
+      "ru": "карандаш"
+    },
+    {
+      "id": "l02-10",
+      "kana": "ボールペン（ペン）",
+      "kanji": null,
+      "readings": [
+        "ボールペン",
+        "ペン"
+      ],
+      "romaji": "bōrupen (pen)",
+      "ru": "шариковая ручка"
+    },
+    {
+      "id": "l02-11",
+      "kana": "シャープペンシル（シャーペン）",
+      "kanji": null,
+      "readings": [
+        "シャープペンシル",
+        "シャーペン"
+      ],
+      "romaji": "shāpupenshiru (shāpen)",
+      "ru": "автоматический карандаш"
+    },
+    {
+      "id": "l02-12",
+      "kana": "かぎ",
+      "kanji": null,
+      "readings": [
+        "かぎ"
+      ],
+      "romaji": "kagi",
+      "ru": "ключ"
+    },
+    {
+      "id": "l02-13",
+      "kana": "とけい",
+      "kanji": "時計",
+      "readings": [
+        "とけい"
+      ],
+      "romaji": "tokei",
+      "ru": "часы"
+    },
+    {
+      "id": "l02-14",
+      "kana": "かさ",
+      "kanji": "傘",
+      "readings": [
+        "かさ"
+      ],
+      "romaji": "kasa",
+      "ru": "зонт"
+    },
+    {
+      "id": "l02-15",
+      "kana": "かばん",
+      "kanji": null,
+      "readings": [
+        "かばん"
+      ],
+      "romaji": "kaban",
+      "ru": "портфель / сумка"
+    },
+    {
+      "id": "l02-16",
+      "kana": "テレビ",
+      "kanji": null,
+      "readings": [
+        "テレビ"
+      ],
+      "romaji": "terebi",
+      "ru": "телевизор"
+    },
+    {
+      "id": "l02-17",
+      "kana": "ラジオ",
+      "kanji": null,
+      "readings": [
+        "ラジオ"
+      ],
+      "romaji": "rajio",
+      "ru": "радио"
+    },
+    {
+      "id": "l02-18",
+      "kana": "カメラ",
+      "kanji": null,
+      "readings": [
+        "カメラ"
+      ],
+      "romaji": "kamera",
+      "ru": "фотоаппарат"
+    },
+    {
+      "id": "l02-19",
+      "kana": "コンピューター",
+      "kanji": null,
+      "readings": [
+        "コンピューター"
+      ],
+      "romaji": "konpyūtā",
+      "ru": "компьютер"
+    },
+    {
+      "id": "l02-20",
+      "kana": "くるま",
+      "kanji": "車",
+      "readings": [
+        "くるま"
+      ],
+      "romaji": "kuruma",
+      "ru": "машина"
+    },
+    {
+      "id": "l02-21",
+      "kana": "つくえ",
+      "kanji": "机",
+      "readings": [
+        "つくえ"
+      ],
+      "romaji": "tsukue",
+      "ru": "письменный стол"
+    },
+    {
+      "id": "l02-22",
+      "kana": "いす",
+      "kanji": null,
+      "readings": [
+        "いす"
+      ],
+      "romaji": "isu",
+      "ru": "стул"
+    },
+    {
+      "id": "l02-23",
+      "kana": "チョコレート",
+      "kanji": null,
+      "readings": [
+        "チョコレート"
+      ],
+      "romaji": "chokorēto",
+      "ru": "шоколад"
+    },
+    {
+      "id": "l02-24",
+      "kana": "コーヒー",
+      "kanji": null,
+      "readings": [
+        "コーヒー"
+      ],
+      "romaji": "kōhī",
+      "ru": "кофе"
+    },
+    {
+      "id": "l02-25",
+      "kana": "（お）みやげ",
+      "kanji": "（お）土産",
+      "readings": [
+        "おみやげ",
+        "みやげ"
+      ],
+      "romaji": "(o)miyage",
+      "ru": "сувенир"
+    },
+    {
+      "id": "l02-26",
+      "kana": "えいご",
+      "kanji": "英語",
+      "readings": [
+        "えいご"
+      ],
+      "romaji": "eigo",
+      "ru": "английский язык"
+    },
+    {
+      "id": "l02-27",
+      "kana": "にほんご",
+      "kanji": "日本語",
+      "readings": [
+        "にほんご"
+      ],
+      "romaji": "nihongo",
+      "ru": "японский язык"
+    },
+    {
+      "id": "l02-28",
+      "kana": "なん",
+      "kanji": "何",
+      "readings": [
+        "なん",
+        "なに"
+      ],
+      "romaji": "nan",
+      "ru": "что"
+    },
+    {
+      "id": "l02-29",
+      "kana": "えん",
+      "kanji": "円",
+      "readings": [
+        "えん"
+      ],
+      "romaji": "en",
+      "ru": "~ иен"
+    },
+    {
+      "id": "l02-30",
+      "kana": "いくら",
+      "kanji": null,
+      "readings": [
+        "いくら"
+      ],
+      "romaji": "ikura",
+      "ru": "сколько стоит?"
+    },
+    {
+      "id": "l02-31",
+      "kana": "ひゃく",
+      "kanji": "百",
+      "readings": [
+        "ひゃく"
+      ],
+      "romaji": "hyaku",
+      "ru": "сто"
+    },
+    {
+      "id": "l02-32",
+      "kana": "せん",
+      "kanji": "千",
+      "readings": [
+        "せん"
+      ],
+      "romaji": "sen",
+      "ru": "тысяча"
+    },
+    {
+      "id": "l02-33",
+      "kana": "まん",
+      "kanji": "万",
+      "readings": [
+        "まん"
+      ],
+      "romaji": "man",
+      "ru": "десять тысяч"
+    },
+    {
+      "id": "l02-34",
+      "kana": "これ",
+      "kanji": null,
+      "readings": [
+        "これ"
+      ],
+      "romaji": "kore",
+      "ru": "это"
+    },
+    {
+      "id": "l02-35",
+      "kana": "それ",
+      "kanji": null,
+      "readings": [
+        "それ"
+      ],
+      "romaji": "sore",
+      "ru": "то"
+    },
+    {
+      "id": "l02-36",
+      "kana": "あれ",
+      "kanji": null,
+      "readings": [
+        "あれ"
+      ],
+      "romaji": "are",
+      "ru": "вон то"
+    },
+    {
+      "id": "l02-37",
+      "kana": "この",
+      "kanji": null,
+      "readings": [
+        "この"
+      ],
+      "romaji": "kono",
+      "ru": "этот / эта / это"
+    },
+    {
+      "id": "l02-38",
+      "kana": "その",
+      "kanji": null,
+      "readings": [
+        "その"
+      ],
+      "romaji": "sono",
+      "ru": "тот / та / то"
+    },
+    {
+      "id": "l02-39",
+      "kana": "あの",
+      "kanji": null,
+      "readings": [
+        "あの"
+      ],
+      "romaji": "ano",
+      "ru": "вон тот / вон та / вон то"
+    }
+  ]
+}

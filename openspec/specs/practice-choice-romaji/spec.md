@@ -21,8 +21,19 @@ The system SHALL render a Japanese word using its kanji form when present (other
 - **WHEN** the user taps the speaker button on a Japanese word or feedback panel
 - **THEN** the device speaks the Japanese word in `ja-JP`
 
+### Requirement: New word introduction card before first quiz
+The system SHALL present any unintroduced word as a **New Word** introduction card the first time it appears in a practice session, displaying its Japanese form (respecting the furigana toggle), speaker button, romaji, and Russian translation, and automatically playing its `ja-JP` pronunciation on appearance. Tapping `Got it` SHALL mark the word as introduced, persist progress without counting toward the session's quiz completion counter, and advance to the next scheduled card (so the word is quizzed in Stage 1 on its next appearance).
+
+#### Scenario: Introduce an unseen word in a new lesson
+- **WHEN** an unintroduced word is drawn during a practice session
+- **THEN** the header badge shows `New Word`, the card displays the Japanese word, Russian translation, and romaji, `ja-JP` pronunciation auto-plays, and tapping `Got it` persists `introduced: true` and advances without decrementing remaining quiz cards
+
+#### Scenario: Quiz a word after introduction
+- **WHEN** a word that was previously dismissed with `Got it` is drawn again in the session
+- **THEN** the system presents it as a Stage 1 multiple-choice card instead of showing the introduction card again
+
 ### Requirement: Stage 1 bidirectional multiple-choice practice
-The system SHALL present Stage 1 words as a 4-option multiple-choice prompt in a randomly chosen direction (`JP -> RU` or `RU -> JP`), show immediate visual feedback on selection, immediately play the `ja-JP` pronunciation of the selected option word (whether correct or incorrect), update and persist the word's progress, and re-queue missed words 2–3 cards later in the session. On `JP -> RU` prompts, the system SHALL automatically play the Japanese prompt word's `ja-JP` pronunciation as soon as the card appears and keep its speaker button visible for replay. On `RU -> JP` prompts, the four Japanese option cards SHALL hide their speaker buttons before an answer is selected (so audio cannot reveal kanji readings when furigana is off) and SHALL display working `ja-JP` speaker buttons on all four options once an answer is selected.
+The system SHALL present Stage 1 words as a 4-option multiple-choice prompt in a randomly chosen direction (`JP -> RU` or `RU -> JP`) with options drawn from the active practice deck (scoped to the selected lesson during single-lesson practice), show immediate visual feedback on selection, immediately play the `ja-JP` pronunciation of the selected option word (whether correct or incorrect), update and persist the word's progress, and re-queue missed words 2–3 cards later in the session. If the user selects an incorrect option whose word is currently `Stage.Mastered`, the system SHALL immediately demote that distractor word one stage back to the final active practice stage (`Stage.RomajiTyping`, streak `0`), persist the updated progress so it returns to normal active-deck scheduling (without forcing it into the session's re-queue or unresolved list), and display a notice in the feedback card indicating that the word was returned to the deck. On `JP -> RU` prompts, the system SHALL automatically play the Japanese prompt word's `ja-JP` pronunciation as soon as the card appears and keep its speaker button visible for replay. On `RU -> JP` prompts, the four Japanese option cards SHALL hide their speaker buttons before an answer is selected (so audio cannot reveal kanji readings when furigana is off) and SHALL display working `ja-JP` speaker buttons on all four options once an answer is selected.
 
 #### Scenario: Correct multiple-choice selection
 - **WHEN** the user selects the matching translation among the four choices
@@ -31,6 +42,10 @@ The system SHALL present Stage 1 words as a 4-option multiple-choice prompt in a
 #### Scenario: Incorrect multiple-choice selection
 - **WHEN** the user selects a wrong choice
 - **THEN** the selected option word's `ja-JP` pronunciation plays, the system highlights the wrong and correct choices, displays the target Japanese word with a speaker button, resets the word's streak, persists progress, and re-queues the word 2–3 cards later
+
+#### Scenario: Incorrect selection of a mastered distractor
+- **WHEN** the user selects a wrong choice whose word is currently `Stage.Mastered`
+- **THEN** in addition to handling the target word as incorrect, the system immediately demotes the selected mastered word to `Stage.RomajiTyping` with streak `0` and miss streak `0`, persists both words' progress, leaves the demoted word to normal active-deck scheduling (not forced into the session re-queue or unresolved list), and shows a notice in the feedback card that the word was returned to the deck
 
 #### Scenario: Reveal speaker buttons on Japanese options only after answering
 - **WHEN** a `RU -> JP` multiple-choice card is shown before answering
@@ -41,23 +56,27 @@ The system SHALL present Stage 1 words as a 4-option multiple-choice prompt in a
 - **THEN** the device automatically speaks the Japanese prompt word in `ja-JP`, and the speaker button remains available to replay it on tap
 
 ### Requirement: Stage 2 Russian-to-romaji typing practice
-The system SHALL present Stage 2 words by showing the Russian translation and a text input (autocapitalize and autocorrect disabled) that auto-converts typed Latin romaji live into Japanese hiragana in-app (`wanakana` IME mode, finalizing any trailing `n` to `ん` on submit so no system Japanese keyboard pack is required), evaluate the submitted answer using normalized kana matching, automatically play the target Japanese word's `ja-JP` pronunciation when feedback is shown, and display feedback with the Japanese word, romaji, and speaker button.
+The system SHALL present Stage 2 words by showing the Russian translation, a text input (autocapitalize and autocorrect disabled) that auto-converts typed Latin romaji live into Japanese kana in-app (`wanakana` IME mode, finalizing any trailing `n`/`N` to `ん`/`ン` on submit so no system Japanese keyboard pack is required), and an adjacent Hiragana/Katakana (`あ` / `ア`) script toggle defaulting to Hiragana on each new card (converting newly typed romaji into the selected script while preserving already-entered kana so mixed-script words can be typed). The system SHALL evaluate the submitted answer using normalized kana matching (accepting both Hiragana and Katakana as well as `ー` long-vowel marks and expanded vowels), automatically play the target Japanese word's `ja-JP` pronunciation when feedback is shown, and display feedback with the Japanese word, romaji, speaker button, and—when the answer is incorrect—a character-by-character kana diff highlighting missing and wrong/extra characters against the closest expected reading.
 
 #### Scenario: Live-convert Latin typing to hiragana in-app
-- **WHEN** the user types `"sensei"` on a standard English keyboard in the Stage 2 input
+- **WHEN** the user types `"sensei"` on a standard English keyboard in the Stage 2 input (default `あ` mode)
 - **THEN** the input auto-converts the characters in real time to `"せんせい"` without requiring an OS Japanese keyboard
+
+#### Scenario: Switch to Katakana mode and type a katakana word
+- **WHEN** the user taps the `ア` toggle and types `"pu-ru"` in the Stage 2 input
+- **THEN** the input auto-converts the characters in real time to `"プール"` and evaluates as correct for `プール`
 
 #### Scenario: Submit valid romaji answer
 - **WHEN** the user sees `"учитель/преподаватель"`, types `"sensei"` (converted to `"せんせい"`), and submits
 - **THEN** the system marks the answer correct, reveals the Japanese word with speaker button, updates and persists the word's progress, and advances to the next card
 
 #### Scenario: Finalize trailing n on submit
-- **WHEN** the user types `"nihon"` (live-displayed as `"にほn"`) and submits
-- **THEN** the input finalizes to `"にほん"` and evaluates as correct for `日本`
+- **WHEN** the user types `"nihon"` (live-displayed as `"にほn"`) in `あ` mode or `"ra-men"` (`"ラーメN"`) in `ア` mode and submits
+- **THEN** the input finalizes to `"にほん"` or `"ラーメン"` respectively and evaluates against the word's accepted readings
 
 #### Scenario: Submit incorrect romaji answer
 - **WHEN** the user submits romaji that does not match any accepted reading
-- **THEN** the system marks the answer incorrect, shows the expected Japanese word and romaji with a speaker button, updates and persists progress, and re-queues the word 2–3 cards later
+- **THEN** the system marks the answer incorrect, shows the expected Japanese word and romaji with a speaker button, displays a character-by-character kana diff highlighting missing characters (green) and wrong/extra characters (red strikethrough) against the closest expected reading, updates and persists progress, and re-queues the word 2–3 cards later
 
 ### Requirement: Session header with stage and streak status
 The system SHALL display a back button to return to the lessons list, the active word's current stage label, its current streak progress (`0–2`), and a session progress strip showing deck mastery count (or `Review` mode), remaining session cards, a rough remaining time estimate (`"X left · ~Y min"` / `"< 1 min"` / `"Done"`), and a horizontal session progress bar.

@@ -1,0 +1,459 @@
+{
+  "id": "lesson-12",
+  "title": "12課 単語",
+  "words": [
+    {
+      "id": "l12-01",
+      "kana": "かんたん[な]",
+      "kanji": "簡単[な]",
+      "readings": [
+        "かんたん",
+        "かんたんな"
+      ],
+      "romaji": "kantan [na]",
+      "ru": "простой, лёгкий"
+    },
+    {
+      "id": "l12-02",
+      "kana": "ちかい",
+      "kanji": "近い",
+      "readings": [
+        "ちかい"
+      ],
+      "romaji": "chikai",
+      "ru": "близкий"
+    },
+    {
+      "id": "l12-03",
+      "kana": "とおい",
+      "kanji": "遠い",
+      "readings": [
+        "とおい"
+      ],
+      "romaji": "tooi",
+      "ru": "далёкий"
+    },
+    {
+      "id": "l12-04",
+      "kana": "はやい",
+      "kanji": "速い/早い",
+      "readings": [
+        "はやい"
+      ],
+      "romaji": "hayai",
+      "ru": "быстрый/ранний"
+    },
+    {
+      "id": "l12-05",
+      "kana": "おそい",
+      "kanji": "遅い",
+      "readings": [
+        "おそい"
+      ],
+      "romaji": "osoi",
+      "ru": "медленный, поздний"
+    },
+    {
+      "id": "l12-06",
+      "kana": "おおい",
+      "kanji": "多い",
+      "readings": [
+        "おおい"
+      ],
+      "romaji": "ooi",
+      "ru": "много"
+    },
+    {
+      "id": "l12-07",
+      "kana": "すくない",
+      "kanji": "少ない",
+      "readings": [
+        "すくない"
+      ],
+      "romaji": "sukunai",
+      "ru": "мало"
+    },
+    {
+      "id": "l12-08",
+      "kana": "あたたかい",
+      "kanji": "暖かい/温かい",
+      "readings": [
+        "あたたかい"
+      ],
+      "romaji": "atatakai",
+      "ru": "тёплый"
+    },
+    {
+      "id": "l12-09",
+      "kana": "すずしい",
+      "kanji": "涼しい",
+      "readings": [
+        "すずしい"
+      ],
+      "romaji": "suzushii",
+      "ru": "прохладный"
+    },
+    {
+      "id": "l12-10",
+      "kana": "あまい",
+      "kanji": "甘い",
+      "readings": [
+        "あまい"
+      ],
+      "romaji": "amai",
+      "ru": "сладкий"
+    },
+    {
+      "id": "l12-11",
+      "kana": "からい",
+      "kanji": "辛い",
+      "readings": [
+        "からい"
+      ],
+      "romaji": "karai",
+      "ru": "острый"
+    },
+    {
+      "id": "l12-12",
+      "kana": "おもい",
+      "kanji": "重い",
+      "readings": [
+        "おもい"
+      ],
+      "romaji": "omoi",
+      "ru": "тяжёлый"
+    },
+    {
+      "id": "l12-13",
+      "kana": "かるい",
+      "kanji": "軽い",
+      "readings": [
+        "かるい"
+      ],
+      "romaji": "karui",
+      "ru": "лёгкий"
+    },
+    {
+      "id": "l12-14",
+      "kana": "いい",
+      "kanji": null,
+      "readings": [
+        "いい"
+      ],
+      "romaji": "ii",
+      "ru": "выбирать, предпочитать"
+    },
+    {
+      "id": "l12-15",
+      "kana": "きせつ",
+      "kanji": "季節",
+      "readings": [
+        "きせつ"
+      ],
+      "romaji": "kisetsu",
+      "ru": "время года, сезон"
+    },
+    {
+      "id": "l12-16",
+      "kana": "はる",
+      "kanji": "春",
+      "readings": [
+        "はる"
+      ],
+      "romaji": "haru",
+      "ru": "весна"
+    },
+    {
+      "id": "l12-17",
+      "kana": "なつ",
+      "kanji": "夏",
+      "readings": [
+        "なつ"
+      ],
+      "romaji": "natsu",
+      "ru": "лето"
+    },
+    {
+      "id": "l12-18",
+      "kana": "あき",
+      "kanji": "秋",
+      "readings": [
+        "あき"
+      ],
+      "romaji": "aki",
+      "ru": "осень"
+    },
+    {
+      "id": "l12-19",
+      "kana": "ふゆ",
+      "kanji": "冬",
+      "readings": [
+        "ふゆ"
+      ],
+      "romaji": "fuyu",
+      "ru": "зима"
+    },
+    {
+      "id": "l12-20",
+      "kana": "てんき",
+      "kanji": "天気",
+      "readings": [
+        "てんき"
+      ],
+      "romaji": "tenki",
+      "ru": "погода"
+    },
+    {
+      "id": "l12-21",
+      "kana": "あめ",
+      "kanji": "雨",
+      "readings": [
+        "あめ"
+      ],
+      "romaji": "ame",
+      "ru": "дождь"
+    },
+    {
+      "id": "l12-22",
+      "kana": "ゆき",
+      "kanji": "雪",
+      "readings": [
+        "ゆき"
+      ],
+      "romaji": "yuki",
+      "ru": "снег"
+    },
+    {
+      "id": "l12-23",
+      "kana": "くもり",
+      "kanji": "曇り",
+      "readings": [
+        "くもり"
+      ],
+      "romaji": "kumori",
+      "ru": "пасмурно"
+    },
+    {
+      "id": "l12-24",
+      "kana": "ホテル",
+      "kanji": null,
+      "readings": [
+        "ホテル"
+      ],
+      "romaji": "hoteru",
+      "ru": "гостиница, отель"
+    },
+    {
+      "id": "l12-25",
+      "kana": "くうこう",
+      "kanji": "空港",
+      "readings": [
+        "くうこう"
+      ],
+      "romaji": "kuukou",
+      "ru": "аэропорт"
+    },
+    {
+      "id": "l12-26",
+      "kana": "うみ",
+      "kanji": "海",
+      "readings": [
+        "うみ"
+      ],
+      "romaji": "umi",
+      "ru": "море, океан"
+    },
+    {
+      "id": "l12-27",
+      "kana": "せかい",
+      "kanji": "世界",
+      "readings": [
+        "せかい"
+      ],
+      "romaji": "sekai",
+      "ru": "мир"
+    },
+    {
+      "id": "l12-28",
+      "kana": "パーティー",
+      "kanji": null,
+      "readings": [
+        "パーティー"
+      ],
+      "romaji": "paatii",
+      "ru": "вечеринка"
+    },
+    {
+      "id": "l12-29",
+      "kana": "パーティーをします",
+      "kanji": null,
+      "readings": [
+        "パーティーをします"
+      ],
+      "romaji": "paatii o shimasu",
+      "ru": "устраивать вечеринку"
+    },
+    {
+      "id": "l12-30",
+      "kana": "[お]まつり",
+      "kanji": "[お]祭り",
+      "readings": [
+        "おまつり",
+        "まつり"
+      ],
+      "romaji": "[o]matsuri",
+      "ru": "фестиваль"
+    },
+    {
+      "id": "l12-31",
+      "kana": "すきやき",
+      "kanji": "すき焼き",
+      "readings": [
+        "すきやき"
+      ],
+      "romaji": "sukiyaki",
+      "ru": "сукияки"
+    },
+    {
+      "id": "l12-32",
+      "kana": "さしみ",
+      "kanji": "刺身",
+      "readings": [
+        "さしみ"
+      ],
+      "romaji": "sashimi",
+      "ru": "сасими"
+    },
+    {
+      "id": "l12-33",
+      "kana": "[お]すし",
+      "kanji": null,
+      "readings": [
+        "おすし",
+        "すし"
+      ],
+      "romaji": "[o]sushi",
+      "ru": "суси"
+    },
+    {
+      "id": "l12-34",
+      "kana": "てんぷら",
+      "kanji": null,
+      "readings": [
+        "てんぷら"
+      ],
+      "romaji": "tenpura",
+      "ru": "темпура"
+    },
+    {
+      "id": "l12-35",
+      "kana": "ぶたにく",
+      "kanji": "豚肉",
+      "readings": [
+        "ぶたにく"
+      ],
+      "romaji": "butaniku",
+      "ru": "свинина"
+    },
+    {
+      "id": "l12-36",
+      "kana": "とりにく",
+      "kanji": "とり肉",
+      "readings": [
+        "とりにく"
+      ],
+      "romaji": "toriniku",
+      "ru": "куриное мясо"
+    },
+    {
+      "id": "l12-37",
+      "kana": "ぎゅうにく",
+      "kanji": "牛肉",
+      "readings": [
+        "ぎゅうにく"
+      ],
+      "romaji": "gyuuniku",
+      "ru": "говядина"
+    },
+    {
+      "id": "l12-38",
+      "kana": "レモン",
+      "kanji": null,
+      "readings": [
+        "レモン"
+      ],
+      "romaji": "remon",
+      "ru": "ещё не"
+    },
+    {
+      "id": "l12-39",
+      "kana": "いけばな",
+      "kanji": "生け花",
+      "readings": [
+        "いけばな"
+      ],
+      "romaji": "ikebana",
+      "ru": "икебана"
+    },
+    {
+      "id": "l12-40",
+      "kana": "こうよう",
+      "kanji": "紅葉",
+      "readings": [
+        "こうよう"
+      ],
+      "romaji": "kouyou",
+      "ru": "красные осенние листья клена"
+    },
+    {
+      "id": "l12-41",
+      "kana": "どちら",
+      "kanji": null,
+      "readings": [
+        "どちら"
+      ],
+      "romaji": "dochira",
+      "ru": "какой, который"
+    },
+    {
+      "id": "l12-42",
+      "kana": "どちらも",
+      "kanji": null,
+      "readings": [
+        "どちらも"
+      ],
+      "romaji": "dochiramo",
+      "ru": "оба; и то, и другое"
+    },
+    {
+      "id": "l12-43",
+      "kana": "いちばん",
+      "kanji": null,
+      "readings": [
+        "いちばん"
+      ],
+      "romaji": "ichiban",
+      "ru": "самый"
+    },
+    {
+      "id": "l12-44",
+      "kana": "ずっと",
+      "kanji": null,
+      "readings": [
+        "ずっと"
+      ],
+      "romaji": "zutto",
+      "ru": "гораздо, значительно"
+    },
+    {
+      "id": "l12-45",
+      "kana": "はじめて",
+      "kanji": "初めて",
+      "readings": [
+        "はじめて"
+      ],
+      "romaji": "hajimete",
+      "ru": "впервые, в первый раз"
+    }
+  ]
+}

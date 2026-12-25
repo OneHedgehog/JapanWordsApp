@@ -1,0 +1,2 @@
+# E2E scenarios are kept for future test automation; ignore during normal development
+e2e/

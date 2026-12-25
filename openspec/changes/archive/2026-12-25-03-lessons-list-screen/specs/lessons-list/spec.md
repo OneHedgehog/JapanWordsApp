@@ -41,3 +41,10 @@ The system SHALL support pull-to-refresh on the lessons list to reload the manif
 #### Scenario: Pull to refresh lessons list
 - **WHEN** the user pulls down on the lessons list
 - **THEN** the list reloads lessons from the repository and updates the displayed entries
+
+### Requirement: Safe area and status bar clearance
+The system SHALL offset the screen content below the device status bar and safe area insets on both iOS and Android so the header does not overlap system status icons or clock.
+
+#### Scenario: Render header on Android devices with status bar
+- **WHEN** the user opens the home screen on an Android device
+- **THEN** the "Japanese Words" header is positioned below the system status bar without intersecting the clock or notification icons

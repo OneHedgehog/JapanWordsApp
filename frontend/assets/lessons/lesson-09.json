@@ -1,0 +1,545 @@
+{
+  "id": "lesson-09",
+  "title": "9課 単語",
+  "words": [
+    {
+      "id": "l09-01",
+      "kana": "わかります",
+      "kanji": null,
+      "readings": [
+        "わかります"
+      ],
+      "romaji": "wakarimasu",
+      "ru": "понимать"
+    },
+    {
+      "id": "l09-02",
+      "kana": "あります",
+      "kanji": null,
+      "readings": [
+        "あります"
+      ],
+      "romaji": "arimasu",
+      "ru": "иметь/ быть (в наличии) /есть"
+    },
+    {
+      "id": "l09-03",
+      "kana": "すき(な)",
+      "kanji": "好き(な)",
+      "readings": [
+        "すき",
+        "すきな"
+      ],
+      "romaji": "suki (na)",
+      "ru": "любимый"
+    },
+    {
+      "id": "l09-04",
+      "kana": "きらい(な)",
+      "kanji": "嫌い(な)",
+      "readings": [
+        "きらい",
+        "きらいな"
+      ],
+      "romaji": "kirai (na)",
+      "ru": "нелюбимый/ противный/ненавистный"
+    },
+    {
+      "id": "l09-05",
+      "kana": "じょうず(な)",
+      "kanji": "上手(な)",
+      "readings": [
+        "じょうず",
+        "じょうずな"
+      ],
+      "romaji": "jouzu (na)",
+      "ru": "умелый"
+    },
+    {
+      "id": "l09-06",
+      "kana": "へた(な)",
+      "kanji": "下手(な)",
+      "readings": [
+        "へた",
+        "へたな"
+      ],
+      "romaji": "heta (na)",
+      "ru": "неумелый"
+    },
+    {
+      "id": "l09-07",
+      "kana": "のみもの",
+      "kanji": "飲み物",
+      "readings": [
+        "のみもの"
+      ],
+      "romaji": "nomimono",
+      "ru": "напиток/питьё"
+    },
+    {
+      "id": "l09-08",
+      "kana": "りょうり",
+      "kanji": "料理",
+      "readings": [
+        "りょうり"
+      ],
+      "romaji": "ryouri",
+      "ru": "блюдо/кулинария/кухня"
+    },
+    {
+      "id": "l09-09",
+      "kana": "かんこくりょうり",
+      "kanji": "韓国料理",
+      "readings": [
+        "かんこくりょうり"
+      ],
+      "romaji": "kankokuryouri",
+      "ru": "Корейская кухня"
+    },
+    {
+      "id": "l09-10",
+      "kana": "りょうりをします",
+      "kanji": "料理をします",
+      "readings": [
+        "りょうりをします"
+      ],
+      "romaji": "ryouri o shimasu",
+      "ru": "готовить"
+    },
+    {
+      "id": "l09-11",
+      "kana": "スポーツ",
+      "kanji": null,
+      "readings": [
+        "スポーツ"
+      ],
+      "romaji": "supootsu",
+      "ru": "спорт"
+    },
+    {
+      "id": "l09-12",
+      "kana": "スポーツをします",
+      "kanji": null,
+      "readings": [
+        "スポーツをします"
+      ],
+      "romaji": "supootsu o shimasu",
+      "ru": "заниматься спортом"
+    },
+    {
+      "id": "l09-13",
+      "kana": "やきゅう",
+      "kanji": "野球",
+      "readings": [
+        "やきゅう"
+      ],
+      "romaji": "yakyuu",
+      "ru": "бейсбол"
+    },
+    {
+      "id": "l09-14",
+      "kana": "やきゅうをします",
+      "kanji": "野球をします",
+      "readings": [
+        "やきゅうをします"
+      ],
+      "romaji": "yakyuu o shimasu",
+      "ru": "играть в бейсбол"
+    },
+    {
+      "id": "l09-15",
+      "kana": "ダンス",
+      "kanji": null,
+      "readings": [
+        "ダンス"
+      ],
+      "romaji": "dansu",
+      "ru": "танец"
+    },
+    {
+      "id": "l09-16",
+      "kana": "ダンスをします",
+      "kanji": null,
+      "readings": [
+        "ダンスをします"
+      ],
+      "romaji": "dansu o shimasu",
+      "ru": "танцевать"
+    },
+    {
+      "id": "l09-17",
+      "kana": "りょこう",
+      "kanji": "旅行",
+      "readings": [
+        "りょこう"
+      ],
+      "romaji": "ryokou",
+      "ru": "поездка/тур"
+    },
+    {
+      "id": "l09-18",
+      "kana": "りょこうをします",
+      "kanji": "旅行をします",
+      "readings": [
+        "りょこうをします"
+      ],
+      "romaji": "ryokou o shimasu",
+      "ru": "[へ／を] します путешествовать"
+    },
+    {
+      "id": "l09-19",
+      "kana": "おんがく",
+      "kanji": "音楽",
+      "readings": [
+        "おんがく"
+      ],
+      "romaji": "ongaku",
+      "ru": "музыка"
+    },
+    {
+      "id": "l09-20",
+      "kana": "うた",
+      "kanji": "歌",
+      "readings": [
+        "うた"
+      ],
+      "romaji": "uta",
+      "ru": "песня"
+    },
+    {
+      "id": "l09-21",
+      "kana": "クラシック",
+      "kanji": null,
+      "readings": [
+        "クラシック"
+      ],
+      "romaji": "kurashikku",
+      "ru": "классическая музыка"
+    },
+    {
+      "id": "l09-22",
+      "kana": "ジャズ",
+      "kanji": null,
+      "readings": [
+        "ジャズ"
+      ],
+      "romaji": "jazu",
+      "ru": "джаз"
+    },
+    {
+      "id": "l09-23",
+      "kana": "コンサート",
+      "kanji": null,
+      "readings": [
+        "コンサート"
+      ],
+      "romaji": "konsaato",
+      "ru": "концерт"
+    },
+    {
+      "id": "l09-24",
+      "kana": "カラオケ",
+      "kanji": null,
+      "readings": [
+        "カラオケ"
+      ],
+      "romaji": "karaoke",
+      "ru": "караоке"
+    },
+    {
+      "id": "l09-25",
+      "kana": "かぶき",
+      "kanji": "歌舞伎",
+      "readings": [
+        "かぶき"
+      ],
+      "romaji": "kabuki",
+      "ru": "кабуки"
+    },
+    {
+      "id": "l09-26",
+      "kana": "え",
+      "kanji": "絵",
+      "readings": [
+        "え"
+      ],
+      "romaji": "e",
+      "ru": "картина/Рисунок"
+    },
+    {
+      "id": "l09-27",
+      "kana": "じ",
+      "kanji": "字",
+      "readings": [
+        "じ"
+      ],
+      "romaji": "ji",
+      "ru": "буква/ знак"
+    },
+    {
+      "id": "l09-28",
+      "kana": "かんじ",
+      "kanji": "漢字",
+      "readings": [
+        "かんじ"
+      ],
+      "romaji": "kanji",
+      "ru": "иероглиф"
+    },
+    {
+      "id": "l09-29",
+      "kana": "ひらがな",
+      "kanji": null,
+      "readings": [
+        "ひらがな"
+      ],
+      "romaji": "hiragana",
+      "ru": "хирагана"
+    },
+    {
+      "id": "l09-30",
+      "kana": "カタカナ",
+      "kanji": null,
+      "readings": [
+        "カタカナ"
+      ],
+      "romaji": "katakana",
+      "ru": "катакана"
+    },
+    {
+      "id": "l09-31",
+      "kana": "ローマじ",
+      "kanji": "ローマ字",
+      "readings": [
+        "ローマじ"
+      ],
+      "romaji": "roomaji",
+      "ru": "латинский алфавит"
+    },
+    {
+      "id": "l09-32",
+      "kana": "こまかいおかね",
+      "kanji": "細かいお金",
+      "readings": [
+        "こまかいおかね"
+      ],
+      "romaji": "komakai okane",
+      "ru": "мелочь"
+    },
+    {
+      "id": "l09-33",
+      "kana": "チケット",
+      "kanji": null,
+      "readings": [
+        "チケット"
+      ],
+      "romaji": "chiketto",
+      "ru": "билет"
+    },
+    {
+      "id": "l09-34",
+      "kana": "じかん",
+      "kanji": "時間",
+      "readings": [
+        "じかん"
+      ],
+      "romaji": "jikan",
+      "ru": "время"
+    },
+    {
+      "id": "l09-35",
+      "kana": "ようじ",
+      "kanji": "用事",
+      "readings": [
+        "ようじ"
+      ],
+      "romaji": "youji",
+      "ru": "дело"
+    },
+    {
+      "id": "l09-36",
+      "kana": "やくそく",
+      "kanji": "約束",
+      "readings": [
+        "やくそく"
+      ],
+      "romaji": "yakusoku",
+      "ru": "обещание/договорённость"
+    },
+    {
+      "id": "l09-37",
+      "kana": "やくそくをします",
+      "kanji": "約束を〜 [と] します",
+      "readings": [
+        "やくそくをします",
+        "やくそくをとします"
+      ],
+      "romaji": "yakusoku o [to] shimasu",
+      "ru": "договариваться"
+    },
+    {
+      "id": "l09-38",
+      "kana": "アルバイト(バイト)",
+      "kanji": null,
+      "readings": [
+        "アルバイト",
+        "バイト"
+      ],
+      "romaji": "arubaito (baito)",
+      "ru": "подработка"
+    },
+    {
+      "id": "l09-39",
+      "kana": "アルバイトをします",
+      "kanji": null,
+      "readings": [
+        "アルバイトをします"
+      ],
+      "romaji": "arubaito o shimasu",
+      "ru": "подрабатывать"
+    },
+    {
+      "id": "l09-40",
+      "kana": "ごしゅじん",
+      "kanji": "ご主人",
+      "readings": [
+        "ごしゅじん"
+      ],
+      "romaji": "goshujin",
+      "ru": "муж/супруг (2-го или 3-го лица)"
+    },
+    {
+      "id": "l09-41",
+      "kana": "おっと/しゅじん",
+      "kanji": "夫/主人",
+      "readings": [
+        "おっと",
+        "しゅじん"
+      ],
+      "romaji": "otto / shujin",
+      "ru": "муж (мой)"
+    },
+    {
+      "id": "l09-42",
+      "kana": "おくさん",
+      "kanji": "奥さん",
+      "readings": [
+        "おくさん"
+      ],
+      "romaji": "okusan",
+      "ru": "жена/супруга (2-го или 3-го лица)"
+    },
+    {
+      "id": "l09-43",
+      "kana": "つま/かない",
+      "kanji": "妻/家内",
+      "readings": [
+        "つま",
+        "かない"
+      ],
+      "romaji": "tsuma / kanai",
+      "ru": "жена (моя)"
+    },
+    {
+      "id": "l09-44",
+      "kana": "こども",
+      "kanji": "子ども",
+      "readings": [
+        "こども"
+      ],
+      "romaji": "kodomo",
+      "ru": "ребёнок"
+    },
+    {
+      "id": "l09-45",
+      "kana": "よく",
+      "kanji": null,
+      "readings": [
+        "よく"
+      ],
+      "romaji": "yoku",
+      "ru": "хорошо"
+    },
+    {
+      "id": "l09-46",
+      "kana": "だいたい",
+      "kanji": null,
+      "readings": [
+        "だいたい"
+      ],
+      "romaji": "daitai",
+      "ru": "примерно/около"
+    },
+    {
+      "id": "l09-47",
+      "kana": "すこし",
+      "kanji": null,
+      "readings": [
+        "すこし"
+      ],
+      "romaji": "sukoshi",
+      "ru": "Немного"
+    },
+    {
+      "id": "l09-48",
+      "kana": "あまり",
+      "kanji": null,
+      "readings": [
+        "あまり"
+      ],
+      "romaji": "amari",
+      "ru": "не очень (используется с отрицанием)"
+    },
+    {
+      "id": "l09-49",
+      "kana": "ぜんぜん",
+      "kanji": null,
+      "readings": [
+        "ぜんぜん"
+      ],
+      "romaji": "zenzen",
+      "ru": "совсем не (употребляется при отрицании)"
+    },
+    {
+      "id": "l09-50",
+      "kana": "たくさん",
+      "kanji": null,
+      "readings": [
+        "たくさん"
+      ],
+      "romaji": "takusan",
+      "ru": "много"
+    },
+    {
+      "id": "l09-51",
+      "kana": "はやく/はやく",
+      "kanji": "早く/速く",
+      "readings": [
+        "はやく"
+      ],
+      "romaji": "hayaku",
+      "ru": "рано (рано встать) /быстро (быстро бежать)"
+    },
+    {
+      "id": "l09-52",
+      "kana": "〜から",
+      "kanji": null,
+      "readings": [
+        "から",
+        "〜から"
+      ],
+      "romaji": "~kara",
+      "ru": "потому что ~/из-за ~/так как ~"
+    },
+    {
+      "id": "l09-53",
+      "kana": "どうして",
+      "kanji": null,
+      "readings": [
+        "どうして"
+      ],
+      "romaji": "doushite",
+      "ru": "почему"
+    }
+  ]
+}

@@ -1,0 +1,508 @@
+{
+  "id": "lesson-11",
+  "title": "11課 単語",
+  "words": [
+    {
+      "id": "l11-01",
+      "kana": "います",
+      "kanji": null,
+      "readings": [
+        "います"
+      ],
+      "romaji": "imasu",
+      "ru": "есть [Кто-то]"
+    },
+    {
+      "id": "l11-02",
+      "kana": "[にほんに]います",
+      "kanji": "[日本に]います",
+      "readings": [
+        "にほんにいます"
+      ],
+      "romaji": "[nihon ni] imasu",
+      "ru": "находиться [в Японии]"
+    },
+    {
+      "id": "l11-03",
+      "kana": "かかります",
+      "kanji": null,
+      "readings": [
+        "かかります"
+      ],
+      "romaji": "kakarimasu",
+      "ru": "требоваться (о времени или деньгах)"
+    },
+    {
+      "id": "l11-04",
+      "kana": "[かいしゃを]やすみます",
+      "kanji": "[会社を]休みます",
+      "readings": [
+        "かいしゃをやすみます"
+      ],
+      "romaji": "[kaisha o] yasumimasu",
+      "ru": "брать отпуск или выходной [на работе]"
+    },
+    {
+      "id": "l11-05",
+      "kana": "ひとつ",
+      "kanji": "一つ / 1つ",
+      "readings": [
+        "ひとつ"
+      ],
+      "romaji": "hitotsu",
+      "ru": "один"
+    },
+    {
+      "id": "l11-06",
+      "kana": "ふたつ",
+      "kanji": "二つ / 2つ",
+      "readings": [
+        "ふたつ"
+      ],
+      "romaji": "futatsu",
+      "ru": "два"
+    },
+    {
+      "id": "l11-07",
+      "kana": "みっつ",
+      "kanji": "三つ / 3つ",
+      "readings": [
+        "みっつ"
+      ],
+      "romaji": "mittsu",
+      "ru": "три"
+    },
+    {
+      "id": "l11-08",
+      "kana": "よっつ",
+      "kanji": "四つ / 4つ",
+      "readings": [
+        "よっつ"
+      ],
+      "romaji": "yottsu",
+      "ru": "четыре"
+    },
+    {
+      "id": "l11-09",
+      "kana": "いつつ",
+      "kanji": "五つ / 5つ",
+      "readings": [
+        "いつつ"
+      ],
+      "romaji": "itsutsu",
+      "ru": "пять"
+    },
+    {
+      "id": "l11-10",
+      "kana": "むっつ",
+      "kanji": "六つ / 6つ",
+      "readings": [
+        "むっつ"
+      ],
+      "romaji": "muttsu",
+      "ru": "шесть"
+    },
+    {
+      "id": "l11-11",
+      "kana": "ななつ",
+      "kanji": "七つ / 7つ",
+      "readings": [
+        "ななつ"
+      ],
+      "romaji": "nanatsu",
+      "ru": "семь"
+    },
+    {
+      "id": "l11-12",
+      "kana": "やっつ",
+      "kanji": "八つ / 8つ",
+      "readings": [
+        "やっつ"
+      ],
+      "romaji": "yattsu",
+      "ru": "восемь"
+    },
+    {
+      "id": "l11-13",
+      "kana": "ここのつ",
+      "kanji": "九つ / 9つ",
+      "readings": [
+        "ここのつ"
+      ],
+      "romaji": "kokonotsu",
+      "ru": "девять"
+    },
+    {
+      "id": "l11-14",
+      "kana": "とお",
+      "kanji": "十 / 10",
+      "readings": [
+        "とお"
+      ],
+      "romaji": "too",
+      "ru": "десять"
+    },
+    {
+      "id": "l11-15",
+      "kana": "いくつ",
+      "kanji": null,
+      "readings": [
+        "いくつ"
+      ],
+      "romaji": "ikutsu",
+      "ru": "сколько"
+    },
+    {
+      "id": "l11-16",
+      "kana": "ひとり",
+      "kanji": "1人",
+      "readings": [
+        "ひとり"
+      ],
+      "romaji": "hitori",
+      "ru": "один человек"
+    },
+    {
+      "id": "l11-17",
+      "kana": "ふたり",
+      "kanji": "2人",
+      "readings": [
+        "ふたり"
+      ],
+      "romaji": "futari",
+      "ru": "два человека"
+    },
+    {
+      "id": "l11-18",
+      "kana": "-にん",
+      "kanji": "-人",
+      "readings": [
+        "にん"
+      ],
+      "romaji": "-nin",
+      "ru": "– чел"
+    },
+    {
+      "id": "l11-19",
+      "kana": "-だい",
+      "kanji": "-台",
+      "readings": [
+        "だい"
+      ],
+      "romaji": "-dai",
+      "ru": "счётный суффикс для машин, механизмов и т.п."
+    },
+    {
+      "id": "l11-20",
+      "kana": "-まい",
+      "kanji": "-枚",
+      "readings": [
+        "まい"
+      ],
+      "romaji": "-mai",
+      "ru": "счётный суффикс для листов бумаги и т.п."
+    },
+    {
+      "id": "l11-21",
+      "kana": "-かい",
+      "kanji": "-回",
+      "readings": [
+        "かい"
+      ],
+      "romaji": "-kai",
+      "ru": "– раз"
+    },
+    {
+      "id": "l11-22",
+      "kana": "りんご",
+      "kanji": null,
+      "readings": [
+        "りんご"
+      ],
+      "romaji": "ringo",
+      "ru": "яблоко"
+    },
+    {
+      "id": "l11-23",
+      "kana": "みかん",
+      "kanji": null,
+      "readings": [
+        "みかん"
+      ],
+      "romaji": "mikan",
+      "ru": "мандарин"
+    },
+    {
+      "id": "l11-24",
+      "kana": "サンドイッチ",
+      "kanji": null,
+      "readings": [
+        "サンドイッチ"
+      ],
+      "romaji": "sandoicchi",
+      "ru": "бутерброд"
+    },
+    {
+      "id": "l11-25",
+      "kana": "カレー/カレーライス",
+      "kanji": null,
+      "readings": [
+        "カレー",
+        "カレーライス"
+      ],
+      "romaji": "karē / karēraisu",
+      "ru": "карри"
+    },
+    {
+      "id": "l11-26",
+      "kana": "アイスクリーム",
+      "kanji": null,
+      "readings": [
+        "アイスクリーム"
+      ],
+      "romaji": "aisukurīmu",
+      "ru": "мороженое"
+    },
+    {
+      "id": "l11-27",
+      "kana": "きって",
+      "kanji": "切手",
+      "readings": [
+        "きって"
+      ],
+      "romaji": "kitte",
+      "ru": "почтовая марка"
+    },
+    {
+      "id": "l11-28",
+      "kana": "はがき",
+      "kanji": null,
+      "readings": [
+        "はがき"
+      ],
+      "romaji": "hagaki",
+      "ru": "почтовая открытка"
+    },
+    {
+      "id": "l11-29",
+      "kana": "ふうとう",
+      "kanji": "封筒",
+      "readings": [
+        "ふうとう"
+      ],
+      "romaji": "fūtō",
+      "ru": "конверт"
+    },
+    {
+      "id": "l11-30",
+      "kana": "りょうしん",
+      "kanji": "両親",
+      "readings": [
+        "りょうしん"
+      ],
+      "romaji": "ryōshin",
+      "ru": "родители"
+    },
+    {
+      "id": "l11-31",
+      "kana": "きょうだい",
+      "kanji": "兄弟",
+      "readings": [
+        "きょうだい"
+      ],
+      "romaji": "kyōdai",
+      "ru": "братья и сёстры"
+    },
+    {
+      "id": "l11-32",
+      "kana": "あに",
+      "kanji": "兄",
+      "readings": [
+        "あに"
+      ],
+      "romaji": "ani",
+      "ru": "(мой) старший брат"
+    },
+    {
+      "id": "l11-33",
+      "kana": "おにいさん",
+      "kanji": "お兄さん",
+      "readings": [
+        "おにいさん"
+      ],
+      "romaji": "onīsan",
+      "ru": "(чей-то) старший брат"
+    },
+    {
+      "id": "l11-34",
+      "kana": "あね",
+      "kanji": "姉",
+      "readings": [
+        "あね"
+      ],
+      "romaji": "ane",
+      "ru": "(моя) старшая сестра"
+    },
+    {
+      "id": "l11-35",
+      "kana": "おねえさん",
+      "kanji": "お姉さん",
+      "readings": [
+        "おねえさん"
+      ],
+      "romaji": "onēsan",
+      "ru": "(чья-то) старшая сестра"
+    },
+    {
+      "id": "l11-36",
+      "kana": "おとうと",
+      "kanji": "弟",
+      "readings": [
+        "おとうと"
+      ],
+      "romaji": "otōto",
+      "ru": "(мой) младший брат"
+    },
+    {
+      "id": "l11-37",
+      "kana": "おとうとさん",
+      "kanji": "弟さん",
+      "readings": [
+        "おとうとさん"
+      ],
+      "romaji": "otōtosan",
+      "ru": "(чей-то) младший брат"
+    },
+    {
+      "id": "l11-38",
+      "kana": "いもうと",
+      "kanji": "妹",
+      "readings": [
+        "いもうと"
+      ],
+      "romaji": "imōto",
+      "ru": "(моя) младшая сестра"
+    },
+    {
+      "id": "l11-39",
+      "kana": "いもうとさん",
+      "kanji": "妹さん",
+      "readings": [
+        "いもうとさん"
+      ],
+      "romaji": "imōtosan",
+      "ru": "(чья-то) младшая сестра"
+    },
+    {
+      "id": "l11-40",
+      "kana": "がいこく",
+      "kanji": "外国",
+      "readings": [
+        "がいこく"
+      ],
+      "romaji": "gaikoku",
+      "ru": "заграница"
+    },
+    {
+      "id": "l11-41",
+      "kana": "りゅうがくせい",
+      "kanji": "留学生",
+      "readings": [
+        "りゅうがくせい"
+      ],
+      "romaji": "ryūgakusei",
+      "ru": "иностранный студент"
+    },
+    {
+      "id": "l11-42",
+      "kana": "クラス",
+      "kanji": null,
+      "readings": [
+        "クラス"
+      ],
+      "romaji": "kurasu",
+      "ru": "класс, группа"
+    },
+    {
+      "id": "l11-43",
+      "kana": "-じかん",
+      "kanji": "-時間",
+      "readings": [
+        "じかん"
+      ],
+      "romaji": "-jikan",
+      "ru": "– часов"
+    },
+    {
+      "id": "l11-44",
+      "kana": "-しゅうかん",
+      "kanji": "-週間",
+      "readings": [
+        "しゅうかん"
+      ],
+      "romaji": "-shūkan",
+      "ru": "– недель"
+    },
+    {
+      "id": "l11-45",
+      "kana": "-かげつ",
+      "kanji": "-か月",
+      "readings": [
+        "かげつ"
+      ],
+      "romaji": "-kagetsu",
+      "ru": "– месяцев"
+    },
+    {
+      "id": "l11-46",
+      "kana": "-ねん",
+      "kanji": "-年",
+      "readings": [
+        "ねん"
+      ],
+      "romaji": "-nen",
+      "ru": "– лет"
+    },
+    {
+      "id": "l11-47",
+      "kana": "〜ぐらい/〜くらい",
+      "kanji": null,
+      "readings": [
+        "ぐらい",
+        "くらい"
+      ],
+      "romaji": "~gurai / ~kurai",
+      "ru": "примерно"
+    },
+    {
+      "id": "l11-48",
+      "kana": "どのくらい",
+      "kanji": null,
+      "readings": [
+        "どのくらい"
+      ],
+      "romaji": "dono kurai",
+      "ru": "примерно сколько (о количестве, времени и т.п.)"
+    },
+    {
+      "id": "l11-49",
+      "kana": "ぜんぶで",
+      "kanji": "全部で",
+      "readings": [
+        "ぜんぶで"
+      ],
+      "romaji": "zenbu de",
+      "ru": "всё, всё вместе"
+    },
+    {
+      "id": "l11-50",
+      "kana": "〜だけ",
+      "kanji": null,
+      "readings": [
+        "だけ"
+      ],
+      "romaji": "~dake",
+      "ru": "только"
+    }
+  ]
+}

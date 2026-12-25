@@ -1,0 +1,386 @@
+{
+  "id": "lesson-05",
+  "title": "5課 単語",
+  "words": [
+    {
+      "id": "l05-01",
+      "kana": "いきます",
+      "kanji": "行きます",
+      "readings": [
+        "いきます"
+      ],
+      "romaji": "ikimasu",
+      "ru": "идти"
+    },
+    {
+      "id": "l05-02",
+      "kana": "きます",
+      "kanji": "来ます",
+      "readings": [
+        "きます"
+      ],
+      "romaji": "kimasu",
+      "ru": "приходить"
+    },
+    {
+      "id": "l05-03",
+      "kana": "かえります",
+      "kanji": "帰ります",
+      "readings": [
+        "かえります"
+      ],
+      "romaji": "kaerimasu",
+      "ru": "уходить домой/возвращаться"
+    },
+    {
+      "id": "l05-04",
+      "kana": "がっこう",
+      "kanji": "学校",
+      "readings": [
+        "がっこう"
+      ],
+      "romaji": "gakkou",
+      "ru": "школа"
+    },
+    {
+      "id": "l05-05",
+      "kana": "スーパー",
+      "kanji": null,
+      "readings": [
+        "スーパー"
+      ],
+      "romaji": "suupaa",
+      "ru": "супермаркет"
+    },
+    {
+      "id": "l05-06",
+      "kana": "えき",
+      "kanji": "駅",
+      "readings": [
+        "えき"
+      ],
+      "romaji": "eki",
+      "ru": "станция/вокзал"
+    },
+    {
+      "id": "l05-07",
+      "kana": "ひこうき",
+      "kanji": "飛行機",
+      "readings": [
+        "ひこうき"
+      ],
+      "romaji": "hikouki",
+      "ru": "самолёт"
+    },
+    {
+      "id": "l05-08",
+      "kana": "ふね",
+      "kanji": "船",
+      "readings": [
+        "ふね"
+      ],
+      "romaji": "fune",
+      "ru": "корабль"
+    },
+    {
+      "id": "l05-09",
+      "kana": "でんしゃ",
+      "kanji": "電車",
+      "readings": [
+        "でんしゃ"
+      ],
+      "romaji": "densha",
+      "ru": "поезд"
+    },
+    {
+      "id": "l05-10",
+      "kana": "ちかてつ",
+      "kanji": "地下鉄",
+      "readings": [
+        "ちかてつ"
+      ],
+      "romaji": "chikatetsu",
+      "ru": "метро"
+    },
+    {
+      "id": "l05-11",
+      "kana": "しんかんせん",
+      "kanji": "新幹線",
+      "readings": [
+        "しんかんせん"
+      ],
+      "romaji": "shinkansen",
+      "ru": "Синкансэн"
+    },
+    {
+      "id": "l05-12",
+      "kana": "バス",
+      "kanji": null,
+      "readings": [
+        "バス"
+      ],
+      "romaji": "basu",
+      "ru": "автобус"
+    },
+    {
+      "id": "l05-13",
+      "kana": "タクシー",
+      "kanji": null,
+      "readings": [
+        "タクシー"
+      ],
+      "romaji": "takushii",
+      "ru": "такси"
+    },
+    {
+      "id": "l05-14",
+      "kana": "じてんしゃ",
+      "kanji": "自転車",
+      "readings": [
+        "じてんしゃ"
+      ],
+      "romaji": "jitensha",
+      "ru": "велосипед"
+    },
+    {
+      "id": "l05-15",
+      "kana": "あるいて",
+      "kanji": "歩いて",
+      "readings": [
+        "あるいて"
+      ],
+      "romaji": "aruite",
+      "ru": "пешком"
+    },
+    {
+      "id": "l05-16",
+      "kana": "ひと",
+      "kanji": "人",
+      "readings": [
+        "ひと"
+      ],
+      "romaji": "hito",
+      "ru": "человек"
+    },
+    {
+      "id": "l05-17",
+      "kana": "ともだち",
+      "kanji": "友達",
+      "readings": [
+        "ともだち"
+      ],
+      "romaji": "tomodachi",
+      "ru": "друг"
+    },
+    {
+      "id": "l05-18",
+      "kana": "かれ",
+      "kanji": "彼",
+      "readings": [
+        "かれ"
+      ],
+      "romaji": "kare",
+      "ru": "он/бойфренд/любовник"
+    },
+    {
+      "id": "l05-19",
+      "kana": "かのじょ",
+      "kanji": "彼女",
+      "readings": [
+        "かのじょ"
+      ],
+      "romaji": "kanojo",
+      "ru": "она/гёрлфренд/любовница"
+    },
+    {
+      "id": "l05-20",
+      "kana": "かぞく",
+      "kanji": "家族",
+      "readings": [
+        "かぞく"
+      ],
+      "romaji": "kazoku",
+      "ru": "семья"
+    },
+    {
+      "id": "l05-21",
+      "kana": "ひとりで",
+      "kanji": "一人で",
+      "readings": [
+        "ひとりで"
+      ],
+      "romaji": "hitori de",
+      "ru": "один/одинокий"
+    },
+    {
+      "id": "l05-22",
+      "kana": "せんしゅう",
+      "kanji": "先週",
+      "readings": [
+        "せんしゅう"
+      ],
+      "romaji": "senshuu",
+      "ru": "прошлая неделя"
+    },
+    {
+      "id": "l05-23",
+      "kana": "こんしゅう",
+      "kanji": "今週",
+      "readings": [
+        "こんしゅう"
+      ],
+      "romaji": "konshuu",
+      "ru": "эта (текущая) неделя"
+    },
+    {
+      "id": "l05-24",
+      "kana": "らいしゅう",
+      "kanji": "来週",
+      "readings": [
+        "らいしゅう"
+      ],
+      "romaji": "raishuu",
+      "ru": "следующая неделя"
+    },
+    {
+      "id": "l05-25",
+      "kana": "せんげつ",
+      "kanji": "先月",
+      "readings": [
+        "せんげつ"
+      ],
+      "romaji": "sengetsu",
+      "ru": "прошлый месяц"
+    },
+    {
+      "id": "l05-26",
+      "kana": "こんげつ",
+      "kanji": "今月",
+      "readings": [
+        "こんげつ"
+      ],
+      "romaji": "kongetsu",
+      "ru": "этот (текущий) месяц"
+    },
+    {
+      "id": "l05-27",
+      "kana": "らいげつ",
+      "kanji": "来月",
+      "readings": [
+        "らいげつ"
+      ],
+      "romaji": "raigetsu",
+      "ru": "следующий месяц"
+    },
+    {
+      "id": "l05-28",
+      "kana": "きょねん",
+      "kanji": "去年",
+      "readings": [
+        "きょねん"
+      ],
+      "romaji": "kyonen",
+      "ru": "прошлый год"
+    },
+    {
+      "id": "l05-29",
+      "kana": "ことし",
+      "kanji": "今年",
+      "readings": [
+        "ことし"
+      ],
+      "romaji": "kotoshi",
+      "ru": "этот (текущий) год"
+    },
+    {
+      "id": "l05-30",
+      "kana": "らいねん",
+      "kanji": "来年",
+      "readings": [
+        "らいねん"
+      ],
+      "romaji": "rainen",
+      "ru": "следующий год"
+    },
+    {
+      "id": "l05-31",
+      "kana": "〜ねん",
+      "kanji": "〜年",
+      "readings": [
+        "ねん"
+      ],
+      "romaji": "~nen",
+      "ru": "〜ый (〜ой, 〜ий) год"
+    },
+    {
+      "id": "l05-32",
+      "kana": "なんねん",
+      "kanji": "何年",
+      "readings": [
+        "なんねん"
+      ],
+      "romaji": "nannen",
+      "ru": "Какой год?"
+    },
+    {
+      "id": "l05-33",
+      "kana": "〜がつ",
+      "kanji": "〜月",
+      "readings": [
+        "がつ"
+      ],
+      "romaji": "~gatsu",
+      "ru": "месяц года"
+    },
+    {
+      "id": "l05-34",
+      "kana": "なんがつ",
+      "kanji": "何月",
+      "readings": [
+        "なんがつ"
+      ],
+      "romaji": "nangatsu",
+      "ru": "месяц года"
+    },
+    {
+      "id": "l05-35",
+      "kana": "〜にち",
+      "kanji": "〜日",
+      "readings": [
+        "にち"
+      ],
+      "romaji": "~nichi",
+      "ru": "〜е число, 〜 дней"
+    },
+    {
+      "id": "l05-36",
+      "kana": "なんにち",
+      "kanji": "何日",
+      "readings": [
+        "なんにち"
+      ],
+      "romaji": "nannichi",
+      "ru": "какое число/сколько дней"
+    },
+    {
+      "id": "l05-37",
+      "kana": "いつ",
+      "kanji": null,
+      "readings": [
+        "いつ"
+      ],
+      "romaji": "itsu",
+      "ru": "когда"
+    },
+    {
+      "id": "l05-38",
+      "kana": "たんじょうび",
+      "kanji": "誕生日",
+      "readings": [
+        "たんじょうび"
+      ],
+      "romaji": "tanjoubi",
+      "ru": "день рождения"
+    }
+  ]
+}
