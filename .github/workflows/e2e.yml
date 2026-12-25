@@ -94,7 +94,7 @@ jobs:
 
   e2e-ios:
     name: iOS Simulator E2E
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 45
 
     steps:
