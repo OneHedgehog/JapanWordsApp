@@ -12,6 +12,7 @@ permissions:
 jobs:
   e2e:
     uses: ./.github/workflows/e2e.yml
+    secrets: inherit
 
   build-android-apk:
     runs-on: ubuntu-latest

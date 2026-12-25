@@ -226,3 +226,65 @@ jobs:
             e2e-videos/ios
           retention-days: 7
           if-no-files-found: ignore
+
+  notify-telegram:
+    name: Notify Telegram
+    needs:
+      - e2e-android
+      - e2e-ios
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Send E2E summary to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ANDROID_RESULT: ${{ needs.e2e-android.result }}
+          IOS_RESULT: ${{ needs.e2e-ios.result }}
+          REPO_NAME: ${{ github.repository }}
+          REF_NAME: ${{ github.head_ref || github.ref_name }}
+          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [[ -z "${TELEGRAM_BOT_TOKEN}" || -z "${TELEGRAM_CHAT_ID}" ]]; then
+            echo "Telegram secrets not configured; skipping notification."
+            exit 0
+          fi
+
+          PAYLOAD="$(python3 - <<'PY'
+          import json, os
+
+          android = os.environ["ANDROID_RESULT"]
+          ios = os.environ["IOS_RESULT"]
+          all_ok = android == "success" and ios == "success"
+          header = "✅ E2E Passed" if all_ok else "❌ E2E Failed"
+
+          def badge(status: str) -> str:
+              if status == "success":
+                  return "✅ passed"
+              if status == "failure":
+                  return "❌ failed"
+              if status == "cancelled":
+                  return "⚪ cancelled"
+              return f"⚠️ {status}"
+
+          text = "\n".join([
+              f"{header} — {os.environ['REPO_NAME']} ({os.environ['REF_NAME']})",
+              f"• Android Emulator: {badge(android)}",
+              f"• iOS Simulator: {badge(ios)}",
+              f"Run: {os.environ['RUN_URL']}",
+          ])
+          print(json.dumps({
+              "chat_id": os.environ["TELEGRAM_CHAT_ID"],
+              "text": text,
+              "disable_web_page_preview": True,
+          }))
+          PY
+          )"
+
+          curl -fsS --max-time 15 -K - \
+            -X POST \
+            -H "Content-Type: application/json" \
+            -d "${PAYLOAD}" >/dev/null <<EOF
+          url = "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage"
+          EOF
