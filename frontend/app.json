@@ -2,7 +2,7 @@
   "expo": {
     "name": "Japan Words",
     "slug": "japan-words-app",
-    "version": "0.2.1",
+    "version": "0.2.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -14,7 +14,7 @@
       }
     },
     "android": {
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#18223C",
         "foregroundImage": "./assets/android-icon-foreground.png",
