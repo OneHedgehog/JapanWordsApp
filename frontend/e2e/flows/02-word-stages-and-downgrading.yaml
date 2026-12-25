@@ -162,7 +162,7 @@ name: 02-word-stages-and-downgrading
     id: "lesson-view-words-lesson-01"
 - scrollUntilVisible:
     element:
-      id: "word-badge-text-l01-05"
+      id: "word-percent-l01-05"
     direction: DOWN
 - assertVisible:
     id: "word-badge-text-l01-05"
