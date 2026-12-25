@@ -81,14 +81,38 @@ jobs:
             export PATH="${HOME}/.maestro/bin:${PATH}"
             adb wait-for-device
             adb install -r frontend/android/app/build/outputs/apk/release/app-release.apk
-            maestro test frontend/e2e/
+            mkdir -p e2e-videos/android
+            STATUS=0
+            for FLOW in frontend/e2e/flows/*.yaml; do
+              FLOW_NAME="$(basename "${FLOW}" .yaml)"
+              echo "=== Running ${FLOW_NAME} (Android) ==="
+              adb shell screenrecord --time-limit 180 "/sdcard/${FLOW_NAME}.mp4" &
+              REC_PID=$!
+              set +e
+              maestro test "${FLOW}"
+              FLOW_STATUS=$?
+              set -e
+              adb shell pkill -2 screenrecord || true
+              wait "${REC_PID}" 2>/dev/null || true
+              sleep 1
+              adb pull "/sdcard/${FLOW_NAME}.mp4" "e2e-videos/android/${FLOW_NAME}.mp4" || true
+              adb shell rm -f "/sdcard/${FLOW_NAME}.mp4" || true
+              if [[ "${FLOW_STATUS}" -ne 0 ]]; then
+                STATUS="${FLOW_STATUS}"
+                break
+              fi
+            done
+            exit "${STATUS}"
 
-      - name: Upload Android Maestro artifacts on failure
+      - name: Upload Android Maestro artifacts and videos on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: maestro-android-debug
-          path: ~/.maestro/tests
+          path: |
+            ~/.maestro/tests
+            e2e-videos/android
+          retention-days: 7
           if-no-files-found: ignore
 
   e2e-ios:
@@ -171,12 +195,34 @@ jobs:
           echo "${HOME}/.maestro/bin" >> "$GITHUB_PATH"
 
       - name: Run Maestro E2E flows on iOS Simulator
-        run: maestro test frontend/e2e/
+        run: |
+          mkdir -p e2e-videos/ios
+          STATUS=0
+          for FLOW in frontend/e2e/flows/*.yaml; do
+            FLOW_NAME="$(basename "${FLOW}" .yaml)"
+            echo "=== Running ${FLOW_NAME} (iOS) ==="
+            xcrun simctl io booted recordVideo --codec=h264 --force "e2e-videos/ios/${FLOW_NAME}.mp4" &
+            REC_PID=$!
+            set +e
+            maestro test "${FLOW}"
+            FLOW_STATUS=$?
+            set -e
+            kill -INT "${REC_PID}" 2>/dev/null || true
+            wait "${REC_PID}" 2>/dev/null || true
+            if [[ "${FLOW_STATUS}" -ne 0 ]]; then
+              STATUS="${FLOW_STATUS}"
+              break
+            fi
+          done
+          exit "${STATUS}"
 
-      - name: Upload iOS Maestro artifacts on failure
+      - name: Upload iOS Maestro artifacts and videos on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: maestro-ios-debug
-          path: ~/.maestro/tests
+          path: |
+            ~/.maestro/tests
+            e2e-videos/ios
+          retention-days: 7
           if-no-files-found: ignore
