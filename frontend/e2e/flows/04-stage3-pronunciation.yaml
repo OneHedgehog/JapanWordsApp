@@ -1,0 +1,76 @@
+appId: com.onehedgehog.japanwords
+name: 04-stage3-pronunciation
+---
+- launchApp:
+    clearState: false
+    permissions:
+      notifications: allow
+      microphone: allow
+
+# Seed Lesson 1 l01-05 (先生 / せんせい) at Stage 3 streak 0
+- runFlow:
+    file: ../subflows/open-preset.yaml
+    env:
+      URL: "japanwords://e2e?preset=stage3-speech"
+
+- tapOn:
+    id: "current-lesson-cta"
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 3 · Pronunciation"
+- assertVisible:
+    id: "speech-speak-button"
+
+# 1. Partial/mispronounced speech ("せんせ" for "せんせい") shows heard kana and character diff with missing "い"
+- tapOn:
+    id: "e2e-speech-fail-partial"
+- assertVisible:
+    id: "feedback-banner"
+    text: "Incorrect"
+- assertVisible:
+    id: "feedback-heard-transcript"
+    text: "Heard: \"せんせ\""
+- assertVisible:
+    id: "feedback-diff-box"
+- assertVisible:
+    id: "diff-token-missing-い"
+- tapOn:
+    id: "feedback-next-button"
+
+# 2. Tapping "Can't speak now (type instead)" switches current card to Stage 2 typing without penalty
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 3 · Pronunciation"
+- tapOn:
+    id: "speech-typing-fallback-button"
+- tapOn:
+    id: "romaji-input"
+- inputText: "sensei"
+- tapOn:
+    id: "romaji-check-button"
+- assertVisible:
+    id: "feedback-banner"
+    text: "Correct!"
+- assertVisible:
+    id: "practice-streak-1"
+- tapOn:
+    id: "feedback-next-button"
+
+# 3. Next card resets back to speech input; accurate pronunciation promotes word to Mastered
+- assertVisible:
+    id: "speech-speak-button"
+- assertNotVisible:
+    id: "romaji-input"
+- tapOn:
+    id: "e2e-speech-pass"
+- assertVisible:
+    id: "feedback-banner"
+    text: "Correct!"
+- assertVisible:
+    id: "feedback-heard-transcript"
+    text: "Heard: \"せんせい\""
+- tapOn:
+    id: "feedback-next-button"
+- assertVisible:
+    id: "summary-title"
+    text: "Lesson Complete!"

@@ -1,10 +1,14 @@
 import { requireOptionalNativeModule } from 'expo';
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { IS_E2E_ENABLED } from '../e2e/e2eHarness';
 
 const NATIVE_SPEECH_MODULE_NAME = 'ExpoSpeechRecognition';
 const JAPANESE_SPEECH_LANG = 'ja-JP';
 const SPEECH_MAX_ALTERNATIVES = 5;
+const MIN_KANA_FOR_PARTIAL = 2;
+const PARTIAL_TRIM_CHARS = 1;
+const FALLBACK_WRONG_KANA = 'あ';
 
 type SpeechRecognitionPackage = typeof import('expo-speech-recognition');
 
@@ -15,9 +19,21 @@ const speechRecognitionPackage: SpeechRecognitionPackage | null =
 
 interface SpeechInputProps {
   disabled?: boolean;
+  expectedReading?: string;
   formatTranscript?: (candidates: string[]) => string;
   onResult: (primaryTranscript: string, candidates: string[]) => void;
   onFallbackToTyping: () => void;
+}
+
+function buildPartialReading(expectedReading?: string): string {
+  if (!expectedReading) {
+    return FALLBACK_WRONG_KANA;
+  }
+  const chars = Array.from(expectedReading);
+  if (chars.length >= MIN_KANA_FOR_PARTIAL) {
+    return chars.slice(0, chars.length - PARTIAL_TRIM_CHARS).join('');
+  }
+  return FALLBACK_WRONG_KANA;
 }
 
 interface NativeSpeechInputProps extends SpeechInputProps {
@@ -27,6 +43,7 @@ interface NativeSpeechInputProps extends SpeechInputProps {
 function NativeSpeechInput({
   pkg,
   disabled = false,
+  expectedReading,
   formatTranscript,
   onResult,
   onFallbackToTyping,
@@ -120,10 +137,27 @@ function NativeSpeechInput({
     onFallbackToTyping();
   };
 
+  const handleSimulatedSpeech = (spoken: string) => {
+    if (disabled || submittedRef.current) {
+      return;
+    }
+    submittedRef.current = true;
+    if (listeningRef.current) {
+      ExpoSpeechRecognitionModule.stop();
+      listeningRef.current = false;
+      setListening(false);
+    }
+    const candidates = [spoken];
+    const display = formatTranscript ? formatTranscript(candidates) : spoken;
+    setTranscript(display || spoken);
+    onResult(display || spoken, candidates);
+  };
+
   return (
     <View style={styles.container}>
-      <View style={styles.transcriptBox}>
+      <View testID="speech-transcript-box" style={styles.transcriptBox}>
         <Text
+          testID="speech-transcript-text"
           style={[
             styles.transcriptText,
             !transcript && styles.transcriptPlaceholder,
@@ -137,6 +171,7 @@ function NativeSpeechInput({
       </View>
 
       <Pressable
+        testID="speech-speak-button"
         style={({ pressed }) => [
           styles.speakButton,
           listening && styles.speakButtonListening,
@@ -154,6 +189,7 @@ function NativeSpeechInput({
       </Pressable>
 
       <Pressable
+        testID="speech-typing-fallback-button"
         style={({ pressed }) => [
           styles.fallbackButton,
           disabled && styles.buttonDisabled,
@@ -167,6 +203,27 @@ function NativeSpeechInput({
           Can't speak now (type instead)
         </Text>
       </Pressable>
+
+      {IS_E2E_ENABLED && expectedReading && (
+        <View style={styles.e2eRow}>
+          <Pressable
+            testID="e2e-speech-pass"
+            style={styles.e2eButton}
+            disabled={disabled}
+            onPress={() => handleSimulatedSpeech(expectedReading)}
+          >
+            <Text style={styles.e2eButtonText}>E2E Speak Pass</Text>
+          </Pressable>
+          <Pressable
+            testID="e2e-speech-fail-partial"
+            style={styles.e2eButton}
+            disabled={disabled}
+            onPress={() => handleSimulatedSpeech(buildPartialReading(expectedReading))}
+          >
+            <Text style={styles.e2eButtonText}>E2E Speak Partial</Text>
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 }
@@ -176,15 +233,27 @@ export function SpeechInput(props: SpeechInputProps) {
     return <NativeSpeechInput {...props} pkg={speechRecognitionPackage} />;
   }
 
+  const triggerFallbackSim = (spoken: string) => {
+    if (props.disabled) {
+      return;
+    }
+    const candidates = [spoken];
+    const display = props.formatTranscript
+      ? props.formatTranscript(candidates)
+      : spoken;
+    props.onResult(display || spoken, candidates);
+  };
+
   return (
     <View style={styles.container}>
-      <View style={styles.transcriptBox}>
+      <View testID="speech-transcript-box" style={styles.transcriptBox}>
         <Text style={styles.transcriptPlaceholder}>
           Speech recognition requires an Expo Dev Build. Use typing fallback below.
         </Text>
       </View>
 
       <Pressable
+        testID="speech-typing-fallback-button"
         style={({ pressed }) => [
           styles.speakButton,
           props.disabled && styles.buttonDisabled,
@@ -198,6 +267,27 @@ export function SpeechInput(props: SpeechInputProps) {
           Can't speak now (type instead)
         </Text>
       </Pressable>
+
+      {IS_E2E_ENABLED && props.expectedReading && (
+        <View style={styles.e2eRow}>
+          <Pressable
+            testID="e2e-speech-pass"
+            style={styles.e2eButton}
+            disabled={props.disabled}
+            onPress={() => triggerFallbackSim(props.expectedReading!)}
+          >
+            <Text style={styles.e2eButtonText}>E2E Speak Pass</Text>
+          </Pressable>
+          <Pressable
+            testID="e2e-speech-fail-partial"
+            style={styles.e2eButton}
+            disabled={props.disabled}
+            onPress={() => triggerFallbackSim(buildPartialReading(props.expectedReading))}
+          >
+            <Text style={styles.e2eButtonText}>E2E Speak Partial</Text>
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 }
@@ -261,5 +351,23 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.75,
+  },
+  e2eRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  e2eButton: {
+    flex: 1,
+    backgroundColor: '#f3f4f6',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#d1d5db',
+    paddingVertical: 8,
+    alignItems: 'center',
+  },
+  e2eButtonText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#374151',
   },
 });

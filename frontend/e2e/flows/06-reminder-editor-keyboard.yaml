@@ -1,0 +1,98 @@
+appId: com.onehedgehog.japanwords
+name: 06-reminder-editor-keyboard
+---
+- launchApp:
+    clearState: false
+    permissions:
+      notifications: allow
+      microphone: allow
+
+- runFlow:
+    file: ../subflows/open-preset.yaml
+    env:
+      URL: "japanwords://e2e?preset=fresh"
+
+- tapOn:
+    id: "home-settings-button"
+- assertVisible:
+    id: "settings-title"
+- assertVisible:
+    id: "reminder-row-10:00"
+- assertVisible:
+    id: "reminder-row-16:00"
+- assertVisible:
+    id: "reminder-row-22:00"
+
+# Open Edit Reminder for 10:00 and focus 24h Hour input to raise numeric keyboard
+- tapOn:
+    id: "reminder-edit-10:00"
+- assertVisible:
+    id: "editor-title"
+    text: "Edit Reminder"
+- tapOn:
+    id: "editor-hour-input"
+
+# Top Cancel / Save bar and HH : MM inputs stay unobstructed above numeric keyboard
+- assertVisible:
+    id: "editor-cancel-button"
+- assertVisible:
+    id: "editor-save-button"
+- assertVisible:
+    id: "editor-hour-input"
+- assertVisible:
+    id: "editor-minute-input"
+
+# Scrollable viewport shrinks above keyboard so bottom controls scroll completely into view
+- scrollUntilVisible:
+    element:
+      id: "editor-delete-button"
+    direction: DOWN
+- assertVisible:
+    id: "editor-calendar-toggle"
+
+# Tapping "Pick another calendar date ▼" while keyboard is open dismisses keyboard, expands calendar, and scrolls grid into view
+- tapOn:
+    id: "editor-calendar-toggle"
+- assertVisible:
+    id: "editor-calendar-grid"
+
+# Non-text controls (quick date chip, Select Every day, weekday pills, +1/+5 steppers, Save) respond on first tap
+- scrollUntilVisible:
+    element:
+      id: "editor-date-tomorrow"
+    direction: UP
+- tapOn:
+    id: "editor-date-tomorrow"
+- tapOn:
+    id: "editor-select-every-day"
+- assertVisible:
+    id: "editor-schedule-preview"
+    text: "Every day"
+
+- tapOn:
+    id: "editor-weekday-tue"
+- tapOn:
+    id: "editor-weekday-thu"
+- tapOn:
+    id: "editor-weekday-sat"
+- tapOn:
+    id: "editor-weekday-sun"
+- assertVisible:
+    id: "editor-schedule-preview"
+    text: "Mon, Wed, Fri"
+
+- scrollUntilVisible:
+    element:
+      id: "editor-hour-inc"
+    direction: UP
+- tapOn:
+    id: "editor-hour-inc"
+- tapOn:
+    id: "editor-minute-inc-5"
+- tapOn:
+    id: "editor-save-button"
+
+# Saved 24h reminder reflects updated 11:05 time and Mon, Wed, Fri schedule
+- assertVisible:
+    id: "reminder-row-11:05"
+- assertVisible: "Mon, Wed, Fri"

@@ -1,0 +1,10 @@
+appId: com.onehedgehog.japanwords
+---
+- openLink: ${URL}
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- assertVisible:
+    id: "home-app-title"

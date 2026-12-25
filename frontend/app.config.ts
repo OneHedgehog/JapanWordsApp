@@ -7,7 +7,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ...config,
     name: isDev ? 'Japan Words (Dev)' : 'Japan Words',
     slug: config.slug ?? 'japan-words-app',
+    scheme: isDev ? 'japanwords-dev' : 'japanwords',
     icon: isDev ? './assets/icon-dev.png' : './assets/icon.png',
+    ios: {
+      ...config.ios,
+      bundleIdentifier: isDev
+        ? 'com.onehedgehog.japanwords.dev'
+        : 'com.onehedgehog.japanwords',
+    },
     android: {
       ...config.android,
       package: isDev ? 'com.onehedgehog.japanwords.dev' : 'com.onehedgehog.japanwords',

@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { JapaneseWord, speakJapaneseWord } from '../components/JapaneseWord';
 import { SpeechInput } from '../components/SpeechInput';
+import { E2EChoiceDirection, IS_E2E_ENABLED } from '../e2e/e2eHarness';
 import {
   KanaDiffKind,
   KanaScript,
@@ -97,6 +98,7 @@ interface PracticeScreenProps {
   choicePool: WordEntry[];
   progress: Record<string, WordProgress>;
   showFurigana: boolean;
+  forcedChoiceDirection?: E2EChoiceDirection | null;
   onProgressChange: (nextProgress: Record<string, WordProgress>) => void;
   onBack: () => void;
 }
@@ -120,18 +122,30 @@ function formatEstimatedTime(cardsLeft: number): string {
   return `~${minutes} min`;
 }
 
+function resolveChoiceDirection(
+  forced?: E2EChoiceDirection | null,
+): ChoiceDirection {
+  if (IS_E2E_ENABLED && forced === E2EChoiceDirection.JpToRu) {
+    return ChoiceDirection.JpToRu;
+  }
+  if (IS_E2E_ENABLED && forced === E2EChoiceDirection.RuToJp) {
+    return ChoiceDirection.RuToJp;
+  }
+  return Math.random() < CHOICE_DIRECTION_THRESHOLD
+    ? ChoiceDirection.JpToRu
+    : ChoiceDirection.RuToJp;
+}
+
 function createCardState(
   word: WordEntry,
   progressMap: Record<string, WordProgress>,
   choicePool: WordEntry[],
+  forcedChoiceDirection?: E2EChoiceDirection | null,
 ): CardState {
   const savedProgress = progressMap[word.id];
   const wordProgress = savedProgress ?? defaultProgress();
   const isIntro = !isWordIntroduced(savedProgress);
-  const direction =
-    Math.random() < CHOICE_DIRECTION_THRESHOLD
-      ? ChoiceDirection.JpToRu
-      : ChoiceDirection.RuToJp;
+  const direction = resolveChoiceDirection(forcedChoiceDirection);
   return {
     word,
     stage: wordProgress.stage,
@@ -152,6 +166,7 @@ function createSessionState(
   words: WordEntry[],
   progressMap: Record<string, WordProgress>,
   choicePool: WordEntry[],
+  forcedChoiceDirection?: E2EChoiceDirection | null,
 ): SessionState {
   const initialRemainingSteps = countRemainingLessonSteps(words, progressMap);
   const isReviewSession = words.length > 0 && initialRemainingSteps === 0;
@@ -172,7 +187,9 @@ function createSessionState(
     recentIds: firstWord ? [firstWord.id] : [],
     masteredAtStart: countMasteredWords(words, progressMap),
     sessionFinished: false,
-    card: firstWord ? createCardState(firstWord, progressMap, choicePool) : null,
+    card: firstWord
+      ? createCardState(firstWord, progressMap, choicePool, forcedChoiceDirection)
+      : null,
   };
 }
 
@@ -182,6 +199,7 @@ export function PracticeScreen({
   choicePool,
   progress,
   showFurigana,
+  forcedChoiceDirection = null,
   onProgressChange,
   onBack,
 }: PracticeScreenProps) {
@@ -189,7 +207,7 @@ export function PracticeScreen({
     choicePool.length >= MIN_CHOICES_POOL_SIZE ? choicePool : words;
 
   const [session, setSession] = useState<SessionState>(() =>
-    createSessionState(words, progress, effectivePool),
+    createSessionState(words, progress, effectivePool, forcedChoiceDirection),
   );
 
   useEffect(() => {
@@ -225,7 +243,9 @@ export function PracticeScreen({
   const timeLabel = formatEstimatedTime(cardsLeft);
 
   const handleStartNextSession = () => {
-    setSession(createSessionState(words, progress, effectivePool));
+    setSession(
+      createSessionState(words, progress, effectivePool, forcedChoiceDirection),
+    );
   };
 
   if (session.sessionFinished) {
@@ -238,6 +258,7 @@ export function PracticeScreen({
       <SafeAreaView style={styles.container}>
         <View style={styles.topBar}>
           <Pressable
+            testID="practice-back-button"
             style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
             onPress={onBack}
           >
@@ -249,8 +270,9 @@ export function PracticeScreen({
         </View>
 
         <View style={styles.summaryWrapper}>
-          <View style={styles.summaryCard}>
+          <View testID="practice-summary-card" style={styles.summaryCard}>
             <View
+              testID="summary-badge"
               style={[
                 styles.summaryBadge,
                 isLessonComplete
@@ -270,11 +292,11 @@ export function PracticeScreen({
               </Text>
             </View>
 
-            <Text style={styles.summaryTitle}>
+            <Text testID="summary-title" style={styles.summaryTitle}>
               {isLessonComplete ? 'Lesson Complete!' : 'Session Complete!'}
             </Text>
 
-            <Text style={styles.summaryStats}>
+            <Text testID="summary-stats" style={styles.summaryStats}>
               {session.completedCards} correct answers
               {newlyMastered > 0 ? ` · +${newlyMastered} newly mastered` : ''}
             </Text>
@@ -301,6 +323,7 @@ export function PracticeScreen({
             {isLessonComplete ? (
               <View style={styles.summaryActions}>
                 <Pressable
+                  testID="summary-primary-button"
                   style={({ pressed }) => [
                     styles.primaryButton,
                     pressed && styles.pressed,
@@ -310,6 +333,7 @@ export function PracticeScreen({
                   <Text style={styles.primaryButtonText}>Back to Lessons</Text>
                 </Pressable>
                 <Pressable
+                  testID="summary-secondary-button"
                   style={({ pressed }) => [
                     styles.secondaryButton,
                     pressed && styles.pressed,
@@ -322,6 +346,7 @@ export function PracticeScreen({
             ) : (
               <View style={styles.summaryActions}>
                 <Pressable
+                  testID="summary-primary-button"
                   style={({ pressed }) => [
                     styles.primaryButton,
                     pressed && styles.pressed,
@@ -333,6 +358,7 @@ export function PracticeScreen({
                   </Text>
                 </Pressable>
                 <Pressable
+                  testID="summary-secondary-button"
                   style={({ pressed }) => [
                     styles.secondaryButton,
                     pressed && styles.pressed,
@@ -509,7 +535,12 @@ export function PracticeScreen({
       ...prev,
       requeue: decremented.filter((entry) => entry.id !== nextWord.id),
       recentIds: [nextWord.id, ...prev.recentIds].slice(0, RECENT_WORD_COOLDOWN),
-      card: createCardState(nextWord, currentProgress, effectivePool),
+      card: createCardState(
+        nextWord,
+        currentProgress,
+        effectivePool,
+        forcedChoiceDirection,
+      ),
     }));
   };
 
@@ -532,6 +563,9 @@ export function PracticeScreen({
   const streakCount =
     liveProgress.stage === Stage.Mastered ? PROMOTION_STREAK : liveProgress.streak;
 
+  let wrongMasteredIndex = 0;
+  let wrongUnmasteredIndex = 0;
+
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
@@ -540,14 +574,20 @@ export function PracticeScreen({
       >
         <View style={styles.topBar}>
           <Pressable
+            testID="practice-back-button"
             style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
             onPress={onBack}
           >
             <Text style={styles.backText}>← Back</Text>
           </Pressable>
 
-          <View style={[styles.stageBadge, card.isIntro && styles.introBadge]}>
+          <View
+            testID="practice-stage-badge"
+            collapsable={false}
+            style={[styles.stageBadge, card.isIntro && styles.introBadge]}
+          >
             <Text
+              testID="practice-stage-badge-text"
               style={[
                 styles.stageBadgeText,
                 card.isIntro && styles.introBadgeText,
@@ -557,10 +597,16 @@ export function PracticeScreen({
             </Text>
           </View>
 
-          <View style={styles.streakDots}>
+          <View
+            testID={`practice-streak-${streakCount}`}
+            collapsable={false}
+            style={styles.streakDots}
+          >
             {Array.from({ length: PROMOTION_STREAK }).map((_, index) => (
               <View
                 key={index}
+                testID={`practice-streak-dot-${index}-${index < streakCount ? 'filled' : 'empty'}`}
+                collapsable={false}
                 style={[
                   styles.streakDot,
                   index < streakCount && styles.streakDotFilled,
@@ -572,13 +618,20 @@ export function PracticeScreen({
 
         <View style={styles.sessionStrip}>
           <View style={styles.sessionMetaRow}>
-            <Text style={styles.sessionDeckText} numberOfLines={1}>
+            <Text
+              testID="practice-session-deck-text"
+              style={styles.sessionDeckText}
+              numberOfLines={1}
+            >
               {title} ·{' '}
               {session.isReviewSession
                 ? 'Review'
                 : `${masteredNow}/${words.length} mastered`}
             </Text>
-            <Text style={styles.sessionRemainingText}>
+            <Text
+              testID="practice-remaining-text"
+              style={styles.sessionRemainingText}
+            >
               {cardsLeft} left · {timeLabel}
             </Text>
           </View>
@@ -598,7 +651,7 @@ export function PracticeScreen({
         >
           {card.isIntro ? (
             <View style={styles.stageSection}>
-              <View style={styles.introCard}>
+              <View testID="intro-card" style={styles.introCard}>
                 <JapaneseWord word={card.word} showFurigana={showFurigana} />
                 <View style={styles.introDivider} />
                 <Text style={styles.introTranslation}>{card.word.ru}</Text>
@@ -606,6 +659,7 @@ export function PracticeScreen({
               </View>
 
               <Pressable
+                testID="intro-got-it-button"
                 style={({ pressed }) => [
                   styles.primaryButton,
                   pressed && styles.pressed,
@@ -617,7 +671,7 @@ export function PracticeScreen({
             </View>
           ) : card.stage === Stage.MultipleChoice ? (
             <View style={styles.stageSection}>
-              <View style={styles.promptCard}>
+              <View testID="practice-prompt-card" style={styles.promptCard}>
                 {card.direction === ChoiceDirection.JpToRu ? (
                   <JapaneseWord word={card.word} showFurigana={showFurigana} />
                 ) : (
@@ -631,6 +685,17 @@ export function PracticeScreen({
                   const isTarget = choice.id === card.word.id;
                   const showCorrect = answered && isTarget;
                   const showWrong = answered && isSelected && !isTarget;
+                  const isChoiceMastered =
+                    progress[choice.id]?.stage === Stage.Mastered;
+                  const e2eRoleId = isTarget
+                    ? 'e2e-choice-target'
+                    : isChoiceMastered
+                      ? `e2e-choice-wrong-mastered-${wrongMasteredIndex++}`
+                      : `e2e-choice-wrong-unmastered-${wrongUnmasteredIndex++}`;
+
+                  const choiceTestId = IS_E2E_ENABLED
+                    ? e2eRoleId
+                    : `choice-option-${choice.id}`;
 
                   const choiceContent =
                     card.direction === ChoiceDirection.JpToRu ? (
@@ -656,6 +721,8 @@ export function PracticeScreen({
                     return (
                       <View
                         key={choice.id}
+                        testID={choiceTestId}
+                        collapsable={false}
                         style={[
                           styles.choiceButton,
                           showCorrect && styles.choiceCorrect,
@@ -670,6 +737,7 @@ export function PracticeScreen({
                   return (
                     <Pressable
                       key={choice.id}
+                      testID={choiceTestId}
                       style={({ pressed }) => [
                         styles.choiceButton,
                         pressed && styles.pressed,
@@ -683,8 +751,9 @@ export function PracticeScreen({
               </View>
 
               {answered && (
-                <View style={styles.feedbackCard}>
+                <View testID="feedback-card" style={styles.feedbackCard}>
                   <Text
+                    testID="feedback-banner"
                     style={[
                       styles.feedbackBanner,
                       card.isCorrect ? styles.feedbackCorrect : styles.feedbackWrong,
@@ -701,7 +770,11 @@ export function PracticeScreen({
                     </View>
                   )}
                   {!card.isCorrect && card.demotedChoice && (
-                    <View style={styles.demotedNotice}>
+                    <View
+                      testID="feedback-demoted-notice"
+                      collapsable={false}
+                      style={styles.demotedNotice}
+                    >
                       <Text style={styles.demotedNoticeText}>
                         {card.demotedChoice.kanji ?? card.demotedChoice.kana} (
                         {card.demotedChoice.ru}) returned to deck
@@ -709,6 +782,7 @@ export function PracticeScreen({
                     </View>
                   )}
                   <Pressable
+                    testID="feedback-next-button"
                     style={({ pressed }) => [
                       styles.primaryButton,
                       pressed && styles.pressed,
@@ -726,7 +800,7 @@ export function PracticeScreen({
               card.stage === Stage.Mastered) &&
             !card.useTypingFallback ? (
             <View style={styles.stageSection}>
-              <View style={styles.promptCard}>
+              <View testID="practice-prompt-card" style={styles.promptCard}>
                 <Text style={styles.russianPrompt}>{card.word.ru}</Text>
               </View>
 
@@ -734,6 +808,7 @@ export function PracticeScreen({
                 <SpeechInput
                   key={`${card.word.id}-${session.completedCards}`}
                   disabled={answered}
+                  expectedReading={card.word.readings[0] ?? card.word.kana}
                   formatTranscript={(candidates) =>
                     resolveSpokenKana(candidates, effectivePool)
                   }
@@ -741,8 +816,9 @@ export function PracticeScreen({
                   onFallbackToTyping={handleFallbackToTyping}
                 />
               ) : (
-                <View style={styles.feedbackCard}>
+                <View testID="feedback-card" style={styles.feedbackCard}>
                   <Text
+                    testID="feedback-banner"
                     style={[
                       styles.feedbackBanner,
                       card.isCorrect ? styles.feedbackCorrect : styles.feedbackWrong,
@@ -751,7 +827,10 @@ export function PracticeScreen({
                     {card.isCorrect ? 'Correct!' : 'Incorrect'}
                   </Text>
                   {card.heardTranscript.length > 0 && (
-                    <Text style={styles.heardTranscriptText}>
+                    <Text
+                      testID="feedback-heard-transcript"
+                      style={styles.heardTranscriptText}
+                    >
                       Heard: "{card.heardTranscript}"
                     </Text>
                   )}
@@ -760,13 +839,18 @@ export function PracticeScreen({
                     <Text style={styles.feedbackSubtext}>{card.word.romaji}</Text>
                   </View>
                   {!card.isCorrect && card.heardTranscript.length > 0 && (
-                    <View style={styles.diffBox}>
+                    <View
+                      testID="feedback-diff-box"
+                      collapsable={false}
+                      style={styles.diffBox}
+                    >
                       <Text style={styles.diffLabel}>Character diff</Text>
                       <View style={styles.diffTokensRow}>
                         {buildKanaDiff(card.word, card.heardTranscript).map(
                           (token, index) => (
                             <Text
                               key={`${index}-${token.kind}-${token.text}`}
+                              testID={`diff-token-${token.kind}-${token.text}`}
                               style={[
                                 styles.diffToken,
                                 token.kind === KanaDiffKind.Match &&
@@ -793,6 +877,7 @@ export function PracticeScreen({
                     </View>
                   )}
                   <Pressable
+                    testID="feedback-next-button"
                     style={({ pressed }) => [
                       styles.primaryButton,
                       pressed && styles.pressed,
@@ -808,12 +893,13 @@ export function PracticeScreen({
             </View>
           ) : (
             <View style={styles.stageSection}>
-              <View style={styles.promptCard}>
+              <View testID="practice-prompt-card" style={styles.promptCard}>
                 <Text style={styles.russianPrompt}>{card.word.ru}</Text>
               </View>
 
               <View style={styles.romajiInputRow}>
                 <TextInput
+                  testID="romaji-input"
                   style={styles.romajiInput}
                   value={card.romajiInput}
                   onChangeText={(text) => {
@@ -840,6 +926,7 @@ export function PracticeScreen({
 
                 <View style={styles.scriptToggle} accessibilityRole="radiogroup">
                   <Pressable
+                    testID="script-toggle-hiragana"
                     style={({ pressed }) => [
                       styles.scriptOption,
                       card.kanaScript === KanaScript.Hiragana &&
@@ -865,6 +952,7 @@ export function PracticeScreen({
                     </Text>
                   </Pressable>
                   <Pressable
+                    testID="script-toggle-katakana"
                     style={({ pressed }) => [
                       styles.scriptOption,
                       card.kanaScript === KanaScript.Katakana &&
@@ -894,6 +982,7 @@ export function PracticeScreen({
 
               {!answered ? (
                 <Pressable
+                  testID="romaji-check-button"
                   style={({ pressed }) => [
                     styles.primaryButton,
                     !card.romajiInput.trim() && styles.buttonDisabled,
@@ -905,8 +994,9 @@ export function PracticeScreen({
                   <Text style={styles.primaryButtonText}>Check</Text>
                 </Pressable>
               ) : (
-                <View style={styles.feedbackCard}>
+                <View testID="feedback-card" style={styles.feedbackCard}>
                   <Text
+                    testID="feedback-banner"
                     style={[
                       styles.feedbackBanner,
                       card.isCorrect ? styles.feedbackCorrect : styles.feedbackWrong,
@@ -919,13 +1009,18 @@ export function PracticeScreen({
                     <Text style={styles.feedbackSubtext}>{card.word.romaji}</Text>
                   </View>
                   {!card.isCorrect && (
-                    <View style={styles.diffBox}>
+                    <View
+                      testID="feedback-diff-box"
+                      collapsable={false}
+                      style={styles.diffBox}
+                    >
                       <Text style={styles.diffLabel}>Character diff</Text>
                       <View style={styles.diffTokensRow}>
                         {buildKanaDiff(card.word, card.romajiInput).map(
                           (token, index) => (
                             <Text
                               key={`${index}-${token.kind}-${token.text}`}
+                              testID={`diff-token-${token.kind}-${token.text}`}
                               style={[
                                 styles.diffToken,
                                 token.kind === KanaDiffKind.Match &&
@@ -952,6 +1047,7 @@ export function PracticeScreen({
                     </View>
                   )}
                   <Pressable
+                    testID="feedback-next-button"
                     style={({ pressed }) => [
                       styles.primaryButton,
                       pressed && styles.pressed,

@@ -1,0 +1,130 @@
+appId: com.onehedgehog.japanwords
+name: 05-current-lesson-tracking
+---
+- launchApp:
+    clearState: false
+    permissions:
+      notifications: allow
+      microphone: allow
+
+# 1a. Fresh install defaults CURRENT LESSON to Lesson 1
+- runFlow:
+    file: ../subflows/open-preset.yaml
+    env:
+      URL: "japanwords://e2e?preset=fresh"
+
+- assertVisible:
+    id: "current-lesson-title"
+    text: "Урок 1 — 1課 単語"
+
+# 1b. Out-of-order started uncompleted lesson (Lesson 13) resolves ahead of untouched Lesson 1
+- runFlow:
+    file: ../subflows/open-preset.yaml
+    env:
+      URL: "japanwords://e2e?preset=out-of-order-started"
+
+- assertVisible:
+    id: "current-lesson-title"
+    text: "13課 単語"
+
+# 2. Visiting uncompleted lessons via "Set as current" or "View words ›" updates and persists CURRENT LESSON
+- scrollUntilVisible:
+    element:
+      id: "lesson-set-current-lesson-02"
+    direction: DOWN
+- tapOn:
+    id: "lesson-set-current-lesson-02"
+- scrollUntilVisible:
+    element:
+      id: "current-lesson-title"
+    direction: UP
+- assertVisible:
+    id: "current-lesson-title"
+    text: "2課 単語"
+
+- scrollUntilVisible:
+    element:
+      id: "lesson-view-words-lesson-03"
+    direction: DOWN
+- tapOn:
+    id: "lesson-view-words-lesson-03"
+- tapOn:
+    id: "words-back-button"
+- scrollUntilVisible:
+    element:
+      id: "current-lesson-title"
+    direction: UP
+- assertVisible:
+    id: "current-lesson-title"
+    text: "3課 単語"
+
+- stopApp
+- launchApp:
+    clearState: false
+- assertVisible:
+    id: "current-lesson-title"
+    text: "3課 単語"
+
+# 3 & 4. Mastering final word of Lesson 1 auto-advances CURRENT LESSON to Lesson 2, and reviewing Completed Lesson 1 preserves Lesson 2
+- runFlow:
+    file: ../subflows/open-preset.yaml
+    env:
+      URL: "japanwords://e2e?preset=lesson1-final-step"
+
+- assertVisible:
+    id: "current-lesson-title"
+    text: "Урок 1 — 1課 単語"
+- tapOn:
+    id: "current-lesson-cta"
+- tapOn:
+    id: "e2e-speech-pass"
+- tapOn:
+    id: "feedback-next-button"
+- assertVisible:
+    id: "summary-title"
+    text: "Lesson Complete!"
+- tapOn:
+    id: "summary-primary-button"
+
+# Auto-advanced to Lesson 2
+- assertVisible:
+    id: "current-lesson-title"
+    text: "2課 単語"
+
+# Viewing words and reviewing 100% Completed Lesson 1 preserves Lesson 2 as CURRENT LESSON
+- tapOn:
+    id: "lesson-view-words-lesson-01"
+- tapOn:
+    id: "words-back-button"
+- assertVisible:
+    id: "current-lesson-title"
+    text: "2課 単語"
+
+- tapOn:
+    id: "lesson-open-lesson-01"
+- assertVisible:
+    id: "practice-session-deck-text"
+    text: ".*Review.*"
+- tapOn:
+    id: "practice-back-button"
+- assertVisible:
+    id: "current-lesson-title"
+    text: "2課 単語"
+
+# 5. Completing the final remaining lesson switches hero card to "All Lessons Completed ✓"
+- runFlow:
+    file: ../subflows/open-preset.yaml
+    env:
+      URL: "japanwords://e2e?preset=all-lessons-final-step"
+
+- tapOn:
+    id: "current-lesson-cta"
+- tapOn:
+    id: "e2e-speech-pass"
+- tapOn:
+    id: "feedback-next-button"
+- tapOn:
+    id: "summary-primary-button"
+- assertVisible:
+    id: "current-lesson-title"
+    text: "All Lessons Completed ✓"

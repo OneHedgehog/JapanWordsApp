@@ -2,11 +2,13 @@
   "expo": {
     "name": "Japan Words",
     "slug": "japan-words-app",
+    "scheme": "japanwords",
     "version": "0.2.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
+      "bundleIdentifier": "com.onehedgehog.japanwords",
       "supportsTablet": true,
       "infoPlist": {
         "NSSpeechRecognitionUsageDescription": "Allow Japan Words to recognize your spoken Japanese words.",

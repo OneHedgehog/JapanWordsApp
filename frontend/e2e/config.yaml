@@ -1,0 +1,11 @@
+flows:
+  - "flows/*"
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - 01-happy-path-and-persistence
+    - 02-word-stages-and-downgrading
+    - 03-stage2-kana-input
+    - 04-stage3-pronunciation
+    - 05-current-lesson-tracking
+    - 06-reminder-editor-keyboard

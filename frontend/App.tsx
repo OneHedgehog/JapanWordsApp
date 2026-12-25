@@ -1,7 +1,12 @@
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Linking } from 'react-native';
 import { assetLessons } from './src/data/assetLessons';
+import {
+  E2EChoiceDirection,
+  IS_E2E_ENABLED,
+  buildE2ESeedFromUrl,
+} from './src/e2e/e2eHarness';
 import {
   computeNextCurrentLessonId,
   isLessonCompleted,
@@ -65,6 +70,9 @@ export default function App() {
     NotificationPermissionState.Undetermined,
   );
   const [hydrated, setHydrated] = useState(false);
+  const [e2eApplying, setE2eApplying] = useState(false);
+  const [forcedChoiceDirection, setForcedChoiceDirection] =
+    useState<E2EChoiceDirection | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>({ kind: 'lessons' });
   const [pendingTap, setPendingTap] = useState<ParsedNotificationTap | null>(() =>
@@ -78,15 +86,58 @@ export default function App() {
     });
   }, []);
 
+  const applyE2EUrl = useCallback(
+    async (url: string, loadedLessons: readonly Lesson[]): Promise<boolean> => {
+      const seed = buildE2ESeedFromUrl(url, loadedLessons);
+      if (!seed) {
+        return false;
+      }
+      setE2eApplying(true);
+      await Promise.all([saveProgress(seed.progress), saveSettings(seed.settings)]);
+      setProgress(seed.progress);
+      setSettings(seed.settings);
+      setForcedChoiceDirection(seed.forcedChoiceDirection);
+      setActiveScreen({ kind: 'lessons' });
+      setE2eApplying(false);
+      return true;
+    },
+    [],
+  );
+
   useEffect(() => {
     void (async () => {
-      const [loadedLessons, loadedProgress, loadedSettings, initialPermission] =
+      const [
+        loadedLessons,
+        loadedProgress,
+        loadedSettings,
+        initialPermission,
+        initialUrl,
+      ] = await Promise.all([
+        fetchAllLessons(),
+        loadProgress(),
+        loadSettings(),
+        getNotificationPermissionState(),
+        IS_E2E_ENABLED ? Linking.getInitialURL() : Promise.resolve(null),
+      ]);
+
+      const initialSeed =
+        IS_E2E_ENABLED && initialUrl
+          ? buildE2ESeedFromUrl(initialUrl, loadedLessons)
+          : null;
+
+      if (initialSeed) {
         await Promise.all([
-          fetchAllLessons(),
-          loadProgress(),
-          loadSettings(),
-          getNotificationPermissionState(),
+          saveProgress(initialSeed.progress),
+          saveSettings(initialSeed.settings),
         ]);
+        setLessons(loadedLessons);
+        setProgress(initialSeed.progress);
+        setSettings(initialSeed.settings);
+        setForcedChoiceDirection(initialSeed.forcedChoiceDirection);
+        setPermissionState(initialPermission);
+        setHydrated(true);
+        return;
+      }
 
       let nextSettings = loadedSettings;
       let nextPermission = initialPermission;
@@ -122,6 +173,18 @@ export default function App() {
       setHydrated(true);
     })();
   }, []);
+
+  useEffect(() => {
+    if (!IS_E2E_ENABLED || !hydrated || lessons.length === EMPTY_COUNT) {
+      return;
+    }
+    const subscription = Linking.addEventListener('url', (event) => {
+      void applyE2EUrl(event.url, lessons);
+    });
+    return () => {
+      subscription.remove();
+    };
+  }, [applyE2EUrl, hydrated, lessons]);
 
   useEffect(() => {
     if (!hydrated) {
@@ -341,6 +404,10 @@ export default function App() {
     });
   }, []);
 
+  if (e2eApplying) {
+    return null;
+  }
+
   if (activeScreen.kind === 'practice') {
     return (
       <>
@@ -351,6 +418,7 @@ export default function App() {
           choicePool={activeScreen.words}
           progress={progress}
           showFurigana={settings.showFurigana}
+          forcedChoiceDirection={forcedChoiceDirection}
           onProgressChange={setProgress}
           onBack={handleBackToLessons}
         />

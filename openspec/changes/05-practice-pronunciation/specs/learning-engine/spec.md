@@ -15,7 +15,11 @@ The system SHALL track each word independently across the `Stage` enum (`Stage.M
 
 #### Scenario: Demote mastered word during review after two consecutive misses
 - **WHEN** a word at `Stage.Mastered` with a miss streak of 1 is answered incorrectly during review
-- **THEN** the word demotes to `Stage.JapanesePronunciation` with streak 0 and miss streak 0 so it can be re-learned
+- **THEN** the word demotes to `Stage.JapanesePronunciation` with streak 0, miss streak 0, and `introduced: true` so it can be re-learned
+
+#### Scenario: Preserve introduced flag when demoted back to Stage 1
+- **WHEN** a word at `Stage.RomajiTyping` is answered incorrectly twice in a row (or a word at `Stage.MultipleChoice` is answered incorrectly twice in a row)
+- **THEN** `recordAnswer` returns `Stage.MultipleChoice` with streak 0, miss streak 0, and `introduced: true` so the word is not re-introduced as a `New Word` card
 
 ### Requirement: Japanese speech transcript evaluation
 The system SHALL accept a Japanese speech-to-text transcript when, after stripping punctuation and whitespace, it matches the word's kanji form (with optional `[...]` bracketed segments either included or omitted) or any of its accepted kana readings, SHALL provide a helper (`checkSpeechCandidates`) to evaluate a list of ASR transcript candidates as correct when any candidate matches, and SHALL provide a helper (`resolveSpokenKana`) that resolves ASR transcript candidates to Hiragana/Katakana for display and character-level diffing (preferring a matched word's kana reading, a pure-kana ASR alternative, or a known deck word's kana reading before falling back to the primary transcript).
