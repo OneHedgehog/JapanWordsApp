@@ -22,7 +22,8 @@
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
-        "android.permission.RECORD_AUDIO"
+        "android.permission.RECORD_AUDIO",
+        "android.permission.POST_NOTIFICATIONS"
       ],
       "package": "com.onehedgehog.japanwords"
     },
@@ -36,7 +37,8 @@
           "microphonePermission": "Allow Japan Words to access your microphone for Japanese pronunciation practice.",
           "speechRecognitionPermission": "Allow Japan Words to recognize your spoken Japanese words."
         }
-      ]
+      ],
+      "expo-notifications"
     ],
     "extra": {
       "eas": {

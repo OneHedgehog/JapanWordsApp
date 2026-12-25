@@ -7,55 +7,136 @@ import {
   SafeAreaView,
   StatusBar,
   StyleSheet,
-  Switch,
   Text,
   View,
 } from 'react-native';
+import {
+  countLessonMastered,
+  isLessonCompleted,
+  resolveCurrentLesson,
+} from '../engine/currentLesson';
 import { FULL_PERCENT } from '../engine/learning';
-import { Lesson, Stage, WordProgress } from '../types';
+import { Lesson, WordProgress } from '../types';
+
+const EMPTY_COUNT = 0;
 
 interface LessonsScreenProps {
   lessons: Lesson[];
   progress: Record<string, WordProgress>;
-  showFurigana: boolean;
+  currentLesson: Lesson | null;
   refreshing: boolean;
   onRefresh: () => void;
-  onToggleFurigana: (value: boolean) => void;
   onSelectLesson: (lesson: Lesson) => void;
+  onSetCurrentLesson: (lesson: Lesson) => void;
   onPracticeAll: () => void;
   onViewLessonWords: (lesson: Lesson) => void;
   onViewAllWords: () => void;
-}
-
-function countMastered(lesson: Lesson, progress: Record<string, WordProgress>): number {
-  return lesson.words.filter((word) => progress[word.id]?.stage === Stage.Mastered).length;
+  onOpenSettings: () => void;
 }
 
 export function LessonsScreen({
   lessons,
   progress,
-  showFurigana,
+  currentLesson: currentLessonProp,
   refreshing,
   onRefresh,
-  onToggleFurigana,
   onSelectLesson,
+  onSetCurrentLesson,
   onPracticeAll,
   onViewLessonWords,
   onViewAllWords,
+  onOpenSettings,
 }: LessonsScreenProps) {
-  const totalWords = lessons.reduce((sum, lesson) => sum + lesson.words.length, 0);
+  const activeLesson =
+    currentLessonProp !== undefined
+      ? currentLessonProp
+      : resolveCurrentLesson(lessons, progress, null);
+
+  const totalWords = lessons.reduce((sum, lesson) => sum + lesson.words.length, EMPTY_COUNT);
   const totalMastered = lessons.reduce(
-    (sum, lesson) => sum + countMastered(lesson, progress),
-    0,
+    (sum, lesson) => sum + countLessonMastered(lesson, progress),
+    EMPTY_COUNT,
   );
+
+  const renderCurrentLessonHero = () => {
+    if (lessons.length === EMPTY_COUNT) {
+      return null;
+    }
+
+    if (!activeLesson) {
+      return (
+        <View style={[styles.heroCard, styles.heroCardCompleted]}>
+          <Text style={[styles.heroEyebrow, styles.heroEyebrowCompleted]}>
+            CURRENT LESSON
+          </Text>
+          <Text style={styles.heroTitle}>All Lessons Completed ✓</Text>
+          <Text style={styles.heroSubtitle}>
+            {totalMastered} / {totalWords} mastered · Ready for review
+          </Text>
+          <View style={styles.progressRow}>
+            <View style={styles.progressTrack}>
+              <View style={[styles.progressFill, { width: `${FULL_PERCENT}%` }]} />
+            </View>
+            <Text style={[styles.progressPercent, styles.progressPercentCompleted]}>
+              {FULL_PERCENT}%
+            </Text>
+          </View>
+          <Pressable
+            style={({ pressed }) => [styles.heroButton, pressed && styles.pressed]}
+            onPress={onPracticeAll}
+            accessibilityRole="button"
+          >
+            <Text style={styles.heroButtonText}>Review All Lessons</Text>
+          </Pressable>
+        </View>
+      );
+    }
+
+    const total = activeLesson.words.length;
+    const mastered = countLessonMastered(activeLesson, progress);
+    const remaining = Math.max(total - mastered, EMPTY_COUNT);
+    const percent = total > EMPTY_COUNT ? Math.round((mastered / total) * FULL_PERCENT) : EMPTY_COUNT;
+
+    return (
+      <View style={styles.heroCard}>
+        <Text style={styles.heroEyebrow}>CURRENT LESSON</Text>
+        <Text style={styles.heroTitle}>{activeLesson.title}</Text>
+        <Text style={styles.heroSubtitle}>
+          {mastered} / {total} mastered · {remaining} left
+        </Text>
+        <View style={styles.progressRow}>
+          <View style={styles.progressTrack}>
+            <View style={[styles.progressFillCurrent, { width: `${percent}%` }]} />
+          </View>
+          <Text style={styles.progressPercent}>{percent}%</Text>
+        </View>
+        <Pressable
+          style={({ pressed }) => [styles.heroButton, pressed && styles.pressed]}
+          onPress={() => onSelectLesson(activeLesson)}
+          accessibilityRole="button"
+        >
+          <Text style={styles.heroButtonText}>Continue Practice</Text>
+        </Pressable>
+      </View>
+    );
+  };
 
   const renderHeader = () => (
     <View style={styles.header}>
-      <Text style={styles.appTitle}>Japanese Words</Text>
-      <View style={styles.toggleRow}>
-        <Text style={styles.toggleLabel}>Show Furigana</Text>
-        <Switch value={showFurigana} onValueChange={onToggleFurigana} />
+      <View style={styles.titleRow}>
+        <Text style={styles.appTitle}>Japanese Words</Text>
+        <Pressable
+          style={({ pressed }) => [styles.settingsButton, pressed && styles.pressed]}
+          onPress={onOpenSettings}
+          accessibilityRole="button"
+          accessibilityLabel="Open Settings"
+        >
+          <Text style={styles.settingsButtonText}>Settings</Text>
+        </Pressable>
       </View>
+
+      {renderCurrentLessonHero()}
+
       <Pressable
         style={({ pressed }) => [styles.practiceAllButton, pressed && styles.pressed]}
         onPress={onPracticeAll}
@@ -75,23 +156,37 @@ export function LessonsScreen({
 
   const renderLesson = ({ item }: { item: Lesson }) => {
     const total = item.words.length;
-    const mastered = countMastered(item, progress);
-    const isCompleted = total > 0 && mastered === total;
-    const remaining = Math.max(total - mastered, 0);
-    const percent = total > 0 ? Math.round((mastered / total) * FULL_PERCENT) : 0;
+    const mastered = countLessonMastered(item, progress);
+    const isCompleted = isLessonCompleted(item, progress);
+    const isCurrent = activeLesson?.id === item.id;
+    const remaining = Math.max(total - mastered, EMPTY_COUNT);
+    const percent =
+      total > EMPTY_COUNT ? Math.round((mastered / total) * FULL_PERCENT) : EMPTY_COUNT;
 
     return (
-      <View style={[styles.card, isCompleted && styles.cardCompleted]}>
+      <View
+        style={[
+          styles.card,
+          isCompleted && styles.cardCompleted,
+          isCurrent && styles.cardCurrent,
+        ]}
+      >
         <Pressable
           style={({ pressed }) => [styles.cardBody, pressed && styles.pressed]}
           onPress={() => onSelectLesson(item)}
         >
           <View style={styles.cardHeader}>
             <Text style={styles.cardTitle}>{item.title}</Text>
-            {isCompleted && (
-              <View style={styles.completedBadge}>
-                <Text style={styles.completedBadgeText}>Completed ✓</Text>
+            {isCurrent ? (
+              <View style={styles.currentBadge}>
+                <Text style={styles.currentBadgeText}>Current</Text>
               </View>
+            ) : (
+              isCompleted && (
+                <View style={styles.completedBadge}>
+                  <Text style={styles.completedBadgeText}>Completed ✓</Text>
+                </View>
+              )
             )}
           </View>
           <Text style={styles.cardSubtitle}>
@@ -115,6 +210,17 @@ export function LessonsScreen({
         </Pressable>
 
         <View style={styles.cardFooter}>
+          {!isCurrent && !isCompleted ? (
+            <Pressable
+              style={({ pressed }) => [styles.setCurrentButton, pressed && styles.pressed]}
+              onPress={() => onSetCurrentLesson?.(item)}
+              accessibilityRole="button"
+            >
+              <Text style={styles.setCurrentButtonText}>Set as current</Text>
+            </Pressable>
+          ) : (
+            <View />
+          )}
           <Pressable
             style={({ pressed }) => [styles.wordsButton, pressed && styles.pressed]}
             onPress={() => onViewLessonWords(item)}
@@ -144,7 +250,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f7',
-    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) : 0,
+    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? EMPTY_COUNT) : EMPTY_COUNT,
   },
   listContent: {
     padding: 16,
@@ -154,34 +260,82 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     gap: 12,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
   appTitle: {
     fontSize: 28,
     fontWeight: '700',
     color: '#111827',
   },
-  toggleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  settingsButton: {
     backgroundColor: '#ffffff',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
   },
-  toggleLabel: {
-    fontSize: 16,
-    fontWeight: '500',
+  settingsButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#374151',
+  },
+  heroCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 14,
+    padding: 16,
+    gap: 10,
+    borderWidth: 1.5,
+    borderColor: '#93c5fd',
+  },
+  heroCardCompleted: {
+    borderColor: '#a7f3d0',
+  },
+  heroEyebrow: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    color: '#2563eb',
+  },
+  heroEyebrowCompleted: {
+    color: '#059669',
+  },
+  heroTitle: {
+    fontSize: 21,
+    fontWeight: '700',
     color: '#111827',
   },
-  practiceAllButton: {
+  heroSubtitle: {
+    fontSize: 14,
+    color: '#6b7280',
+  },
+  heroButton: {
     backgroundColor: '#2563eb',
-    paddingVertical: 14,
+    paddingVertical: 13,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginTop: 2,
+  },
+  heroButtonText: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  practiceAllButton: {
+    backgroundColor: '#eff6ff',
+    paddingVertical: 13,
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#bfdbfe',
     alignItems: 'center',
   },
   practiceAllText: {
-    color: '#ffffff',
-    fontSize: 16,
+    color: '#1d4ed8',
+    fontSize: 15,
     fontWeight: '600',
   },
   allWordsButton: {
@@ -189,11 +343,11 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#dbeafe',
+    borderColor: '#e5e7eb',
     alignItems: 'center',
   },
   allWordsText: {
-    color: '#1d4ed8',
+    color: '#374151',
     fontSize: 15,
     fontWeight: '600',
   },
@@ -204,6 +358,12 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
     overflow: 'hidden',
   },
+  cardCompleted: {
+    borderColor: '#a7f3d0',
+  },
+  cardCurrent: {
+    borderColor: '#60a5fa',
+  },
   cardBody: {
     padding: 16,
     gap: 8,
@@ -213,7 +373,18 @@ const styles = StyleSheet.create({
     borderTopColor: '#f3f4f6',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    alignItems: 'flex-end',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  setCurrentButton: {
+    paddingVertical: 4,
+    paddingHorizontal: 6,
+  },
+  setCurrentButtonText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#4b5563',
   },
   wordsButton: {
     paddingVertical: 4,
@@ -223,9 +394,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: '#2563eb',
-  },
-  cardCompleted: {
-    borderColor: '#a7f3d0',
   },
   cardHeader: {
     flexDirection: 'row',
@@ -238,6 +406,18 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
     color: '#111827',
+  },
+  currentBadge: {
+    flexShrink: 0,
+    backgroundColor: '#dbeafe',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  currentBadgeText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#1d4ed8',
   },
   completedBadge: {
     flexShrink: 0,
@@ -270,6 +450,11 @@ const styles = StyleSheet.create({
   progressFill: {
     height: '100%',
     backgroundColor: '#10b981',
+    borderRadius: 4,
+  },
+  progressFillCurrent: {
+    height: '100%',
+    backgroundColor: '#2563eb',
     borderRadius: 4,
   },
   progressPercent: {

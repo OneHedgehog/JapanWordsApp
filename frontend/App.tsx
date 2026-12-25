@@ -1,15 +1,48 @@
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import { assetLessons } from './src/data/assetLessons';
+import {
+  computeNextCurrentLessonId,
+  resolveCurrentLesson,
+} from './src/engine/currentLesson';
 import { resetWordProgress } from './src/engine/learning';
+import {
+  NotificationPermissionState,
+  ParsedNotificationTap,
+  consumeInitialNotificationTap,
+  getNotificationPermissionState,
+  isNotificationsSupported,
+  requestNotificationPermission,
+  scheduleDebouncedReminderSync,
+  subscribeToNotificationTaps,
+} from './src/notifications/reminders';
 import { LessonsScreen } from './src/screens/LessonsScreen';
 import { PracticeScreen } from './src/screens/PracticeScreen';
+import { SettingsScreen } from './src/screens/SettingsScreen';
 import { WordSection, WordsScreen } from './src/screens/WordsScreen';
-import { loadProgress, loadSettings, saveProgress, saveSettings } from './src/storage/progress';
-import { Lesson, WordEntry, WordProgress } from './src/types';
+import {
+  createDefaultSettings,
+  disableExpiredOneTimeReminders,
+  loadProgress,
+  loadSettings,
+  saveProgress,
+  saveSettings,
+} from './src/storage/progress';
+import {
+  AppSettings,
+  Lesson,
+  NotificationTarget,
+  PracticeReminder,
+  WordEntry,
+  WordProgress,
+} from './src/types';
+
+const EMPTY_COUNT = 0;
 
 type ActiveScreen =
   | { kind: 'lessons' }
+  | { kind: 'settings' }
   | { kind: 'practice'; title: string; words: WordEntry[] }
   | {
       kind: 'words';
@@ -26,47 +59,216 @@ async function fetchAllLessons(): Promise<Lesson[]> {
 export default function App() {
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [progress, setProgress] = useState<Record<string, WordProgress>>({});
-  const [showFurigana, setShowFurigana] = useState(true);
+  const [settings, setSettings] = useState<AppSettings>(() => createDefaultSettings());
+  const [permissionState, setPermissionState] = useState<NotificationPermissionState>(
+    NotificationPermissionState.Undetermined,
+  );
+  const [hydrated, setHydrated] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>({ kind: 'lessons' });
+  const [pendingTap, setPendingTap] = useState<ParsedNotificationTap | null>(() =>
+    consumeInitialNotificationTap(),
+  );
+  const handledTapIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    return subscribeToNotificationTaps((tap) => {
+      setPendingTap(tap);
+    });
+  }, []);
 
   useEffect(() => {
     void (async () => {
-      const [loadedLessons, loadedProgress, settings] = await Promise.all([
-        fetchAllLessons(),
-        loadProgress(),
-        loadSettings(),
-      ]);
+      const [loadedLessons, loadedProgress, loadedSettings, initialPermission] =
+        await Promise.all([
+          fetchAllLessons(),
+          loadProgress(),
+          loadSettings(),
+          getNotificationPermissionState(),
+        ]);
+
+      let nextSettings = loadedSettings;
+      let nextPermission = initialPermission;
+
+      const resolvedPersistedId = computeNextCurrentLessonId(
+        loadedLessons,
+        loadedProgress,
+        nextSettings.currentLessonId,
+      );
+      if (resolvedPersistedId !== nextSettings.currentLessonId) {
+        nextSettings = { ...nextSettings, currentLessonId: resolvedPersistedId };
+        await saveSettings({ currentLessonId: resolvedPersistedId });
+      }
+
+      if (
+        !nextSettings.notificationPermissionPrompted &&
+        nextSettings.reminders.some((reminder) => reminder.enabled)
+      ) {
+        nextSettings = { ...nextSettings, notificationPermissionPrompted: true };
+        await saveSettings({ notificationPermissionPrompted: true });
+        if (
+          isNotificationsSupported() &&
+          nextPermission === NotificationPermissionState.Undetermined
+        ) {
+          nextPermission = await requestNotificationPermission();
+        }
+      }
+
       setLessons(loadedLessons);
       setProgress(loadedProgress);
-      setShowFurigana(settings.showFurigana);
+      setSettings(nextSettings);
+      setPermissionState(nextPermission);
+      setHydrated(true);
     })();
   }, []);
 
-  const handleRefresh = useCallback(async () => {
-    setRefreshing(true);
-    const [loadedLessons, loadedProgress] = await Promise.all([
-      fetchAllLessons(),
-      loadProgress(),
-    ]);
-    setLessons(loadedLessons);
-    setProgress(loadedProgress);
-    setRefreshing(false);
-  }, []);
+  useEffect(() => {
+    if (!hydrated) {
+      return;
+    }
 
-  const handleToggleFurigana = useCallback((value: boolean) => {
-    setShowFurigana(value);
-    void saveSettings({ showFurigana: value });
-  }, []);
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      if (nextAppState !== 'active') {
+        return;
+      }
+      void (async () => {
+        const refreshedPermission = await getNotificationPermissionState();
+        setPermissionState(refreshedPermission);
 
-  const handleSelectLesson = useCallback((lesson: Lesson) => {
-    setActiveScreen({ kind: 'practice', title: lesson.title, words: lesson.words });
-  }, []);
+        setSettings((prev) => {
+          const { reminders, changed } = disableExpiredOneTimeReminders(prev.reminders);
+          if (!changed) {
+            return prev;
+          }
+          void saveSettings({ reminders });
+          return { ...prev, reminders };
+        });
+      })();
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, [hydrated]);
+
+  const currentLesson = useMemo(
+    () => resolveCurrentLesson(lessons, progress, settings.currentLessonId),
+    [lessons, progress, settings.currentLessonId],
+  );
+
+  useEffect(() => {
+    if (!hydrated || lessons.length === EMPTY_COUNT) {
+      return;
+    }
+    const nextCurrentId = computeNextCurrentLessonId(
+      lessons,
+      progress,
+      settings.currentLessonId,
+    );
+    if (nextCurrentId !== settings.currentLessonId) {
+      setSettings((prev) => ({ ...prev, currentLessonId: nextCurrentId }));
+      void saveSettings({ currentLessonId: nextCurrentId });
+    }
+  }, [hydrated, lessons, progress, settings.currentLessonId]);
+
+  useEffect(() => {
+    if (!hydrated || permissionState !== NotificationPermissionState.Granted) {
+      return;
+    }
+    scheduleDebouncedReminderSync({
+      reminders: settings.reminders,
+      currentLesson,
+      progress,
+    });
+  }, [hydrated, permissionState, settings.reminders, currentLesson, progress]);
 
   const allWords = useMemo(
     () => lessons.flatMap((lesson) => lesson.words),
     [lessons],
   );
+
+  useEffect(() => {
+    if (!hydrated || lessons.length === EMPTY_COUNT || !pendingTap) {
+      return;
+    }
+    setPendingTap(null);
+    if (handledTapIdRef.current === pendingTap.responseId) {
+      return;
+    }
+    handledTapIdRef.current = pendingTap.responseId;
+
+    if (pendingTap.target === NotificationTarget.CurrentLesson) {
+      const matchedLesson =
+        (pendingTap.lessonId
+          ? lessons.find((item) => item.id === pendingTap.lessonId)
+          : null) ?? currentLesson;
+      if (matchedLesson) {
+        setActiveScreen({
+          kind: 'practice',
+          title: matchedLesson.title,
+          words: matchedLesson.words,
+        });
+        return;
+      }
+    }
+
+    setActiveScreen({
+      kind: 'practice',
+      title: 'All Lessons',
+      words: allWords,
+    });
+  }, [hydrated, lessons, pendingTap, currentLesson, allWords]);
+
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    const [loadedLessons, loadedProgress, loadedSettings] = await Promise.all([
+      fetchAllLessons(),
+      loadProgress(),
+      loadSettings(),
+    ]);
+    setLessons(loadedLessons);
+    setProgress(loadedProgress);
+    setSettings(loadedSettings);
+    setRefreshing(false);
+  }, []);
+
+  const handleToggleFurigana = useCallback((value: boolean) => {
+    setSettings((prev) => ({ ...prev, showFurigana: value }));
+    void saveSettings({ showFurigana: value });
+  }, []);
+
+  const handleSetCurrentLesson = useCallback((lesson: Lesson) => {
+    setSettings((prev) => ({ ...prev, currentLessonId: lesson.id }));
+    void saveSettings({ currentLessonId: lesson.id });
+  }, []);
+
+  const handleRemindersChange = useCallback(
+    (nextReminders: PracticeReminder[]) => {
+      setSettings((prev) => ({ ...prev, reminders: nextReminders }));
+      void saveSettings({ reminders: nextReminders });
+      if (
+        nextReminders.some((item) => item.enabled) &&
+        permissionState === NotificationPermissionState.Undetermined
+      ) {
+        void (async () => {
+          const updated = await requestNotificationPermission();
+          setPermissionState(updated);
+        })();
+      }
+    },
+    [permissionState],
+  );
+
+  const handleRequestPermission = useCallback(() => {
+    void (async () => {
+      const updated = await requestNotificationPermission();
+      setPermissionState(updated);
+    })();
+  }, []);
+
+  const handleSelectLesson = useCallback((lesson: Lesson) => {
+    setActiveScreen({ kind: 'practice', title: lesson.title, words: lesson.words });
+  }, []);
 
   const handlePracticeAll = useCallback(() => {
     setActiveScreen({
@@ -98,6 +300,10 @@ export default function App() {
     });
   }, [lessons]);
 
+  const handleOpenSettings = useCallback(() => {
+    setActiveScreen({ kind: 'settings' });
+  }, []);
+
   const handleBackToLessons = useCallback(() => {
     setActiveScreen({ kind: 'lessons' });
   }, []);
@@ -119,7 +325,7 @@ export default function App() {
           words={activeScreen.words}
           choicePool={activeScreen.words}
           progress={progress}
-          showFurigana={showFurigana}
+          showFurigana={settings.showFurigana}
           onProgressChange={setProgress}
           onBack={handleBackToLessons}
         />
@@ -136,8 +342,25 @@ export default function App() {
           sections={activeScreen.sections}
           showSectionHeaders={activeScreen.showSectionHeaders}
           progress={progress}
-          showFurigana={showFurigana}
+          showFurigana={settings.showFurigana}
           onResetWord={handleResetWord}
+          onBack={handleBackToLessons}
+        />
+      </>
+    );
+  }
+
+  if (activeScreen.kind === 'settings') {
+    return (
+      <>
+        <StatusBar style="auto" />
+        <SettingsScreen
+          showFurigana={settings.showFurigana}
+          reminders={settings.reminders}
+          permissionState={permissionState}
+          onToggleFurigana={handleToggleFurigana}
+          onRemindersChange={handleRemindersChange}
+          onRequestPermission={handleRequestPermission}
           onBack={handleBackToLessons}
         />
       </>
@@ -150,14 +373,15 @@ export default function App() {
       <LessonsScreen
         lessons={lessons}
         progress={progress}
-        showFurigana={showFurigana}
+        currentLesson={currentLesson}
         refreshing={refreshing}
         onRefresh={handleRefresh}
-        onToggleFurigana={handleToggleFurigana}
         onSelectLesson={handleSelectLesson}
+        onSetCurrentLesson={handleSetCurrentLesson}
         onPracticeAll={handlePracticeAll}
         onViewLessonWords={handleViewLessonWords}
         onViewAllWords={handleViewAllWords}
+        onOpenSettings={handleOpenSettings}
       />
     </>
   );
