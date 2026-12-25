@@ -7,4 +7,4 @@ appId: com.onehedgehog.japanwords
     commands:
       - tapOn: "Open"
 - assertVisible:
-    id: "home-app-title"
+    id: "e2e-preset-${PRESET}"

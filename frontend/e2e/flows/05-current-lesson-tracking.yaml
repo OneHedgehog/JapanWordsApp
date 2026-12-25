@@ -6,11 +6,14 @@ name: 05-current-lesson-tracking
     permissions:
       notifications: allow
       microphone: allow
+- assertVisible:
+    id: "home-app-title"
 
 # 1a. Fresh install defaults CURRENT LESSON to Lesson 1
 - runFlow:
     file: ../subflows/open-preset.yaml
     env:
+      PRESET: "fresh"
       URL: "japanwords://e2e?preset=fresh"
 
 - assertVisible:
@@ -21,6 +24,7 @@ name: 05-current-lesson-tracking
 - runFlow:
     file: ../subflows/open-preset.yaml
     env:
+      PRESET: "out-of-order-started"
       URL: "japanwords://e2e?preset=out-of-order-started"
 
 - assertVisible:
@@ -69,6 +73,7 @@ name: 05-current-lesson-tracking
 - runFlow:
     file: ../subflows/open-preset.yaml
     env:
+      PRESET: "lesson1-final-step"
       URL: "japanwords://e2e?preset=lesson1-final-step"
 
 - assertVisible:
@@ -115,6 +120,7 @@ name: 05-current-lesson-tracking
 - runFlow:
     file: ../subflows/open-preset.yaml
     env:
+      PRESET: "all-lessons-final-step"
       URL: "japanwords://e2e?preset=all-lessons-final-step"
 
 - tapOn:

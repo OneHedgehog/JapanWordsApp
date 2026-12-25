@@ -6,10 +6,13 @@ name: 06-reminder-editor-keyboard
     permissions:
       notifications: allow
       microphone: allow
+- assertVisible:
+    id: "home-app-title"
 
 - runFlow:
     file: ../subflows/open-preset.yaml
     env:
+      PRESET: "fresh"
       URL: "japanwords://e2e?preset=fresh"
 
 - tapOn:

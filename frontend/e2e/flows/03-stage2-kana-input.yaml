@@ -6,11 +6,14 @@ name: 03-stage2-kana-input
     permissions:
       notifications: allow
       microphone: allow
+- assertVisible:
+    id: "home-app-title"
 
 # Seed Lesson 13 l13-13 (プール) and Lesson 1 l01-30 (アメリカじん) at Stage 2
 - runFlow:
     file: ../subflows/open-preset.yaml
     env:
+      PRESET: "stage2-kana"
       URL: "japanwords://e2e?preset=stage2-kana"
 
 # 1. Katakana word プール ("бассейн") accepted in BOTH Hiragana (あ) and Katakana (ア) modes

@@ -6,11 +6,14 @@ name: 04-stage3-pronunciation
     permissions:
       notifications: allow
       microphone: allow
+- assertVisible:
+    id: "home-app-title"
 
 # Seed Lesson 1 l01-05 (先生 / せんせい) at Stage 3 streak 0
 - runFlow:
     file: ../subflows/open-preset.yaml
     env:
+      PRESET: "stage3-speech"
       URL: "japanwords://e2e?preset=stage3-speech"
 
 - tapOn:

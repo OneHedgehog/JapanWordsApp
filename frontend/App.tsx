@@ -71,6 +71,7 @@ export default function App() {
   );
   const [hydrated, setHydrated] = useState(false);
   const [e2eApplying, setE2eApplying] = useState(false);
+  const [activeE2EPreset, setActiveE2EPreset] = useState<string | null>(null);
   const [forcedChoiceDirection, setForcedChoiceDirection] =
     useState<E2EChoiceDirection | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -97,6 +98,7 @@ export default function App() {
       setProgress(seed.progress);
       setSettings(seed.settings);
       setForcedChoiceDirection(seed.forcedChoiceDirection);
+      setActiveE2EPreset(seed.preset);
       setActiveScreen({ kind: 'lessons' });
       setE2eApplying(false);
       return true;
@@ -134,6 +136,7 @@ export default function App() {
         setProgress(initialSeed.progress);
         setSettings(initialSeed.settings);
         setForcedChoiceDirection(initialSeed.forcedChoiceDirection);
+        setActiveE2EPreset(initialSeed.preset);
         setPermissionState(initialPermission);
         setHydrated(true);
         return;
@@ -468,6 +471,7 @@ export default function App() {
         progress={progress}
         currentLesson={currentLesson}
         refreshing={refreshing}
+        e2ePreset={IS_E2E_ENABLED ? activeE2EPreset : null}
         onRefresh={handleRefresh}
         onSelectLesson={handleSelectLesson}
         onSetCurrentLesson={handleSetCurrentLesson}

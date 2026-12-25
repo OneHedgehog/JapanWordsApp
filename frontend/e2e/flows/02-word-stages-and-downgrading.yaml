@@ -6,11 +6,14 @@ name: 02-word-stages-and-downgrading
     permissions:
       notifications: allow
       microphone: allow
+- assertVisible:
+    id: "home-app-title"
 
 # Seed l01-05 (先生) at Stage 3 streak 1 (83%), all other 29 Lesson 1 words Mastered
 - runFlow:
     file: ../subflows/open-preset.yaml
     env:
+      PRESET: "stage-downgrade"
       URL: "japanwords://e2e?preset=stage-downgrade"
 
 - tapOn:
@@ -127,6 +130,7 @@ name: 02-word-stages-and-downgrading
 - runFlow:
     file: ../subflows/open-preset.yaml
     env:
+      PRESET: "unmastered-distractor"
       URL: "japanwords://e2e?preset=unmastered-distractor"
 
 - tapOn:
@@ -171,6 +175,7 @@ name: 02-word-stages-and-downgrading
 - runFlow:
     file: ../subflows/open-preset.yaml
     env:
+      PRESET: "lesson1-final-step"
       URL: "japanwords://e2e?preset=lesson1-final-step"
 
 - tapOn:
