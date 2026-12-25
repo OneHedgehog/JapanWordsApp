@@ -55,11 +55,15 @@ When adding or editing a reminder, the system SHALL allow selecting a 24-hour ti
 - **THEN** the reminder's enabled state transitions to disabled
 
 ### Requirement: Keyboard-safe reminder editor layout
-When adding or editing a reminder, the system SHALL present the reminder editor in a keyboard-avoiding layout with a fixed top action bar so the 24-hour time inputs, Cancel/Save actions, and schedule controls remain visible, scrollable, and responsive to single taps while the on-screen keyboard is open.
+When adding or editing a reminder, the system SHALL present the reminder editor in a keyboard-avoiding layout (`padding` viewport resize) with a fixed top action bar so all controls remain scrollable above the on-screen keyboard, and interacting with non-text schedule controls (including the `Pick another calendar date` accordion) SHALL dismiss the keyboard and scroll expanded date controls into unobstructed view.
 
 #### Scenario: Edit 24-hour time while soft keyboard is open
 - **WHEN** the user focuses the hour or minute input in the reminder editor and the on-screen keyboard appears
-- **THEN** the Cancel/Save header and 24-hour time inputs remain visible above the keyboard, controls respond on the first tap, and the user can scroll through repeat and date options without the keyboard covering the editor
+- **THEN** the Cancel/Save header and 24-hour time inputs remain visible above the keyboard, controls respond on the first tap, and the scrollable viewport ends above the keyboard so `Pick another calendar date` and other options are not covered
+
+#### Scenario: Open calendar date accordion while keyboard is open
+- **WHEN** the on-screen keyboard is open from editing the reminder time and the user taps `Pick another calendar date`
+- **THEN** the keyboard dismisses, the calendar accordion expands, and the month calendar grid scrolls into unobstructed view
 
 ### Requirement: Notification permission prompt and status banner
 The system SHALL request operating-system notification permission once on initial startup when reminders are enabled, and SHALL display a permission status banner with an enable action on the Settings screen whenever notification permission is not granted.

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BackHandler,
   Keyboard,
@@ -42,7 +42,8 @@ const TIME_INPUT_MAX_LENGTH = 2;
 const CALENDAR_COLUMNS = 7;
 const MONDAY_FIRST_JS_OFFSET = 6;
 const FIRST_DAY_OF_MONTH = 1;
-const EDITOR_BOTTOM_PADDING = 32;
+const EDITOR_BOTTOM_PADDING = 40;
+const CALENDAR_SCROLL_DELAY_MS = 120;
 const MONTH_NAMES: readonly string[] = [
   'January',
   'February',
@@ -143,26 +144,9 @@ export function SettingsScreen({
   onBack,
 }: SettingsScreenProps) {
   const [draft, setDraft] = useState<EditorDraft | null>(null);
-  const [keyboardHeight, setKeyboardHeight] = useState(EMPTY_COUNT);
+  const editorScrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
 
   const isEditing = draft !== null;
-
-  useEffect(() => {
-    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-
-    const showSub = Keyboard.addListener(showEvent, (event) => {
-      setKeyboardHeight(event.endCoordinates.height);
-    });
-    const hideSub = Keyboard.addListener(hideEvent, () => {
-      setKeyboardHeight(EMPTY_COUNT);
-    });
-
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
-  }, []);
 
   useEffect(() => {
     if (!isEditing) {
@@ -226,6 +210,7 @@ export function SettingsScreen({
     if (!draft) {
       return;
     }
+    Keyboard.dismiss();
     const wrapped = wrapValue(nextHour, HOURS_IN_DAY);
     setDraft({
       ...draft,
@@ -238,6 +223,7 @@ export function SettingsScreen({
     if (!draft) {
       return;
     }
+    Keyboard.dismiss();
     const wrapped = wrapValue(nextMinute, MINUTES_IN_HOUR);
     setDraft({
       ...draft,
@@ -287,6 +273,7 @@ export function SettingsScreen({
     if (!draft) {
       return;
     }
+    Keyboard.dismiss();
     if (draft.date !== null) {
       setDraft({
         ...draft,
@@ -326,6 +313,7 @@ export function SettingsScreen({
     if (!draft) {
       return;
     }
+    Keyboard.dismiss();
     setDraft({
       ...draft,
       weekdays: [...ORDERED_WEEKDAYS],
@@ -338,6 +326,7 @@ export function SettingsScreen({
     if (!draft) {
       return;
     }
+    Keyboard.dismiss();
     const parsed = parseReminderDateTimestamp(isoDate, draft.hour, draft.minute);
     setDraft({
       ...draft,
@@ -348,10 +337,25 @@ export function SettingsScreen({
     });
   };
 
+  const handleToggleCalendar = () => {
+    if (!draft) {
+      return;
+    }
+    const nextShowCalendar = !draft.showCalendar;
+    Keyboard.dismiss();
+    setDraft({ ...draft, showCalendar: nextShowCalendar });
+    if (nextShowCalendar) {
+      setTimeout(() => {
+        editorScrollRef.current?.scrollToEnd({ animated: true });
+      }, CALENDAR_SCROLL_DELAY_MS);
+    }
+  };
+
   const handleStepCalendarMonth = (delta: number) => {
     if (!draft) {
       return;
     }
+    Keyboard.dismiss();
     const shifted = new Date(draft.calendarYear, draft.calendarMonth + delta, FIRST_DAY_OF_MONTH);
     setDraft({
       ...draft,
@@ -445,8 +449,6 @@ export function SettingsScreen({
       weekdays: draft.weekdays,
       date: draft.date,
     });
-    const androidKeyboardSpacer =
-      Platform.OS === 'android' && keyboardHeight > EMPTY_COUNT ? keyboardHeight : EMPTY_COUNT;
 
     return (
       <SafeAreaView style={styles.container}>
@@ -484,14 +486,14 @@ export function SettingsScreen({
 
         <KeyboardAvoidingView
           style={styles.flex}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={
+            Platform.OS === 'ios' || Platform.OS === 'android' ? 'padding' : undefined
+          }
         >
           <ScrollView
+            ref={editorScrollRef}
             style={styles.flex}
-            contentContainerStyle={[
-              styles.editorContent,
-              { paddingBottom: EDITOR_BOTTOM_PADDING + androidKeyboardSpacer },
-            ]}
+            contentContainerStyle={styles.editorContent}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
           >
@@ -659,7 +661,7 @@ export function SettingsScreen({
 
             <Pressable
               style={({ pressed }) => [styles.calendarToggleButton, pressed && styles.pressed]}
-              onPress={() => setDraft({ ...draft, showCalendar: !draft.showCalendar })}
+              onPress={handleToggleCalendar}
             >
               <Text style={styles.calendarToggleText}>
                 {draft.showCalendar ? 'Hide calendar ▲' : 'Pick another calendar date ▼'}
@@ -1072,6 +1074,7 @@ const styles = StyleSheet.create({
   },
   editorContent: {
     padding: 16,
+    paddingBottom: EDITOR_BOTTOM_PADDING,
     gap: 14,
   },
   timePickerCard: {
