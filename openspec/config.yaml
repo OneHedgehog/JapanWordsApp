@@ -3,38 +3,26 @@ skillsScope: project
 
 context: |
   Use descriptive enums or named constants instead of raw magic numbers or literals (e.g., `Stage.Mastered` instead of `4`, `PROMOTION_STREAK` instead of `3`).
+  Before starting the feature pipeline, scan existing specs and code to surface all material unknowns upfront and confirm them with the user in a single batched prompt (never ask one question at a time) so execution from worktree creation to PR merge runs autonomously without mid-run escalations.
+  When planning multiple OpenSpec changes concurrently, give each change directory under `openspec/changes/` a unique name (distinct numeric prefixes like `08-...`, `09-...` or descriptive kebab-case slugs) and classify changes into dependency waves: independent changes run in parallel worktrees branched from `origin/main`; dependent changes wait in later waves until their prerequisite PR merges into `main`.
 
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.
 # Include constraints an agent cannot infer by reading the code.
 # Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
 
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
 
 # Per-operation guidance (optional)
 # Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
 operations:
   apply:
     guidance:
-      - After completing the implementation of a spec change, create a git commit on the `main` branch (single-branch workflow, no remote for now).
+      - "Always develop features inside an isolated sibling worktree branched strictly from `origin/main` (`./scripts/worktree.sh create <change-name>`); never branch one feature branch from another unmerged feature branch. Validate the change (`openspec validate <change-name>`) before applying tasks."
+      - "Commit and push the implementation together with the still-active change folder (`openspec/changes/<change-name>/`) via `./scripts/worktree.sh sync-and-push`. Do not sync or archive specs yet."
+      - "Open a PR with a plain-language description (<= 500 chars, not copied from the spec) and poll checks via `./scripts/poll-pr.sh <pr>`. On failure apply the Code-Miss vs. Spec-Miss litmus test; fix spec misses only in the change's delta spec. Make at most 3 fix attempts, reserving Telegram escalation strictly as a last resort."
+  archive:
+    guidance:
+      - "Sync and archive a change only after all required PR checks are green (`9a` sync -> `9b` archive -> `9c` one `docs(openspec): sync & archive <change-name>` commit touching only `openspec/**`)."
+      - "Push it with `./scripts/worktree.sh sync-and-push --spec-only`, re-poll checks until green, then squash-merge (`9d` `gh pr merge --squash --delete-branch`) and run `./scripts/worktree.sh finalize <change-name>` (`10`). If checks fail after the archive commit, run `./scripts/worktree.sh drop-archive` before triaging."
