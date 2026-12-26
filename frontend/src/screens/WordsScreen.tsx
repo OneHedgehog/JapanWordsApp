@@ -1,14 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Platform,
   Pressable,
-  SafeAreaView,
   SectionList,
-  StatusBar,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { JapaneseWord } from '../components/JapaneseWord';
 import {
   FULL_PERCENT,
@@ -427,7 +425,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f7',
-    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) : 0,
   },
   topBar: {
     flexDirection: 'row',

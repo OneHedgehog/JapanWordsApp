@@ -14,7 +14,6 @@ name: 04-stage3-pronunciation
     file: ../subflows/open-preset.yaml
     env:
       PRESET: "stage3-speech"
-      URL: "japanwords://e2e?preset=stage3-speech"
 
 - tapOn:
     id: "current-lesson-cta"

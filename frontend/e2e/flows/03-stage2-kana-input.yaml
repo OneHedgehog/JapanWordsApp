@@ -14,7 +14,6 @@ name: 03-stage2-kana-input
     file: ../subflows/open-preset.yaml
     env:
       PRESET: "stage2-kana"
-      URL: "japanwords://e2e?preset=stage2-kana"
 
 # 1. Katakana word プール ("бассейн") accepted in BOTH Hiragana (あ) and Katakana (ア) modes
 - tapOn:
@@ -62,8 +61,6 @@ name: 03-stage2-kana-input
 - assertVisible: "アメリカ"
 - tapOn:
     id: "script-toggle-hiragana"
-- tapOn:
-    id: "romaji-input"
 - inputText: "jin"
 - tapOn:
     id: "romaji-check-button"

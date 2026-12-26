@@ -1,16 +1,13 @@
 import React from 'react';
 import {
   FlatList,
-  Platform,
   Pressable,
   RefreshControl,
-  SafeAreaView,
-  StatusBar,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { IS_E2E_ENABLED } from '../e2e/e2eHarness';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   countLessonMastered,
   isLessonCompleted,
@@ -26,7 +23,6 @@ interface LessonsScreenProps {
   progress: Record<string, WordProgress>;
   currentLesson: Lesson | null;
   refreshing: boolean;
-  e2ePreset?: string | null;
   onRefresh: () => void;
   onSelectLesson: (lesson: Lesson) => void;
   onSetCurrentLesson: (lesson: Lesson) => void;
@@ -41,7 +37,6 @@ export function LessonsScreen({
   progress,
   currentLesson: currentLessonProp,
   refreshing,
-  e2ePreset = null,
   onRefresh,
   onSelectLesson,
   onSetCurrentLesson,
@@ -139,11 +134,6 @@ export function LessonsScreen({
         <Text testID="home-app-title" style={styles.appTitle}>
           Japanese Words
         </Text>
-        {IS_E2E_ENABLED && e2ePreset && (
-          <Text testID={`e2e-preset-${e2ePreset}`} style={styles.e2ePresetTag}>
-            {e2ePreset}
-          </Text>
-        )}
         <Pressable
           testID="home-settings-button"
           style={({ pressed }) => [styles.settingsButton, pressed && styles.pressed]}
@@ -278,7 +268,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f7',
-    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? EMPTY_COUNT) : EMPTY_COUNT,
   },
   listContent: {
     padding: 16,
@@ -497,9 +486,5 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.75,
-  },
-  e2ePresetTag: {
-    fontSize: 10,
-    color: '#6b7280',
   },
 });

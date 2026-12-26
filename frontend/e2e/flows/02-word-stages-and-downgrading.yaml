@@ -14,7 +14,6 @@ name: 02-word-stages-and-downgrading
     file: ../subflows/open-preset.yaml
     env:
       PRESET: "stage-downgrade"
-      URL: "japanwords://e2e?preset=stage-downgrade"
 
 - tapOn:
     id: "lesson-view-words-lesson-01"
@@ -131,7 +130,6 @@ name: 02-word-stages-and-downgrading
     file: ../subflows/open-preset.yaml
     env:
       PRESET: "unmastered-distractor"
-      URL: "japanwords://e2e?preset=unmastered-distractor"
 
 - tapOn:
     id: "current-lesson-cta"
@@ -176,7 +174,6 @@ name: 02-word-stages-and-downgrading
     file: ../subflows/open-preset.yaml
     env:
       PRESET: "lesson1-final-step"
-      URL: "japanwords://e2e?preset=lesson1-final-step"
 
 - tapOn:
     id: "current-lesson-cta"

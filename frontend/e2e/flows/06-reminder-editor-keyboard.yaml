@@ -13,7 +13,6 @@ name: 06-reminder-editor-keyboard
     file: ../subflows/open-preset.yaml
     env:
       PRESET: "fresh"
-      URL: "japanwords://e2e?preset=fresh"
 
 - tapOn:
     id: "home-settings-button"
@@ -46,10 +45,16 @@ name: 06-reminder-editor-keyboard
     id: "editor-minute-input"
 
 # Scrollable viewport shrinks above keyboard so bottom controls scroll completely into view
-- scrollUntilVisible:
-    element:
-      id: "editor-delete-button"
-    direction: DOWN
+- repeat:
+    while:
+      notVisible:
+        id: "editor-delete-button"
+    commands:
+      - swipe:
+          start: "50%, 40%"
+          end: "50%, 16%"
+- assertVisible:
+    id: "editor-delete-button"
 - assertVisible:
     id: "editor-calendar-toggle"
 

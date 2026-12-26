@@ -1,10 +1,10 @@
 appId: com.onehedgehog.japanwords
 ---
-- openLink: ${URL}
-- runFlow:
-    when:
-      visible: "Open"
-    commands:
-      - tapOn: "Open"
+- tapOn:
+    id: "e2e-menu-toggle"
+- tapOn:
+    id: "e2e-apply-${PRESET}"
 - assertVisible:
-    id: "e2e-preset-${PRESET}"
+    id: "e2e-active-${PRESET}"
+- assertVisible:
+    id: "current-lesson-hero"

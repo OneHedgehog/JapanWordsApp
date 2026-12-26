@@ -65,6 +65,11 @@ jobs:
           EXPO_PUBLIC_E2E: '1'
         run: ./gradlew assembleRelease --no-daemon
 
+      - name: Verify E2E harness is bundled in Android APK
+        run: |
+          unzip -p frontend/android/app/build/outputs/apk/release/app-release.apk assets/index.android.bundle | grep -aq "e2e-menu-toggle"
+          echo "Verified e2e-menu-toggle present in Android bundle."
+
       - name: Install Maestro CLI
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
@@ -94,12 +99,24 @@ jobs:
 
   e2e-ios:
     name: iOS Simulator E2E
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 45
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Select Xcode 26 (Swift 6.2)
+        run: |
+          XCODE_26="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [[ -z "${XCODE_26}" ]]; then
+            echo "Xcode 26 not found on runner; available installs:" >&2
+            ls -d /Applications/Xcode*.app >&2 || true
+            exit 1
+          fi
+          sudo xcode-select -s "${XCODE_26}/Contents/Developer"
+          xcodebuild -version
+          swift --version
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -142,6 +159,13 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             COMPILER_INDEX_STORE_ENABLE=NO \
             -quiet
+
+      - name: Verify E2E harness is bundled in iOS app
+        working-directory: frontend
+        run: |
+          APP_BUNDLE="$(find ios/build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -n 1)"
+          grep -aq "e2e-menu-toggle" "${APP_BUNDLE}/main.jsbundle"
+          echo "Verified e2e-menu-toggle present in iOS bundle: ${APP_BUNDLE}"
 
       - name: Boot iOS Simulator and install app
         working-directory: frontend

@@ -5,15 +5,14 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  SafeAreaView,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Switch,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { FULL_PERCENT } from '../engine/learning';
 import {
   NotificationPermissionState,
@@ -803,7 +802,15 @@ export function SettingsScreen({
           <Text style={styles.sectionLabel}>DISPLAY</Text>
           <View style={styles.card}>
             <View style={styles.settingRow}>
-              <Text style={styles.settingLabel}>Show Furigana</Text>
+              <Pressable
+                testID="settings-furigana-toggle"
+                style={({ pressed }) => [styles.settingLabelButton, pressed && styles.pressed]}
+                onPress={() => onToggleFurigana(!showFurigana)}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: showFurigana }}
+              >
+                <Text style={styles.settingLabel}>Show Furigana</Text>
+              </Pressable>
               <Switch
                 testID="settings-furigana-switch"
                 value={showFurigana}
@@ -908,7 +915,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f7',
-    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? EMPTY_COUNT) : EMPTY_COUNT,
   },
   flex: {
     flex: 1,
@@ -977,6 +983,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 14,
+  },
+  settingLabelButton: {
+    flex: 1,
+    paddingVertical: 4,
   },
   settingLabel: {
     fontSize: 16,

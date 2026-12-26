@@ -1,16 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  SafeAreaView,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { JapaneseWord, speakJapaneseWord } from '../components/JapaneseWord';
 import { SpeechInput } from '../components/SpeechInput';
 import { E2EChoiceDirection, IS_E2E_ENABLED } from '../e2e/e2eHarness';
@@ -209,6 +208,7 @@ export function PracticeScreen({
   const [session, setSession] = useState<SessionState>(() =>
     createSessionState(words, progress, effectivePool, forcedChoiceDirection),
   );
+  const romajiInputRef = useRef<React.ComponentRef<typeof TextInput> | null>(null);
 
   useEffect(() => {
     if (
@@ -455,14 +455,17 @@ export function PracticeScreen({
   };
 
   const handleSelectKanaScript = (script: KanaScript) => {
-    if (answered || card.kanaScript === script) {
+    if (answered) {
       return;
     }
-    setSession((prev) =>
-      prev.card
-        ? { ...prev, card: { ...prev.card, kanaScript: script } }
-        : prev,
-    );
+    if (card.kanaScript !== script) {
+      setSession((prev) =>
+        prev.card
+          ? { ...prev, card: { ...prev.card, kanaScript: script } }
+          : prev,
+      );
+    }
+    romajiInputRef.current?.focus();
   };
 
   const handleSubmitRomaji = () => {
@@ -899,6 +902,7 @@ export function PracticeScreen({
 
               <View style={styles.romajiInputRow}>
                 <TextInput
+                  ref={romajiInputRef}
                   testID="romaji-input"
                   style={styles.romajiInput}
                   value={card.romajiInput}
@@ -1072,7 +1076,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f7',
-    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) : 0,
   },
   flex: {
     flex: 1,

@@ -14,7 +14,6 @@ name: 05-current-lesson-tracking
     file: ../subflows/open-preset.yaml
     env:
       PRESET: "fresh"
-      URL: "japanwords://e2e?preset=fresh"
 
 - assertVisible:
     id: "current-lesson-title"
@@ -25,7 +24,6 @@ name: 05-current-lesson-tracking
     file: ../subflows/open-preset.yaml
     env:
       PRESET: "out-of-order-started"
-      URL: "japanwords://e2e?preset=out-of-order-started"
 
 - assertVisible:
     id: "current-lesson-title"
@@ -74,7 +72,6 @@ name: 05-current-lesson-tracking
     file: ../subflows/open-preset.yaml
     env:
       PRESET: "lesson1-final-step"
-      URL: "japanwords://e2e?preset=lesson1-final-step"
 
 - assertVisible:
     id: "current-lesson-title"
@@ -121,7 +118,6 @@ name: 05-current-lesson-tracking
     file: ../subflows/open-preset.yaml
     env:
       PRESET: "all-lessons-final-step"
-      URL: "japanwords://e2e?preset=all-lessons-final-step"
 
 - tapOn:
     id: "current-lesson-cta"

@@ -1,10 +1,15 @@
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Linking } from 'react-native';
+import { AppState, Linking, StyleSheet, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { assetLessons } from './src/data/assetLessons';
+import { E2EPresetBar } from './src/e2e/E2EPresetBar';
 import {
   E2EChoiceDirection,
+  E2EPreset,
+  E2ESeedPayload,
   IS_E2E_ENABLED,
+  buildE2ESeed,
   buildE2ESeedFromUrl,
 } from './src/e2e/e2eHarness';
 import {
@@ -71,7 +76,8 @@ export default function App() {
   );
   const [hydrated, setHydrated] = useState(false);
   const [e2eApplying, setE2eApplying] = useState(false);
-  const [activeE2EPreset, setActiveE2EPreset] = useState<string | null>(null);
+  const [activeE2EPreset, setActiveE2EPreset] = useState<E2EPreset | null>(null);
+  const [e2eSeedVersion, setE2eSeedVersion] = useState(0);
   const [pendingE2EUrl, setPendingE2EUrl] = useState<string | null>(null);
   const [forcedChoiceDirection, setForcedChoiceDirection] =
     useState<E2EChoiceDirection | null>(null);
@@ -88,23 +94,39 @@ export default function App() {
     });
   }, []);
 
+  const applyE2ESeed = useCallback(async (seed: E2ESeedPayload): Promise<void> => {
+    setE2eApplying(true);
+    await Promise.all([saveProgress(seed.progress), saveSettings(seed.settings)]);
+    setProgress(seed.progress);
+    setSettings(seed.settings);
+    setForcedChoiceDirection(seed.forcedChoiceDirection);
+    setActiveE2EPreset(seed.preset);
+    setE2eSeedVersion((prev) => prev + 1);
+    setActiveScreen({ kind: 'lessons' });
+    setE2eApplying(false);
+  }, []);
+
   const applyE2EUrl = useCallback(
     async (url: string, loadedLessons: readonly Lesson[]): Promise<boolean> => {
       const seed = buildE2ESeedFromUrl(url, loadedLessons);
       if (!seed) {
         return false;
       }
-      setE2eApplying(true);
-      await Promise.all([saveProgress(seed.progress), saveSettings(seed.settings)]);
-      setProgress(seed.progress);
-      setSettings(seed.settings);
-      setForcedChoiceDirection(seed.forcedChoiceDirection);
-      setActiveE2EPreset(seed.preset);
-      setActiveScreen({ kind: 'lessons' });
-      setE2eApplying(false);
+      await applyE2ESeed(seed);
       return true;
     },
-    [],
+    [applyE2ESeed],
+  );
+
+  const handleSelectE2EPreset = useCallback(
+    (preset: E2EPreset) => {
+      if (!IS_E2E_ENABLED || lessons.length === EMPTY_COUNT) {
+        return;
+      }
+      const seed = buildE2ESeed(preset, lessons);
+      void applyE2ESeed(seed);
+    },
+    [applyE2ESeed, lessons],
   );
 
   useEffect(() => {
@@ -417,14 +439,13 @@ export default function App() {
     });
   }, []);
 
-  if (e2eApplying) {
-    return null;
-  }
+  const renderScreen = () => {
+    if (e2eApplying) {
+      return null;
+    }
 
-  if (activeScreen.kind === 'practice') {
-    return (
-      <>
-        <StatusBar style="auto" />
+    if (activeScreen.kind === 'practice') {
+      return (
         <PracticeScreen
           title={activeScreen.title}
           words={activeScreen.words}
@@ -435,14 +456,11 @@ export default function App() {
           onProgressChange={setProgress}
           onBack={handleBackToLessons}
         />
-      </>
-    );
-  }
+      );
+    }
 
-  if (activeScreen.kind === 'words') {
-    return (
-      <>
-        <StatusBar style="auto" />
+    if (activeScreen.kind === 'words') {
+      return (
         <WordsScreen
           title={activeScreen.title}
           sections={activeScreen.sections}
@@ -452,14 +470,11 @@ export default function App() {
           onResetWord={handleResetWord}
           onBack={handleBackToLessons}
         />
-      </>
-    );
-  }
+      );
+    }
 
-  if (activeScreen.kind === 'settings') {
-    return (
-      <>
-        <StatusBar style="auto" />
+    if (activeScreen.kind === 'settings') {
+      return (
         <SettingsScreen
           showFurigana={settings.showFurigana}
           reminders={settings.reminders}
@@ -469,19 +484,16 @@ export default function App() {
           onRequestPermission={handleRequestPermission}
           onBack={handleBackToLessons}
         />
-      </>
-    );
-  }
+      );
+    }
 
-  return (
-    <>
-      <StatusBar style="auto" />
+    return (
       <LessonsScreen
+        key={`lessons-${e2eSeedVersion}`}
         lessons={lessons}
         progress={progress}
         currentLesson={currentLesson}
         refreshing={refreshing}
-        e2ePreset={IS_E2E_ENABLED ? activeE2EPreset : null}
         onRefresh={handleRefresh}
         onSelectLesson={handleSelectLesson}
         onSetCurrentLesson={handleSetCurrentLesson}
@@ -490,6 +502,30 @@ export default function App() {
         onViewAllWords={handleViewAllWords}
         onOpenSettings={handleOpenSettings}
       />
-    </>
+    );
+  };
+
+  return (
+    <SafeAreaProvider>
+      <StatusBar style="auto" />
+      <View style={styles.root}>
+        <View style={styles.screenContainer}>{renderScreen()}</View>
+        {IS_E2E_ENABLED && hydrated && lessons.length > EMPTY_COUNT && !e2eApplying && (
+          <E2EPresetBar
+            activePreset={activeE2EPreset}
+            onSelectPreset={handleSelectE2EPreset}
+          />
+        )}
+      </View>
+    </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  screenContainer: {
+    flex: 1,
+  },
+});

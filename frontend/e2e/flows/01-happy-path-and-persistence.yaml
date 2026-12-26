@@ -13,7 +13,6 @@ name: 01-happy-path-and-persistence
     file: ../subflows/open-preset.yaml
     env:
       PRESET: "fresh"
-      URL: "japanwords://e2e?preset=fresh"
 
 - assertVisible:
     id: "home-app-title"
@@ -28,8 +27,7 @@ name: 01-happy-path-and-persistence
 - runFlow:
     file: ../subflows/open-preset.yaml
     env:
-      PRESET: "stage-promotion"
-      URL: "japanwords://e2e?preset=stage-promotion&direction=ru-to-jp"
+      PRESET: "stage-promotion-ru-to-jp"
 
 # Verify initial New (0%) badge and visible furigana on kanji words in View words
 - tapOn:
@@ -159,7 +157,7 @@ name: 01-happy-path-and-persistence
 - tapOn:
     id: "home-settings-button"
 - tapOn:
-    id: "settings-furigana-switch"
+    id: "settings-furigana-toggle"
 - tapOn:
     id: "settings-back-button"
 
