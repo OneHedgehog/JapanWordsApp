@@ -7,7 +7,7 @@ name: 02-word-stages-and-downgrading
       notifications: allow
       microphone: allow
 - assertVisible:
-    id: "home-app-title"
+    id: "current-lesson-hero"
 
 # Seed l01-05 (先生) at Stage 3 streak 1 (83%), all other 29 Lesson 1 words Mastered
 - runFlow:

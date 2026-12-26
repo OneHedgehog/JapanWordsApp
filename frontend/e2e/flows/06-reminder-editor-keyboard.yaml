@@ -7,7 +7,7 @@ name: 06-reminder-editor-keyboard
       notifications: allow
       microphone: allow
 - assertVisible:
-    id: "home-app-title"
+    id: "current-lesson-hero"
 
 - runFlow:
     file: ../subflows/open-preset.yaml

@@ -7,7 +7,7 @@ name: 04-stage3-pronunciation
       notifications: allow
       microphone: allow
 - assertVisible:
-    id: "home-app-title"
+    id: "current-lesson-hero"
 
 # Seed Lesson 1 l01-05 (先生 / せんせい) at Stage 3 streak 0
 - runFlow:

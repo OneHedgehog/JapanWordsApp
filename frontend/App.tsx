@@ -72,6 +72,7 @@ export default function App() {
   const [hydrated, setHydrated] = useState(false);
   const [e2eApplying, setE2eApplying] = useState(false);
   const [activeE2EPreset, setActiveE2EPreset] = useState<string | null>(null);
+  const [pendingE2EUrl, setPendingE2EUrl] = useState<string | null>(null);
   const [forcedChoiceDirection, setForcedChoiceDirection] =
     useState<E2EChoiceDirection | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -178,16 +179,25 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!IS_E2E_ENABLED || !hydrated || lessons.length === EMPTY_COUNT) {
+    if (!IS_E2E_ENABLED) {
       return;
     }
     const subscription = Linking.addEventListener('url', (event) => {
-      void applyE2EUrl(event.url, lessons);
+      setPendingE2EUrl(event.url);
     });
     return () => {
       subscription.remove();
     };
-  }, [applyE2EUrl, hydrated, lessons]);
+  }, []);
+
+  useEffect(() => {
+    if (!IS_E2E_ENABLED || !hydrated || lessons.length === EMPTY_COUNT || !pendingE2EUrl) {
+      return;
+    }
+    const urlToApply = pendingE2EUrl;
+    setPendingE2EUrl(null);
+    void applyE2EUrl(urlToApply, lessons);
+  }, [applyE2EUrl, hydrated, lessons, pendingE2EUrl]);
 
   useEffect(() => {
     if (!hydrated) {

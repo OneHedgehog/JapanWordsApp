@@ -7,7 +7,7 @@ name: 03-stage2-kana-input
       notifications: allow
       microphone: allow
 - assertVisible:
-    id: "home-app-title"
+    id: "current-lesson-hero"
 
 # Seed Lesson 13 l13-13 (プール) and Lesson 1 l01-30 (アメリカじん) at Stage 2
 - runFlow:
