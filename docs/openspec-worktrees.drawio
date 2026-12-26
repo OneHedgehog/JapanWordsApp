@@ -1,0 +1,200 @@
+<mxfile><diagram name="Page-1" id="bJQcmV47wkUH-ci4HP2o">
+<mxGraphModel dx="2043" dy="1164" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2240" pageHeight="1000" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="0P4lprI9aGHn5X3Ks4XI-1" value="Main branch" style="shape=mxgraph.atlassian2.icon;atlassian2Icon=mxgraph.atlassian2.object_code;tileColor=#C97CF4;fillColor=#292A2E;strokeColor=none;aspect=fixed;html=1;labelBackgroundColor=none;verticalLabelPosition=top;verticalAlign=bottom;align=center;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="46" y="236" width="48" height="48" as="geometry" />
+    </mxCell>
+    <mxCell id="1s0l0ERcVJJJo2UgQsUm-8" value="&lt;b&gt;1–2.&lt;/b&gt; worktree.sh create&lt;br&gt;(pull main + add worktree)" style="shape=image;image=https://icons.diagrams.net/assets/gitlab-icons/1/Terminal.svg;imageAspect=0;aspect=fixed;html=1;labelBackgroundColor=none;verticalLabelPosition=top;verticalAlign=bottom;align=center;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="206" y="236" width="48" height="48" as="geometry" />
+    </mxCell>
+    <mxCell id="0P4lprI9aGHn5X3Ks4XI-4" value="worktree/feature_1&lt;br&gt;(from origin/main)" style="shape=mxgraph.azure.git_repository;fillColor=#00BEF2;strokeColor=none;html=1;labelBackgroundColor=none;verticalLabelPosition=top;verticalAlign=bottom;align=center;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="366" y="236" width="48" height="48" as="geometry" />
+    </mxCell>
+    <mxCell id="0P4lprI9aGHn5X3Ks4XI-10" value="&lt;b&gt;3–4.&lt;/b&gt; OpenSpec propose&lt;br&gt;(description + delta spec)" style="image;image=img/lib/azure2/other/App_Space_Component.svg;aspect=fixed;html=1;labelBackgroundColor=none;verticalLabelPosition=top;verticalAlign=bottom;align=center;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="526" y="231.2" width="48" height="57.59" as="geometry" />
+    </mxCell>
+    <mxCell id="lc-validate" value="&lt;b&gt;5.&lt;/b&gt; openspec&lt;br&gt;validate" style="rhombus;whiteSpace=wrap;html=1;fontSize=10;" vertex="1" parent="1">
+      <mxGeometry x="668" y="218" width="84" height="84" as="geometry" />
+    </mxCell>
+    <mxCell id="1s0l0ERcVJJJo2UgQsUm-28" value="&lt;b&gt;6.&lt;/b&gt; OpenSpec apply" style="image;image=img/lib/azure2/other/App_Space_Component.svg;aspect=fixed;html=1;labelBackgroundColor=none;verticalLabelPosition=top;verticalAlign=bottom;align=center;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="846" y="231.2" width="48" height="57.59" as="geometry" />
+    </mxCell>
+    <mxCell id="1s0l0ERcVJJJo2UgQsUm-31" value="Code creation&lt;br&gt;(implement tasks)" style="image;image=img/lib/azure2/general/Code.svg;aspect=fixed;html=1;labelBackgroundColor=none;verticalLabelPosition=top;verticalAlign=bottom;align=center;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="998" y="234" width="64" height="52" as="geometry" />
+    </mxCell>
+    <mxCell id="1s0l0ERcVJJJo2UgQsUm-3" value="Commit (code + change)&lt;br&gt;worktree.sh sync-and-push&lt;br&gt;(rebase · typecheck · push)" style="shape=mxgraph.atlassian2.icon;atlassian2Icon=mxgraph.atlassian2.object_commit;tileColor=#EED12B;fillColor=#292A2E;strokeColor=none;aspect=fixed;html=1;labelBackgroundColor=none;verticalLabelPosition=top;verticalAlign=bottom;align=center;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="1166" y="236" width="48" height="48" as="geometry" />
+    </mxCell>
+    <mxCell id="1s0l0ERcVJJJo2UgQsUm-12" value="&lt;b&gt;7.&lt;/b&gt; gh pr create&lt;br&gt;(summary ≤ 500 chars)" style="shape=image;image=https://icons.diagrams.net/assets/gitlab-icons/1/Terminal.svg;imageAspect=0;aspect=fixed;html=1;labelBackgroundColor=none;verticalLabelPosition=top;verticalAlign=bottom;align=center;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="1326" y="236" width="48" height="48" as="geometry" />
+    </mxCell>
+    <mxCell id="1s0l0ERcVJJJo2UgQsUm-1" value="GitHub checks&lt;br&gt;(required by main-ruleset)" style="shape=mxgraph.weblogos.github;dashed=0;outlineConnect=0;html=1;labelBackgroundColor=none;verticalLabelPosition=top;verticalAlign=bottom;align=center;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="1505" y="236" width="50" height="48" as="geometry" />
+    </mxCell>
+    <mxCell id="1s0l0ERcVJJJo2UgQsUm-18" value="Android Emulator E2E" style="shape=image;image=https://icons.diagrams.net/icon-cache1/Boxicons-2717/github-1348.png;imageAspect=0;aspect=fixed;html=1;labelBackgroundColor=none;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="1666" y="136" width="48" height="48" as="geometry" />
+    </mxCell>
+    <mxCell id="1s0l0ERcVJJJo2UgQsUm-37" value="iOS Simulator E2E" style="shape=image;image=https://icons.diagrams.net/icon-cache1/Boxicons-2717/github-1348.png;imageAspect=0;aspect=fixed;html=1;labelBackgroundColor=none;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="1666" y="236" width="48" height="48" as="geometry" />
+    </mxCell>
+    <mxCell id="lc-codeql" value="CodeQL scan" style="shape=image;image=https://icons.diagrams.net/icon-cache1/Boxicons-2717/github-1348.png;imageAspect=0;aspect=fixed;html=1;labelBackgroundColor=none;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="1666" y="336" width="48" height="48" as="geometry" />
+    </mxCell>
+    <mxCell id="1s0l0ERcVJJJo2UgQsUm-53" value="&lt;b&gt;8.&lt;/b&gt; poll-pr.sh &amp;lt;pr&amp;gt;&lt;br&gt;(gh pr view every 30s)" style="shape=image;image=https://icons.diagrams.net/assets/gitlab-icons/1/Terminal.svg;imageAspect=0;aspect=fixed;html=1;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="1506" y="496" width="48" height="48" as="geometry" />
+    </mxCell>
+    <mxCell id="lc-result" value="poll-pr.sh&lt;br&gt;result" style="rhombus;whiteSpace=wrap;html=1;fontSize=10;" vertex="1" parent="1">
+      <mxGeometry x="1310" y="480" width="80" height="80" as="geometry" />
+    </mxCell>
+    <mxCell id="lc-drop" value="worktree.sh drop-archive&lt;br&gt;(only if archived)" style="shape=image;image=https://icons.diagrams.net/assets/gitlab-icons/1/Terminal.svg;imageAspect=0;aspect=fixed;html=1;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="1126" y="496" width="48" height="48" as="geometry" />
+    </mxCell>
+    <mxCell id="lc-triage" value="Failure&lt;br&gt;triage&lt;br&gt;(attempt ≤ 3)" style="rhombus;whiteSpace=wrap;html=1;fontSize=10;" vertex="1" parent="1">
+      <mxGeometry x="895" y="465" width="110" height="110" as="geometry" />
+    </mxCell>
+    <mxCell id="1s0l0ERcVJJJo2UgQsUm-49" value="OpenSpec update&lt;br&gt;(fix delta spec only)" style="image;image=img/lib/azure2/other/App_Space_Component.svg;aspect=fixed;html=1;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="686" y="491.2" width="48" height="57.59" as="geometry" />
+    </mxCell>
+    <mxCell id="lc-human" value="Escalate to human&lt;br&gt;(Telegram via Stop hook)" style="shape=umlActor;outlineConnect=0;html=1;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="935" y="640" width="30" height="60" as="geometry" />
+    </mxCell>
+    <mxCell id="lc-archived" value="Change&lt;br&gt;archived?" style="rhombus;whiteSpace=wrap;html=1;fontSize=10;" vertex="1" parent="1">
+      <mxGeometry x="1305" y="635" width="90" height="90" as="geometry" />
+    </mxCell>
+    <mxCell id="1s0l0ERcVJJJo2UgQsUm-60" value="&lt;b&gt;9a.&lt;/b&gt; OpenSpec sync&lt;br&gt;(delta → main specs)" style="image;image=img/lib/azure2/other/App_Space_Component.svg;aspect=fixed;html=1;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="1506" y="651.2" width="48" height="57.59" as="geometry" />
+    </mxCell>
+    <mxCell id="1s0l0ERcVJJJo2UgQsUm-57" value="&lt;b&gt;9b.&lt;/b&gt; OpenSpec archive&lt;br&gt;(→ changes/archive)" style="image;image=img/lib/azure2/other/App_Space_Component.svg;aspect=fixed;html=1;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="1666" y="651.2" width="48" height="57.59" as="geometry" />
+    </mxCell>
+    <mxCell id="lc-spec-commit" value="&lt;b&gt;9c.&lt;/b&gt; Spec-only commit&lt;br&gt;sync-and-push --spec-only" style="shape=mxgraph.atlassian2.icon;atlassian2Icon=mxgraph.atlassian2.object_commit;tileColor=#EED12B;fillColor=#292A2E;strokeColor=none;aspect=fixed;html=1;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="1826" y="656" width="48" height="48" as="geometry" />
+    </mxCell>
+    <mxCell id="lc-merge" value="&lt;b&gt;9d.&lt;/b&gt; gh pr merge --squash&lt;br&gt;(--delete-branch)" style="shape=mxgraph.weblogos.github;dashed=0;outlineConnect=0;html=1;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="1325" y="816" width="50" height="48" as="geometry" />
+    </mxCell>
+    <mxCell id="lc-finalize" value="&lt;b&gt;10.&lt;/b&gt; worktree.sh finalize&lt;br&gt;(pull main, remove worktree)" style="shape=image;image=https://icons.diagrams.net/assets/gitlab-icons/1/Terminal.svg;imageAspect=0;aspect=fixed;html=1;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="1506" y="816" width="48" height="48" as="geometry" />
+    </mxCell>
+    <mxCell id="lc-main-updated" value="Main branch&lt;br&gt;(updated)" style="shape=mxgraph.atlassian2.icon;atlassian2Icon=mxgraph.atlassian2.object_code;tileColor=#C97CF4;fillColor=#292A2E;strokeColor=none;aspect=fixed;html=1;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="1666" y="816" width="48" height="48" as="geometry" />
+    </mxCell>
+    <mxCell id="lc-title" value="OpenSpec feature lifecycle — parallel worktrees + E2E-gated PRs" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="40" y="40" width="760" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="lc-notes" value="&lt;b&gt;Rules&lt;/b&gt;&lt;br&gt;• Feature branches are created &lt;b&gt;only from origin/main&lt;/b&gt; (never stacked). Dependent features wait until the prerequisite PR is merged (waves).&lt;br&gt;• Code is pushed with the &lt;b&gt;still-active&lt;/b&gt; change folder. Main specs are untouched until all checks are green.&lt;br&gt;• Litmus test: if fixing the code keeps every spec requirement true → &lt;b&gt;Code miss&lt;/b&gt;; if the delta spec omitted an existing invariant → &lt;b&gt;Spec miss&lt;/b&gt; (edit openspec/changes/&amp;lt;slug&amp;gt;/ only); if the fix needs frontend/e2e/ edits or contradicts the request → &lt;b&gt;escalate&lt;/b&gt;.&lt;br&gt;• After green: sync + archive as the last &lt;b&gt;spec-only&lt;/b&gt; commit of the same PR (main is protected); checks re-run before merge.&lt;br&gt;• Checks fail after the archive commit → &lt;b&gt;drop-archive&lt;/b&gt;, then triage.&lt;br&gt;• Max &lt;b&gt;3&lt;/b&gt; fix attempts per PR. Tier-3 rebase conflicts → escalate." style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=11;dashed=1;fillColor=none;" vertex="1" parent="1">
+      <mxGeometry x="40" y="420" width="600" height="190" as="geometry" />
+    </mxCell>
+    <mxCell id="e-01" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="0P4lprI9aGHn5X3Ks4XI-1" target="1s0l0ERcVJJJo2UgQsUm-8">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-02" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="1s0l0ERcVJJJo2UgQsUm-8" target="0P4lprI9aGHn5X3Ks4XI-4">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-03" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="0P4lprI9aGHn5X3Ks4XI-4" target="0P4lprI9aGHn5X3Ks4XI-10">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-04" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="0P4lprI9aGHn5X3Ks4XI-10" target="lc-validate">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-05" value="valid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="lc-validate" target="1s0l0ERcVJJJo2UgQsUm-28">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-06" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="1s0l0ERcVJJJo2UgQsUm-28" target="1s0l0ERcVJJJo2UgQsUm-31">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-07" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="1s0l0ERcVJJJo2UgQsUm-31" target="1s0l0ERcVJJJo2UgQsUm-3">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-08" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="1s0l0ERcVJJJo2UgQsUm-3" target="1s0l0ERcVJJJo2UgQsUm-12">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-09" value="triggers" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="1s0l0ERcVJJJo2UgQsUm-12" target="1s0l0ERcVJJJo2UgQsUm-1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="1s0l0ERcVJJJo2UgQsUm-1" target="1s0l0ERcVJJJo2UgQsUm-18">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="1s0l0ERcVJJJo2UgQsUm-1" target="1s0l0ERcVJJJo2UgQsUm-37">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="1s0l0ERcVJJJo2UgQsUm-1" target="lc-codeql">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-13" value="polls PR status&lt;br&gt;every 30s" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;strokeColor=#9E9E9E;fontColor=#9E9E9E;dashed=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="1s0l0ERcVJJJo2UgQsUm-1" target="1s0l0ERcVJJJo2UgQsUm-53">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="1s0l0ERcVJJJo2UgQsUm-53" target="lc-result">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-15" value="BEHIND main → rebase" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;strokeColor=#9E9E9E;fontColor=#9E9E9E;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="lc-result" target="1s0l0ERcVJJJo2UgQsUm-3">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="1350" y="390" />
+          <mxPoint x="1190" y="390" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e-16" value="FAILED" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;strokeColor=#F2994A;fontColor=#F2994A;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="lc-result" target="lc-drop">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;strokeColor=#F2994A;fontColor=#F2994A;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="lc-drop" target="lc-triage">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-18" value="Code miss → fix code" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;strokeColor=#4284F3;fontColor=#4284F3;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="lc-triage" target="1s0l0ERcVJJJo2UgQsUm-31">
+      <mxGeometry x="-0.45" relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="950" y="360" />
+          <mxPoint x="1030" y="360" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e-19" value="Spec miss → fix delta spec" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;strokeColor=#B794F6;fontColor=#B794F6;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="lc-triage" target="1s0l0ERcVJJJo2UgQsUm-49">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-20" value="clash or &amp;gt; 3 attempts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;strokeColor=#E5484D;fontColor=#E5484D;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="lc-triage" target="lc-human">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-21" value="invalid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;strokeColor=#B794F6;fontColor=#B794F6;exitX=0.3571;exitY=0.8571;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="lc-validate" target="1s0l0ERcVJJJo2UgQsUm-49">
+      <mxGeometry x="-0.2" relative="1" as="geometry">
+        <mxPoint x="-24" y="0" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e-22" value="re-validate" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;strokeColor=#B794F6;fontColor=#B794F6;exitX=0.75;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.6429;entryY=0.8571;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="1s0l0ERcVJJJo2UgQsUm-49" target="lc-validate">
+      <mxGeometry x="0.2" relative="1" as="geometry">
+        <mxPoint x="34" y="0" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e-23" value="GREEN (exit 0)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;strokeColor=#2EA043;fontColor=#2EA043;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="lc-result" target="lc-archived">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-24" value="no" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;strokeColor=#2EA043;fontColor=#2EA043;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="lc-archived" target="1s0l0ERcVJJJo2UgQsUm-60">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-25" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;strokeColor=#2EA043;fontColor=#2EA043;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="1s0l0ERcVJJJo2UgQsUm-60" target="1s0l0ERcVJJJo2UgQsUm-57">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-26" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;strokeColor=#2EA043;fontColor=#2EA043;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="1s0l0ERcVJJJo2UgQsUm-57" target="lc-spec-commit">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-27" value="push → re-poll&lt;br&gt;(re-runs E2E + CodeQL)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;strokeColor=#2EA043;fontColor=#2EA043;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="lc-spec-commit" target="1s0l0ERcVJJJo2UgQsUm-53">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="1850" y="520" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e-28" value="yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;strokeColor=#2EA043;fontColor=#2EA043;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="lc-archived" target="lc-merge">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-29" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;strokeColor=#2EA043;fontColor=#2EA043;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="lc-merge" target="lc-finalize">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e-30" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endSize=6;fontSize=10;labelBackgroundColor=default;strokeColor=#2EA043;fontColor=#2EA043;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="lc-finalize" target="lc-main-updated">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+  </root>
+</mxGraphModel>
+</diagram></mxfile>
