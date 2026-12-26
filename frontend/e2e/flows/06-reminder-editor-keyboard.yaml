@@ -45,14 +45,19 @@ name: 06-reminder-editor-keyboard
     id: "editor-minute-input"
 
 # Scrollable viewport shrinks above keyboard so bottom controls scroll completely into view
+# Unconditional swipe ensures iOS also scrolls above the keyboard + floating Done accessory bar
+# (XCTest exposes off-viewport UIScrollView children behind the keyboard as having screen bounds)
+- swipe:
+    start: "50%, 42%"
+    end: "50%, 15%"
 - repeat:
     while:
       notVisible:
         id: "editor-delete-button"
     commands:
       - swipe:
-          start: "50%, 40%"
-          end: "50%, 16%"
+          start: "50%, 42%"
+          end: "50%, 15%"
 - assertVisible:
     id: "editor-delete-button"
 - assertVisible:

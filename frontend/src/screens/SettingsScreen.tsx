@@ -501,7 +501,6 @@ export function SettingsScreen({
             style={styles.flex}
             contentContainerStyle={styles.editorContent}
             keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
           >
             <Text style={styles.sectionLabel}>TIME (24H)</Text>
             <View style={styles.timePickerCard}>
