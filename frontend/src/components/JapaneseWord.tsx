@@ -1,6 +1,7 @@
 import * as Speech from 'expo-speech';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { IS_E2E_ENABLED } from '../e2e/e2eHarness';
 import { WordEntry } from '../types';
 
 const JAPANESE_LANGUAGE = 'ja-JP';
@@ -26,6 +27,9 @@ async function getJapaneseVoiceId(): Promise<string | undefined> {
 }
 
 export async function speakJapaneseWord(word: WordEntry): Promise<void> {
+  if (IS_E2E_ENABLED) {
+    return;
+  }
   const voice = await getJapaneseVoiceId();
   await Speech.stop();
   Speech.speak(word.kana, {
