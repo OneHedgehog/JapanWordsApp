@@ -82,7 +82,7 @@ function resolvePracticeStageIndex(stage: Stage): number {
 export function recordAnswer(progress: WordProgress, correct: boolean): WordProgress {
   if (correct) {
     if (progress.stage === Stage.Mastered) {
-      return { stage: Stage.Mastered, streak: 0, missStreak: 0 };
+      return { stage: Stage.Mastered, streak: 0, missStreak: 0, introduced: true };
     }
     const stageIndex = resolvePracticeStageIndex(progress.stage);
     const activeStage = PRACTICE_STAGES[stageIndex];
@@ -92,9 +92,9 @@ export function recordAnswer(progress: WordProgress, correct: boolean): WordProg
         stageIndex + 1 < PRACTICE_STAGES.length
           ? PRACTICE_STAGES[stageIndex + 1]
           : Stage.Mastered;
-      return { stage: nextStage, streak: 0, missStreak: 0 };
+      return { stage: nextStage, streak: 0, missStreak: 0, introduced: true };
     }
-    return { stage: activeStage, streak: nextStreak, missStreak: 0 };
+    return { stage: activeStage, streak: nextStreak, missStreak: 0, introduced: true };
   }
 
   const nextMiss = progress.missStreak + 1;
@@ -104,19 +104,20 @@ export function recordAnswer(progress: WordProgress, correct: boolean): WordProg
         stage: PRACTICE_STAGES[PRACTICE_STAGES.length - 1],
         streak: 0,
         missStreak: 0,
+        introduced: true,
       };
     }
     const stageIndex = resolvePracticeStageIndex(progress.stage);
     const prevStage =
       stageIndex > 0 ? PRACTICE_STAGES[stageIndex - 1] : PRACTICE_STAGES[0];
-    return { stage: prevStage, streak: 0, missStreak: 0 };
+    return { stage: prevStage, streak: 0, missStreak: 0, introduced: true };
   }
 
   const currentStage =
     progress.stage === Stage.Mastered
       ? Stage.Mastered
       : PRACTICE_STAGES[resolvePracticeStageIndex(progress.stage)];
-  return { stage: currentStage, streak: 0, missStreak: nextMiss };
+  return { stage: currentStage, streak: 0, missStreak: nextMiss, introduced: true };
 }
 
 export function remainingStepsForWord(progress: WordProgress): number {

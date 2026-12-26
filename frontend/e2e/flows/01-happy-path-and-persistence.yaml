@@ -1,0 +1,202 @@
+appId: com.onehedgehog.japanwords
+name: 01-happy-path-and-persistence
+---
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: allow
+      microphone: allow
+- runFlow:
+    when:
+      visible: "Close app"
+    commands:
+      - tapOn: "Close app"
+- assertVisible:
+    id: "current-lesson-hero"
+
+- runFlow:
+    file: ../subflows/open-preset.yaml
+    env:
+      PRESET: "fresh"
+
+- assertVisible:
+    id: "home-app-title"
+- assertVisible:
+    id: "current-lesson-title"
+    text: "Урок 1 — 1課 単語"
+- assertVisible:
+    id: "current-lesson-subtitle"
+    text: "0 / 30 mastered · 30 left"
+
+# Seed Lesson 1 with l01-01 (わたし) unintroduced and RU -> JP choice direction
+- runFlow:
+    file: ../subflows/open-preset.yaml
+    env:
+      PRESET: "stage-promotion-ru-to-jp"
+
+# Verify initial New (0%) badge and visible furigana on kanji words in View words
+- tapOn:
+    id: "lesson-view-words-lesson-01"
+- assertVisible:
+    id: "word-badge-text-l01-01"
+    text: "New"
+- assertVisible:
+    id: "word-percent-l01-01"
+    text: "0%"
+- assertVisible:
+    id: "japanese-furigana"
+- tapOn:
+    id: "words-back-button"
+
+# Start Lesson 1 practice: New Word introduction card
+- tapOn:
+    id: "current-lesson-cta"
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "New Word"
+- assertVisible:
+    id: "practice-remaining-text"
+    text: "6 left.*"
+- tapOn:
+    id: "intro-got-it-button"
+
+# Stage 1 Choice (1/2) — RU -> JP hides option speakers before answer and reveals after
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 1 · Choice"
+- assertVisible:
+    id: "practice-remaining-text"
+    text: "6 left.*"
+- assertNotVisible:
+    id: "japanese-speaker-l01-01"
+- tapOn:
+    id: "e2e-choice-target"
+- assertVisible:
+    id: "feedback-banner"
+    text: "Correct!"
+- assertVisible:
+    id: "japanese-speaker-l01-01"
+- assertVisible:
+    id: "practice-streak-1"
+- tapOn:
+    id: "feedback-next-button"
+
+# Stage 1 Choice (2/2) -> promotes to Stage 2
+- tapOn:
+    id: "e2e-choice-target"
+- assertVisible:
+    id: "feedback-banner"
+    text: "Correct!"
+- tapOn:
+    id: "feedback-next-button"
+
+# Stage 2 Romaji (1/2) — Hepburn typing converted live to hiragana
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 2 · Romaji"
+- tapOn:
+    id: "romaji-input"
+- inputText: "watashi"
+- assertVisible: "わたし"
+- tapOn:
+    id: "romaji-check-button"
+- assertVisible:
+    id: "feedback-banner"
+    text: "Correct!"
+- tapOn:
+    id: "feedback-next-button"
+
+# Stage 2 Romaji (2/2) — Kunrei variant accepted -> promotes to Stage 3
+- tapOn:
+    id: "romaji-input"
+- inputText: "watasi"
+- tapOn:
+    id: "romaji-check-button"
+- assertVisible:
+    id: "feedback-banner"
+    text: "Correct!"
+- tapOn:
+    id: "feedback-next-button"
+
+# Stage 3 Pronunciation (1/2) — typing fallback without penalty
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 3 · Pronunciation"
+- tapOn:
+    id: "speech-typing-fallback-button"
+- tapOn:
+    id: "romaji-input"
+- inputText: "watashi"
+- tapOn:
+    id: "romaji-check-button"
+- assertVisible:
+    id: "feedback-banner"
+    text: "Correct!"
+- tapOn:
+    id: "feedback-next-button"
+
+# Stage 3 Pronunciation (2/2) — resets to speech input -> promotes to Mastered -> Lesson Complete!
+- assertVisible:
+    id: "speech-speak-button"
+- tapOn:
+    id: "e2e-speech-pass"
+- assertVisible:
+    id: "feedback-banner"
+    text: "Correct!"
+- assertVisible:
+    id: "feedback-heard-transcript"
+    text: "Heard: \"わたし\""
+- assertVisible:
+    id: "practice-remaining-text"
+    text: "0 left · Done"
+- tapOn:
+    id: "feedback-next-button"
+
+- assertVisible:
+    id: "summary-title"
+    text: "Lesson Complete!"
+- tapOn:
+    id: "summary-primary-button"
+
+# Toggle Furigana OFF in Settings, cold-restart app, and verify persistence
+- tapOn:
+    id: "home-settings-button"
+- tapOn:
+    id: "settings-furigana-toggle"
+- tapOn:
+    id: "settings-back-button"
+
+- stopApp
+- launchApp:
+    clearState: false
+
+- assertVisible:
+    id: "current-lesson-title"
+    text: "2課 単語"
+
+# Inspect Lesson 1 words: Furigana remains OFF, filter tabs work, and Reset returns word to New (0%)
+- tapOn:
+    id: "lesson-view-words-lesson-01"
+- assertNotVisible:
+    id: "japanese-furigana"
+- assertVisible:
+    id: "word-badge-text-l01-01"
+    text: "Mastered ✓"
+- assertVisible:
+    id: "word-percent-l01-01"
+    text: "100%"
+- tapOn:
+    id: "words-filter-in-progress"
+- assertVisible: "All words mastered! 🎉"
+- tapOn:
+    id: "words-filter-mastered"
+- tapOn:
+    id: "word-reset-l01-01"
+- tapOn:
+    id: "words-filter-all"
+- assertVisible:
+    id: "word-badge-text-l01-01"
+    text: "New"
+- assertVisible:
+    id: "word-percent-l01-01"
+    text: "0%"

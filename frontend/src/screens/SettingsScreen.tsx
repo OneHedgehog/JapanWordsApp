@@ -5,15 +5,15 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  SafeAreaView,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Switch,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { IS_E2E_ENABLED } from '../e2e/e2eHarness';
 import { FULL_PERCENT } from '../engine/learning';
 import {
   NotificationPermissionState,
@@ -451,19 +451,24 @@ export function SettingsScreen({
     });
 
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView
+        edges={IS_E2E_ENABLED ? ['top', 'left', 'right'] : undefined}
+        style={styles.container}
+      >
         <View style={styles.editorHeader}>
           <Pressable
+            testID="editor-cancel-button"
             style={({ pressed }) => [styles.editorHeaderBtn, pressed && styles.pressed]}
             onPress={handleCloseEditor}
             accessibilityRole="button"
           >
             <Text style={styles.editorCancelText}>Cancel</Text>
           </Pressable>
-          <Text style={styles.editorTitle}>
+          <Text testID="editor-title" style={styles.editorTitle}>
             {draft.editingId !== null ? 'Edit Reminder' : 'New Reminder'}
           </Text>
           <Pressable
+            testID="editor-save-button"
             style={({ pressed }) => [
               styles.editorHeaderBtn,
               isDraftOneTimeInPast && styles.disabledButton,
@@ -491,16 +496,17 @@ export function SettingsScreen({
           }
         >
           <ScrollView
+            testID="editor-scroll-view"
             ref={editorScrollRef}
             style={styles.flex}
             contentContainerStyle={styles.editorContent}
             keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
           >
             <Text style={styles.sectionLabel}>TIME (24H)</Text>
             <View style={styles.timePickerCard}>
               <View style={styles.timeColumn}>
                 <Pressable
+                  testID="editor-hour-inc"
                   style={({ pressed }) => [styles.stepButton, pressed && styles.pressed]}
                   onPress={() => updateDraftHour(draft.hour + SINGLE_STEP)}
                   accessibilityLabel="Increment hour"
@@ -508,6 +514,7 @@ export function SettingsScreen({
                   <Text style={styles.stepButtonText}>+1</Text>
                 </Pressable>
                 <TextInput
+                  testID="editor-hour-input"
                   style={styles.timeInput}
                   value={draft.hourText}
                   onChangeText={handleHourTextChange}
@@ -520,6 +527,7 @@ export function SettingsScreen({
                   accessibilityLabel="Hour (00-23)"
                 />
                 <Pressable
+                  testID="editor-hour-dec"
                   style={({ pressed }) => [styles.stepButton, pressed && styles.pressed]}
                   onPress={() => updateDraftHour(draft.hour - SINGLE_STEP)}
                   accessibilityLabel="Decrement hour"
@@ -533,6 +541,7 @@ export function SettingsScreen({
               <View style={styles.timeColumn}>
                 <View style={styles.minuteStepperRow}>
                   <Pressable
+                    testID="editor-minute-inc-1"
                     style={({ pressed }) => [styles.stepButtonSmall, pressed && styles.pressed]}
                     onPress={() => updateDraftMinute(draft.minute + SINGLE_STEP)}
                     accessibilityLabel="Increment minute by 1"
@@ -540,6 +549,7 @@ export function SettingsScreen({
                     <Text style={styles.stepButtonText}>+1</Text>
                   </Pressable>
                   <Pressable
+                    testID="editor-minute-inc-5"
                     style={({ pressed }) => [styles.stepButtonSmall, pressed && styles.pressed]}
                     onPress={() => updateDraftMinute(draft.minute + MINUTE_COARSE_STEP)}
                     accessibilityLabel="Increment minute by 5"
@@ -548,6 +558,7 @@ export function SettingsScreen({
                   </Pressable>
                 </View>
                 <TextInput
+                  testID="editor-minute-input"
                   style={styles.timeInput}
                   value={draft.minuteText}
                   onChangeText={handleMinuteTextChange}
@@ -561,6 +572,7 @@ export function SettingsScreen({
                 />
                 <View style={styles.minuteStepperRow}>
                   <Pressable
+                    testID="editor-minute-dec-1"
                     style={({ pressed }) => [styles.stepButtonSmall, pressed && styles.pressed]}
                     onPress={() => updateDraftMinute(draft.minute - SINGLE_STEP)}
                     accessibilityLabel="Decrement minute by 1"
@@ -568,6 +580,7 @@ export function SettingsScreen({
                     <Text style={styles.stepButtonText}>-1</Text>
                   </Pressable>
                   <Pressable
+                    testID="editor-minute-dec-5"
                     style={({ pressed }) => [styles.stepButtonSmall, pressed && styles.pressed]}
                     onPress={() => updateDraftMinute(draft.minute - MINUTE_COARSE_STEP)}
                     accessibilityLabel="Decrement minute by 5"
@@ -580,7 +593,9 @@ export function SettingsScreen({
 
             <View style={styles.scheduleHeaderRow}>
               <Text style={styles.sectionLabel}>REPEAT DAYS</Text>
-              <Text style={styles.schedulePreviewText}>{previewSchedule}</Text>
+              <Text testID="editor-schedule-preview" style={styles.schedulePreviewText}>
+                {previewSchedule}
+              </Text>
             </View>
 
             <View style={styles.weekdayRow}>
@@ -589,6 +604,7 @@ export function SettingsScreen({
                 return (
                   <Pressable
                     key={day}
+                    testID={`editor-weekday-${WEEKDAY_SHORT_LABELS[day].toLowerCase()}`}
                     style={({ pressed }) => [
                       styles.weekdayPill,
                       selected && styles.weekdayPillSelected,
@@ -613,6 +629,7 @@ export function SettingsScreen({
 
             {(draft.date !== null || draft.weekdays.length < DAYS_IN_WEEK) && (
               <Pressable
+                testID="editor-select-every-day"
                 style={({ pressed }) => [styles.everyDayChip, pressed && styles.pressed]}
                 onPress={handleSelectEveryDay}
               >
@@ -623,6 +640,7 @@ export function SettingsScreen({
             <Text style={styles.sectionLabel}>SPECIFIC DATE (ONE-TIME)</Text>
             <View style={styles.dateQuickRow}>
               <Pressable
+                testID="editor-date-today"
                 style={({ pressed }) => [
                   styles.dateQuickChip,
                   draft.date === todayIso && styles.dateQuickChipSelected,
@@ -641,6 +659,7 @@ export function SettingsScreen({
               </Pressable>
 
               <Pressable
+                testID="editor-date-tomorrow"
                 style={({ pressed }) => [
                   styles.dateQuickChip,
                   draft.date === tomorrowIso && styles.dateQuickChipSelected,
@@ -660,6 +679,7 @@ export function SettingsScreen({
             </View>
 
             <Pressable
+              testID="editor-calendar-toggle"
               style={({ pressed }) => [styles.calendarToggleButton, pressed && styles.pressed]}
               onPress={handleToggleCalendar}
             >
@@ -669,18 +689,24 @@ export function SettingsScreen({
             </Pressable>
 
             {draft.showCalendar && (
-              <View style={styles.calendarCard}>
+              <View
+                testID="editor-calendar-card"
+                collapsable={false}
+                style={styles.calendarCard}
+              >
                 <View style={styles.calendarHeader}>
                   <Pressable
+                    testID="editor-calendar-prev-month"
                     style={({ pressed }) => [styles.calendarNavBtn, pressed && styles.pressed]}
                     onPress={() => handleStepCalendarMonth(-SINGLE_STEP)}
                   >
                     <Text style={styles.calendarNavText}>‹</Text>
                   </Pressable>
-                  <Text style={styles.calendarMonthTitle}>
+                  <Text testID="editor-calendar-month-title" style={styles.calendarMonthTitle}>
                     {MONTH_NAMES[draft.calendarMonth]} {draft.calendarYear}
                   </Text>
                   <Pressable
+                    testID="editor-calendar-next-month"
                     style={({ pressed }) => [styles.calendarNavBtn, pressed && styles.pressed]}
                     onPress={() => handleStepCalendarMonth(SINGLE_STEP)}
                   >
@@ -696,7 +722,11 @@ export function SettingsScreen({
                   ))}
                 </View>
 
-                <View style={styles.calendarGrid}>
+                <View
+                  testID="editor-calendar-grid"
+                  collapsable={false}
+                  style={styles.calendarGrid}
+                >
                   {calendarCells.map((cellIso, idx) => {
                     if (!cellIso) {
                       return <View key={`blank-${idx}`} style={styles.calendarDayCell} />;
@@ -741,6 +771,7 @@ export function SettingsScreen({
 
             {draft.editingId !== null && (
               <Pressable
+                testID="editor-delete-button"
                 style={({ pressed }) => [styles.editorDeleteButton, pressed && styles.pressed]}
                 onPress={() => handleDeleteReminder(draft.editingId!)}
               >
@@ -754,16 +785,22 @@ export function SettingsScreen({
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView
+      edges={IS_E2E_ENABLED ? ['top', 'left', 'right'] : undefined}
+      style={styles.container}
+    >
       <View style={styles.topBar}>
         <Pressable
+          testID="settings-back-button"
           style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
           onPress={onBack}
           accessibilityRole="button"
         >
           <Text style={styles.backText}>← Back</Text>
         </Pressable>
-        <Text style={styles.titleText}>Settings</Text>
+        <Text testID="settings-title" style={styles.titleText}>
+          Settings
+        </Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
@@ -771,8 +808,20 @@ export function SettingsScreen({
           <Text style={styles.sectionLabel}>DISPLAY</Text>
           <View style={styles.card}>
             <View style={styles.settingRow}>
-              <Text style={styles.settingLabel}>Show Furigana</Text>
-              <Switch value={showFurigana} onValueChange={onToggleFurigana} />
+              <Pressable
+                testID="settings-furigana-toggle"
+                style={({ pressed }) => [styles.settingLabelButton, pressed && styles.pressed]}
+                onPress={() => onToggleFurigana(!showFurigana)}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: showFurigana }}
+              >
+                <Text style={styles.settingLabel}>Show Furigana</Text>
+              </Pressable>
+              <Switch
+                testID="settings-furigana-switch"
+                value={showFurigana}
+                onValueChange={onToggleFurigana}
+              />
             </View>
           </View>
         </View>
@@ -781,6 +830,7 @@ export function SettingsScreen({
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionLabel}>PRACTICE REMINDERS</Text>
             <Pressable
+              testID="settings-add-reminder-button"
               style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
               onPress={openAddEditor}
               accessibilityRole="button"
@@ -799,57 +849,66 @@ export function SettingsScreen({
                 </Text>
               </View>
             ) : (
-              sortedReminders.map((reminder, index) => (
-                <View
-                  key={reminder.id}
-                  style={[
-                    styles.reminderRow,
-                    index > EMPTY_COUNT && styles.reminderRowDivider,
-                  ]}
-                >
-                  <Pressable
-                    style={({ pressed }) => [styles.reminderMain, pressed && styles.pressed]}
-                    onPress={() => openEditEditor(reminder)}
+              sortedReminders.map((reminder, index) => {
+                const formattedTime = formatTime24h(reminder.hour, reminder.minute);
+                return (
+                  <View
+                    key={reminder.id}
+                    testID={`reminder-row-${formattedTime}`}
+                    collapsable={false}
+                    style={[
+                      styles.reminderRow,
+                      index > EMPTY_COUNT && styles.reminderRowDivider,
+                    ]}
                   >
-                    <Text
-                      style={[
-                        styles.reminderTimeText,
-                        !reminder.enabled && styles.reminderTextMuted,
-                      ]}
-                    >
-                      {formatTime24h(reminder.hour, reminder.minute)}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.reminderScheduleText,
-                        !reminder.enabled && styles.reminderTextMuted,
-                      ]}
-                    >
-                      {formatReminderSchedule(reminder)}
-                    </Text>
-                  </Pressable>
-
-                  <View style={styles.reminderActions}>
                     <Pressable
-                      style={({ pressed }) => [styles.rowActionButton, pressed && styles.pressed]}
+                      testID={`reminder-main-${formattedTime}`}
+                      style={({ pressed }) => [styles.reminderMain, pressed && styles.pressed]}
                       onPress={() => openEditEditor(reminder)}
                     >
-                      <Text style={styles.editActionText}>Edit</Text>
+                      <Text
+                        style={[
+                          styles.reminderTimeText,
+                          !reminder.enabled && styles.reminderTextMuted,
+                        ]}
+                      >
+                        {formattedTime}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.reminderScheduleText,
+                          !reminder.enabled && styles.reminderTextMuted,
+                        ]}
+                      >
+                        {formatReminderSchedule(reminder)}
+                      </Text>
                     </Pressable>
-                    <Pressable
-                      style={({ pressed }) => [styles.rowActionButton, pressed && styles.pressed]}
-                      onPress={() => handleDeleteReminder(reminder.id)}
-                      accessibilityLabel={`Delete ${formatTime24h(reminder.hour, reminder.minute)} reminder`}
-                    >
-                      <Text style={styles.deleteActionText}>Delete</Text>
-                    </Pressable>
-                    <Switch
-                      value={reminder.enabled}
-                      onValueChange={(val) => handleToggleReminder(reminder, val)}
-                    />
+
+                    <View style={styles.reminderActions}>
+                      <Pressable
+                        testID={`reminder-edit-${formattedTime}`}
+                        style={({ pressed }) => [styles.rowActionButton, pressed && styles.pressed]}
+                        onPress={() => openEditEditor(reminder)}
+                      >
+                        <Text style={styles.editActionText}>Edit</Text>
+                      </Pressable>
+                      <Pressable
+                        testID={`reminder-delete-${formattedTime}`}
+                        style={({ pressed }) => [styles.rowActionButton, pressed && styles.pressed]}
+                        onPress={() => handleDeleteReminder(reminder.id)}
+                        accessibilityLabel={`Delete ${formattedTime} reminder`}
+                      >
+                        <Text style={styles.deleteActionText}>Delete</Text>
+                      </Pressable>
+                      <Switch
+                        testID={`reminder-switch-${formattedTime}`}
+                        value={reminder.enabled}
+                        onValueChange={(val) => handleToggleReminder(reminder, val)}
+                      />
+                    </View>
                   </View>
-                </View>
-              ))
+                );
+              })
             )}
           </View>
         </View>
@@ -862,7 +921,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f7',
-    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? EMPTY_COUNT) : EMPTY_COUNT,
   },
   flex: {
     flex: 1,
@@ -931,6 +989,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 14,
+  },
+  settingLabelButton: {
+    flex: 1,
+    paddingVertical: 4,
   },
   settingLabel: {
     fontSize: 16,

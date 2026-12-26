@@ -1,15 +1,14 @@
 import React from 'react';
 import {
   FlatList,
-  Platform,
   Pressable,
   RefreshControl,
-  SafeAreaView,
-  StatusBar,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { IS_E2E_ENABLED } from '../e2e/e2eHarness';
 import {
   countLessonMastered,
   isLessonCompleted,
@@ -65,11 +64,16 @@ export function LessonsScreen({
 
     if (!activeLesson) {
       return (
-        <View style={[styles.heroCard, styles.heroCardCompleted]}>
+        <View
+          testID="current-lesson-hero"
+          style={[styles.heroCard, styles.heroCardCompleted]}
+        >
           <Text style={[styles.heroEyebrow, styles.heroEyebrowCompleted]}>
             CURRENT LESSON
           </Text>
-          <Text style={styles.heroTitle}>All Lessons Completed ✓</Text>
+          <Text testID="current-lesson-title" style={styles.heroTitle}>
+            All Lessons Completed ✓
+          </Text>
           <Text style={styles.heroSubtitle}>
             {totalMastered} / {totalWords} mastered · Ready for review
           </Text>
@@ -82,6 +86,7 @@ export function LessonsScreen({
             </Text>
           </View>
           <Pressable
+            testID="current-lesson-cta"
             style={({ pressed }) => [styles.heroButton, pressed && styles.pressed]}
             onPress={onPracticeAll}
             accessibilityRole="button"
@@ -98,10 +103,12 @@ export function LessonsScreen({
     const percent = total > EMPTY_COUNT ? Math.round((mastered / total) * FULL_PERCENT) : EMPTY_COUNT;
 
     return (
-      <View style={styles.heroCard}>
+      <View testID="current-lesson-hero" style={styles.heroCard}>
         <Text style={styles.heroEyebrow}>CURRENT LESSON</Text>
-        <Text style={styles.heroTitle}>{activeLesson.title}</Text>
-        <Text style={styles.heroSubtitle}>
+        <Text testID="current-lesson-title" style={styles.heroTitle}>
+          {activeLesson.title}
+        </Text>
+        <Text testID="current-lesson-subtitle" style={styles.heroSubtitle}>
           {mastered} / {total} mastered · {remaining} left
         </Text>
         <View style={styles.progressRow}>
@@ -111,6 +118,7 @@ export function LessonsScreen({
           <Text style={styles.progressPercent}>{percent}%</Text>
         </View>
         <Pressable
+          testID="current-lesson-cta"
           style={({ pressed }) => [styles.heroButton, pressed && styles.pressed]}
           onPress={() => onSelectLesson(activeLesson)}
           accessibilityRole="button"
@@ -124,8 +132,11 @@ export function LessonsScreen({
   const renderHeader = () => (
     <View style={styles.header}>
       <View style={styles.titleRow}>
-        <Text style={styles.appTitle}>Japanese Words</Text>
+        <Text testID="home-app-title" style={styles.appTitle}>
+          Japanese Words
+        </Text>
         <Pressable
+          testID="home-settings-button"
           style={({ pressed }) => [styles.settingsButton, pressed && styles.pressed]}
           onPress={onOpenSettings}
           accessibilityRole="button"
@@ -138,12 +149,14 @@ export function LessonsScreen({
       {renderCurrentLessonHero()}
 
       <Pressable
+        testID="practice-all-button"
         style={({ pressed }) => [styles.practiceAllButton, pressed && styles.pressed]}
         onPress={onPracticeAll}
       >
         <Text style={styles.practiceAllText}>Practice All Lessons</Text>
       </Pressable>
       <Pressable
+        testID="all-words-button"
         style={({ pressed }) => [styles.allWordsButton, pressed && styles.pressed]}
         onPress={onViewAllWords}
       >
@@ -165,6 +178,8 @@ export function LessonsScreen({
 
     return (
       <View
+        testID={`lesson-card-${item.id}`}
+        collapsable={false}
         style={[
           styles.card,
           isCompleted && styles.cardCompleted,
@@ -172,24 +187,25 @@ export function LessonsScreen({
         ]}
       >
         <Pressable
+          testID={`lesson-open-${item.id}`}
           style={({ pressed }) => [styles.cardBody, pressed && styles.pressed]}
           onPress={() => onSelectLesson(item)}
         >
           <View style={styles.cardHeader}>
             <Text style={styles.cardTitle}>{item.title}</Text>
             {isCurrent ? (
-              <View style={styles.currentBadge}>
+              <View testID={`lesson-badge-${item.id}`} style={styles.currentBadge}>
                 <Text style={styles.currentBadgeText}>Current</Text>
               </View>
             ) : (
               isCompleted && (
-                <View style={styles.completedBadge}>
+                <View testID={`lesson-badge-${item.id}`} style={styles.completedBadge}>
                   <Text style={styles.completedBadgeText}>Completed ✓</Text>
                 </View>
               )
             )}
           </View>
-          <Text style={styles.cardSubtitle}>
+          <Text testID={`lesson-subtitle-${item.id}`} style={styles.cardSubtitle}>
             {isCompleted
               ? `${mastered} / ${total} mastered · Tap to review`
               : `${mastered} / ${total} mastered · ${remaining} left`}
@@ -212,6 +228,7 @@ export function LessonsScreen({
         <View style={styles.cardFooter}>
           {!isCurrent && !isCompleted ? (
             <Pressable
+              testID={`lesson-set-current-${item.id}`}
               style={({ pressed }) => [styles.setCurrentButton, pressed && styles.pressed]}
               onPress={() => onSetCurrentLesson?.(item)}
               accessibilityRole="button"
@@ -222,6 +239,7 @@ export function LessonsScreen({
             <View />
           )}
           <Pressable
+            testID={`lesson-view-words-${item.id}`}
             style={({ pressed }) => [styles.wordsButton, pressed && styles.pressed]}
             onPress={() => onViewLessonWords(item)}
           >
@@ -233,8 +251,12 @@ export function LessonsScreen({
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView
+      edges={IS_E2E_ENABLED ? ['top', 'left', 'right'] : undefined}
+      style={styles.container}
+    >
       <FlatList
+        testID="lessons-flat-list"
         data={lessons}
         keyExtractor={(item) => item.id}
         renderItem={renderLesson}
@@ -250,7 +272,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f7',
-    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? EMPTY_COUNT) : EMPTY_COUNT,
   },
   listContent: {
     padding: 16,

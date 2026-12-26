@@ -1,0 +1,224 @@
+appId: com.onehedgehog.japanwords
+name: 02-word-stages-and-downgrading
+---
+- launchApp:
+    clearState: false
+    permissions:
+      notifications: allow
+      microphone: allow
+- assertVisible:
+    id: "current-lesson-hero"
+
+# Seed l01-05 (先生) at Stage 3 streak 1 (83%), all other 29 Lesson 1 words Mastered
+- runFlow:
+    file: ../subflows/open-preset.yaml
+    env:
+      PRESET: "stage-downgrade"
+
+- tapOn:
+    id: "lesson-view-words-lesson-01"
+- scrollUntilVisible:
+    element:
+      id: "word-percent-l01-05"
+    direction: DOWN
+- assertVisible:
+    id: "word-badge-text-l01-05"
+    text: "Pronunciation"
+- assertVisible:
+    id: "word-percent-l01-05"
+    text: "83%"
+- tapOn:
+    id: "words-back-button"
+
+# STG-02: Single-miss streak reset (1 -> 0) and recovery without stage drop
+- tapOn:
+    id: "current-lesson-cta"
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 3 · Pronunciation"
+- assertVisible:
+    id: "practice-streak-1"
+- tapOn:
+    id: "e2e-speech-fail-partial"
+- assertVisible:
+    id: "feedback-banner"
+    text: "Incorrect"
+- assertVisible:
+    id: "practice-streak-0"
+- tapOn:
+    id: "feedback-next-button"
+
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 3 · Pronunciation"
+- tapOn:
+    id: "e2e-speech-pass"
+- assertVisible:
+    id: "feedback-banner"
+    text: "Correct!"
+- assertVisible:
+    id: "practice-streak-1"
+- tapOn:
+    id: "feedback-next-button"
+
+# STG-03: Cascading 2-miss downgrade Stage 3 -> Stage 2
+- tapOn:
+    id: "e2e-speech-fail-partial"
+- tapOn:
+    id: "feedback-next-button"
+- tapOn:
+    id: "e2e-speech-fail-partial"
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 2 · Romaji"
+- tapOn:
+    id: "feedback-next-button"
+
+# Cascading 2-miss downgrade Stage 2 -> Stage 1 (must skip New Word intro!)
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 2 · Romaji"
+- tapOn:
+    id: "romaji-input"
+- inputText: "watashi"
+- tapOn:
+    id: "romaji-check-button"
+- assertVisible:
+    id: "feedback-diff-box"
+- tapOn:
+    id: "feedback-next-button"
+
+- tapOn:
+    id: "romaji-input"
+- inputText: "watashi"
+- tapOn:
+    id: "romaji-check-button"
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 1 · Choice"
+- tapOn:
+    id: "feedback-next-button"
+
+# Demoted Stage 1 word is quizzed directly (no New Word intro card)
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 1 · Choice"
+- assertNotVisible:
+    id: "intro-got-it-button"
+
+# STG-05a: Tapping a Mastered distractor immediately demotes it to Stage 3 with notice
+- tapOn:
+    id: "e2e-choice-wrong-mastered-0"
+- assertVisible:
+    id: "feedback-banner"
+    text: "Incorrect"
+- assertVisible:
+    id: "feedback-demoted-notice"
+- assertVisible:
+    id: "practice-session-deck-text"
+    text: ".*28/30 mastered.*"
+- scrollUntilVisible:
+    element:
+      id: "feedback-next-button"
+    direction: DOWN
+- tapOn:
+    id: "feedback-next-button"
+
+# Next scheduled card is the newly demoted distractor back at Stage 3 · Pronunciation
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 3 · Pronunciation"
+
+# STG-05b + Stage 1 Floor: Tapping an unmastered distractor shows no demotion notice, and 2 misses at Stage 1 stay Choice (0%), not New
+- runFlow:
+    file: ../subflows/open-preset.yaml
+    env:
+      PRESET: "unmastered-distractor"
+
+- tapOn:
+    id: "current-lesson-cta"
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 1 · Choice"
+- tapOn:
+    id: "e2e-choice-wrong-unmastered-0"
+- assertVisible:
+    id: "feedback-banner"
+    text: "Incorrect"
+- assertNotVisible:
+    id: "feedback-demoted-notice"
+- tapOn:
+    id: "practice-back-button"
+
+- tapOn:
+    id: "current-lesson-cta"
+- tapOn:
+    id: "e2e-choice-wrong-unmastered-0"
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 1 · Choice"
+- tapOn:
+    id: "practice-back-button"
+
+- tapOn:
+    id: "lesson-view-words-lesson-01"
+- scrollUntilVisible:
+    element:
+      id: "word-percent-l01-05"
+    direction: DOWN
+- assertVisible:
+    id: "word-badge-text-l01-05"
+    text: "Choice"
+- assertVisible:
+    id: "word-percent-l01-05"
+    text: "0%"
+
+# STG-04: Review-mode 2-miss Mastered -> Stage 3 downgrade
+- runFlow:
+    file: ../subflows/open-preset.yaml
+    env:
+      PRESET: "lesson1-final-step"
+
+- tapOn:
+    id: "current-lesson-cta"
+- tapOn:
+    id: "e2e-speech-pass"
+- tapOn:
+    id: "feedback-next-button"
+- assertVisible:
+    id: "summary-title"
+    text: "Lesson Complete!"
+- tapOn:
+    id: "summary-secondary-button"
+
+- assertVisible:
+    id: "practice-session-deck-text"
+    text: ".*Review.*"
+# Miss #1 on reviewed Mastered word (re-queued 2 turns later; stays Mastered after 1 miss)
+- tapOn:
+    id: "e2e-speech-fail-partial"
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Mastered"
+- tapOn:
+    id: "feedback-next-button"
+# Intermediate review card
+- tapOn:
+    id: "e2e-speech-pass"
+- tapOn:
+    id: "feedback-next-button"
+# Re-queued word returns -> Miss #2 demotes Mastered -> Stage 3 · Pronunciation
+- tapOn:
+    id: "e2e-speech-fail-partial"
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 3 · Pronunciation"
+- tapOn:
+    id: "practice-back-button"
+
+# Lesson 1 returned from Completed to 29 / 30 mastered · 1 left while CURRENT LESSON stays Lesson 2
+- assertVisible:
+    id: "current-lesson-title"
+    text: "2課 単語"
+- assertVisible:
+    text: ".*29 / 30 mastered · 1 left.*"

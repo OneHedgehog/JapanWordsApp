@@ -1,0 +1,6 @@
+# Happy Path & Persistence Verification
+
+- Cold launch on a fresh install renders the `Japanese Words` header below the status bar, defaults `CURRENT LESSON` hero card and `Current` list badge to Lesson 1 (`0 / 30 mastered · 30 left`), and keeps `Show Furigana` enabled by default.
+- Starting practice presents an unseen word as a `New Word` introduction card (Kanji + Furigana, Russian translation, romaji, auto-played `ja-JP` TTS); tapping `Got it` marks the word introduced without decrementing remaining session cards.
+- Answering a word twice consecutively in each active stage graduates it cleanly across `Stage 1 · Choice` (revealing `RU -> JP` option speaker icons only after answering) -> `Stage 2 · Romaji` (accepting Hepburn/Kunrei romaji converted live to kana) -> `Stage 3 · Pronunciation` (via both typing fallback and spoken `ja-JP` recognition) -> `Mastered` (`100%`), finishing with `Lesson Complete!` when all lesson words are mastered.
+- Toggling `Show Furigana` off in `Settings` hides furigana above kanji words across screens, persists alongside word mastery progress across full app stop and cold restart, and tapping `↺ Reset` on a `Mastered ✓` word in `View words` returns it to `New` (`0%`).

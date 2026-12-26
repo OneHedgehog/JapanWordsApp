@@ -10,8 +10,15 @@ permissions:
   contents: write
 
 jobs:
+  e2e:
+    uses: ./.github/workflows/e2e.yml
+    secrets: inherit
+
   build-android-apk:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.apk.outputs.tag }}
+      apk_name: ${{ steps.apk.outputs.apk_name }}
 
     steps:
       - name: Checkout repository
@@ -41,6 +48,10 @@ jobs:
         working-directory: frontend
         run: npm ci
 
+      - name: Typecheck frontend
+        working-directory: frontend
+        run: npm run typecheck
+
       - name: Prebuild Android project
         working-directory: frontend
         run: npx expo prebuild --platform android --clean --no-install
@@ -69,13 +80,26 @@ jobs:
           name: ${{ steps.apk.outputs.apk_name }}
           path: ${{ steps.apk.outputs.apk_name }}
 
+  publish-release:
+    needs:
+      - e2e
+      - build-android-apk
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download APK build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build-android-apk.outputs.apk_name }}
+          path: .
+
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="${{ steps.apk.outputs.tag }}"
-          APK="${{ steps.apk.outputs.apk_name }}"
+          TAG="${{ needs.build-android-apk.outputs.tag }}"
+          APK="${{ needs.build-android-apk.outputs.apk_name }}"
           if gh release view "${TAG}" >/dev/null 2>&1; then
             gh release upload "${TAG}" "${APK}" --clobber
           else

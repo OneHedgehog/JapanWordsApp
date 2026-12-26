@@ -19,15 +19,15 @@ The system SHALL track each word independently across the `Stage` enum (`Stage.M
 
 #### Scenario: Demote word after two consecutive misses
 - **WHEN** a word at `Stage.RomajiTyping` with a miss streak of 1 is answered incorrectly
-- **THEN** the word demotes to `Stage.MultipleChoice` with streak 0 and miss streak 0
+- **THEN** the word demotes to `Stage.MultipleChoice` with streak 0, miss streak 0, and `introduced: true` so it skips re-introduction
 
 #### Scenario: Demote mastered word during review after two consecutive misses
 - **WHEN** a word at `Stage.Mastered` with a miss streak of 1 is answered incorrectly during review
-- **THEN** the word demotes to the final stage in `PRACTICE_STAGES` (`Stage.RomajiTyping`) with streak 0 and miss streak 0 so it can be re-learned
+- **THEN** the word demotes to the final stage in `PRACTICE_STAGES` (`Stage.RomajiTyping`) with streak 0, miss streak 0, and `introduced: true` so it can be re-learned
 
 #### Scenario: Floor demotion at Stage 1
 - **WHEN** a word at `Stage.MultipleChoice` is answered incorrectly twice in a row
-- **THEN** the word remains at `Stage.MultipleChoice` with streak 0 and miss streak 0
+- **THEN** the word remains at `Stage.MultipleChoice` with streak 0, miss streak 0, and `introduced: true` so it skips re-introduction
 
 ### Requirement: Deduplicated multiple-choice distractors
 The system SHALL generate four shuffled answer choices for Stage 1 (the target word plus three distractors) drawn exclusively from the active practice deck (the selected lesson during single-lesson practice, or all loaded lessons during combined practice) and MUST ensure no two choices share the same Russian translation.
@@ -107,7 +107,7 @@ The system SHALL compute each word's mastery percentage (`0` to `100`, rounded t
 - **THEN** an untouched `Stage.MultipleChoice` word returns `0%`, `Stage.MultipleChoice` with streak `1` returns `25%`, `Stage.RomajiTyping` with streak `0` returns `50%`, `Stage.RomajiTyping` with streak `1` returns `75%`, and `Stage.Mastered` returns `100%`
 
 ### Requirement: Word introduction state tracking
-The system SHALL track whether each word has been introduced before its first quiz via an optional `introduced` flag on `WordProgress`. A word SHALL be treated as already introduced when `introduced === true`, `stage > Stage.MultipleChoice`, `streak > 0`, or `missStreak > 0`, so previously practiced words are not re-introduced. Marking a word introduced SHALL persist `introduced: true` without altering its stage, streak, or mastery percentage, and introduced words SHALL count as started in the active batch.
+The system SHALL track whether each word has been introduced before its first quiz via an optional `introduced` flag on `WordProgress`. A word SHALL be treated as already introduced when `introduced === true`, `stage > Stage.MultipleChoice`, `streak > 0`, or `missStreak > 0`, so previously practiced words are not re-introduced. Marking a word introduced or recording any quiz answer (`recordAnswer`) SHALL persist `introduced: true` (including across demotions to `Stage.MultipleChoice` and Stage 1 floor resets) without altering its stage, streak, or mastery percentage beyond normal progression rules, and introduced words SHALL count as started in the active batch.
 
 #### Scenario: Untouched word requires introduction
 - **WHEN** a word has no saved `WordProgress` entry (or was reset)

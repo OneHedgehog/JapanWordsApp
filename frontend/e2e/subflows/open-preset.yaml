@@ -1,0 +1,10 @@
+appId: com.onehedgehog.japanwords
+---
+- tapOn:
+    id: "e2e-menu-toggle"
+- tapOn:
+    id: "e2e-apply-${PRESET}"
+- assertVisible:
+    id: "e2e-active-${PRESET}"
+- assertVisible:
+    id: "current-lesson-hero"

@@ -16,4 +16,4 @@ Whenever code is added, modified, or removed in a way that changes behavior, dat
 
 ## Ignore E2E Scenarios for Now
 
-- Do not read, index, or modify files under `e2e/` (including `e2e/scenarios/*.md`) unless the user explicitly asks to work on E2E scenarios.
+- Do not read, index, or modify files under `frontend/e2e/` (including `frontend/e2e/scenarios/*.md`) unless the user explicitly asks to work on E2E scenarios.

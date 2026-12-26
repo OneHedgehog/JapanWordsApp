@@ -1,16 +1,20 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Platform,
   Pressable,
-  SafeAreaView,
   SectionList,
-  StatusBar,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { JapaneseWord } from '../components/JapaneseWord';
-import { FULL_PERCENT, defaultProgress, wordMasteryPercent } from '../engine/learning';
+import { IS_E2E_ENABLED } from '../e2e/e2eHarness';
+import {
+  FULL_PERCENT,
+  defaultProgress,
+  isWordIntroduced,
+  wordMasteryPercent,
+} from '../engine/learning';
 import { Stage, WordEntry, WordProgress } from '../types';
 
 const SINGLE_SECTION_COUNT = 1;
@@ -55,11 +59,7 @@ interface WordsScreenProps {
 }
 
 function isWordUntouched(wordProgress: WordProgress): boolean {
-  return (
-    wordProgress.stage === Stage.MultipleChoice &&
-    wordProgress.streak === 0 &&
-    wordProgress.missStreak === 0
-  );
+  return !isWordIntroduced(wordProgress);
 }
 
 function buildInitialExpanded(
@@ -205,6 +205,7 @@ export function WordsScreen({
 
     return (
       <Pressable
+        testID={`words-section-${section.id}`}
         style={({ pressed }) => [
           styles.sectionHeader,
           isSectionCompleted && styles.sectionHeaderCompleted,
@@ -254,7 +255,11 @@ export function WordsScreen({
     const badgeLabel = isNew ? 'New' : STAGE_BADGE_LABELS[wordProgress.stage];
 
     return (
-      <View style={[styles.wordCard, isMastered && styles.wordCardMastered]}>
+      <View
+        testID={`word-card-${item.id}`}
+        collapsable={false}
+        style={[styles.wordCard, isMastered && styles.wordCardMastered]}
+      >
         <View style={styles.wordHeader}>
           <View style={styles.japaneseContainer}>
             <JapaneseWord
@@ -265,6 +270,7 @@ export function WordsScreen({
             />
           </View>
           <View
+            testID={`word-badge-${item.id}`}
             style={[
               styles.badge,
               isMastered
@@ -275,6 +281,7 @@ export function WordsScreen({
             ]}
           >
             <Text
+              testID={`word-badge-text-${item.id}`}
               style={[
                 styles.badgeText,
                 isMastered
@@ -303,6 +310,7 @@ export function WordsScreen({
             />
           </View>
           <Text
+            testID={`word-percent-${item.id}`}
             style={[
               styles.percentText,
               isMastered && styles.percentTextMastered,
@@ -315,6 +323,7 @@ export function WordsScreen({
         {isMastered && (
           <View style={styles.cardActions}>
             <Pressable
+              testID={`word-reset-${item.id}`}
               style={({ pressed }) => [
                 styles.resetButton,
                 pressed && styles.pressed,
@@ -332,19 +341,23 @@ export function WordsScreen({
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView
+      edges={IS_E2E_ENABLED ? ['top', 'left', 'right'] : undefined}
+      style={styles.container}
+    >
       <View style={styles.topBar}>
         <Pressable
+          testID="words-back-button"
           style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
           onPress={onBack}
         >
           <Text style={styles.backText}>← Back</Text>
         </Pressable>
         <View style={styles.titleBlock}>
-          <Text style={styles.titleText} numberOfLines={1}>
+          <Text testID="words-title" style={styles.titleText} numberOfLines={1}>
             {title}
           </Text>
-          <Text style={styles.summaryText}>
+          <Text testID="words-summary-count" style={styles.summaryText}>
             {counts.mastered} / {counts.all} mastered
           </Text>
         </View>
@@ -356,6 +369,7 @@ export function WordsScreen({
           return (
             <Pressable
               key={option.key}
+              testID={`words-filter-${option.key}`}
               style={({ pressed }) => [
                 styles.filterTab,
                 active && styles.filterTabActive,
@@ -379,10 +393,11 @@ export function WordsScreen({
 
       {showSectionHeaders && renderedSections.length > SINGLE_SECTION_COUNT && (
         <View style={styles.sectionControlsBar}>
-          <Text style={styles.sectionControlsCount}>
+          <Text testID="words-sections-count" style={styles.sectionControlsCount}>
             {renderedSections.length} lessons
           </Text>
           <Pressable
+            testID="words-toggle-all-sections"
             style={({ pressed }) => [
               styles.sectionControlsButton,
               pressed && styles.pressed,
@@ -397,6 +412,7 @@ export function WordsScreen({
       )}
 
       <SectionList
+        testID="words-section-list"
         sections={renderedSections}
         keyExtractor={(item) => item.id}
         renderItem={renderWord}
@@ -413,7 +429,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f7',
-    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) : 0,
   },
   topBar: {
     flexDirection: 'row',
