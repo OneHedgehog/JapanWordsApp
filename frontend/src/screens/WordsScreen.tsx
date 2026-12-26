@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { JapaneseWord } from '../components/JapaneseWord';
+import { IS_E2E_ENABLED } from '../e2e/e2eHarness';
 import {
   FULL_PERCENT,
   defaultProgress,
@@ -340,7 +341,10 @@ export function WordsScreen({
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView
+      edges={IS_E2E_ENABLED ? ['top', 'left', 'right'] : undefined}
+      style={styles.container}
+    >
       <View style={styles.topBar}>
         <Pressable
           testID="words-back-button"

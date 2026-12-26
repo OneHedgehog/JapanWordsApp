@@ -209,6 +209,10 @@ export function PracticeScreen({
     createSessionState(words, progress, effectivePool, forcedChoiceDirection),
   );
   const romajiInputRef = useRef<React.ComponentRef<typeof TextInput> | null>(null);
+  const practiceScrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
+  const safeEdges = IS_E2E_ENABLED
+    ? (['top', 'left', 'right'] as const)
+    : undefined;
 
   useEffect(() => {
     if (
@@ -223,6 +227,13 @@ export function PracticeScreen({
     }
   }, [session.card, session.sessionFinished]);
 
+  useEffect(() => {
+    if (!session.sessionFinished && session.card && session.card.isCorrect !== null) {
+      requestAnimationFrame(() => {
+        practiceScrollRef.current?.scrollToEnd({ animated: false });
+      });
+    }
+  }, [session.card?.isCorrect, session.sessionFinished]);
   const masteredNow = countMasteredWords(words, progress);
   const allMastered = words.length > 0 && masteredNow === words.length;
   const liveRemainingSteps = countRemainingLessonSteps(words, progress);
@@ -255,7 +266,7 @@ export function PracticeScreen({
     const lessonRatio = words.length > 0 ? masteredNow / words.length : 0;
 
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView edges={safeEdges} style={styles.container}>
         <View style={styles.topBar}>
           <Pressable
             testID="practice-back-button"
@@ -379,7 +390,7 @@ export function PracticeScreen({
 
   if (!card) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView edges={safeEdges} style={styles.container}>
         <View style={styles.topBar}>
           <Pressable
             style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
@@ -570,7 +581,7 @@ export function PracticeScreen({
   let wrongUnmasteredIndex = 0;
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView edges={safeEdges} style={styles.container}>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -649,6 +660,7 @@ export function PracticeScreen({
         </View>
 
         <ScrollView
+          ref={practiceScrollRef}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >

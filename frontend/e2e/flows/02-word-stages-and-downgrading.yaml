@@ -117,6 +117,10 @@ name: 02-word-stages-and-downgrading
 - assertVisible:
     id: "practice-session-deck-text"
     text: ".*28/30 mastered.*"
+- scrollUntilVisible:
+    element:
+      id: "feedback-next-button"
+    direction: DOWN
 - tapOn:
     id: "feedback-next-button"
 

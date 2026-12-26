@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { IS_E2E_ENABLED } from '../e2e/e2eHarness';
 import {
   countLessonMastered,
   isLessonCompleted,
@@ -250,7 +251,10 @@ export function LessonsScreen({
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView
+      edges={IS_E2E_ENABLED ? ['top', 'left', 'right'] : undefined}
+      style={styles.container}
+    >
       <FlatList
         testID="lessons-flat-list"
         data={lessons}

@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { IS_E2E_ENABLED } from '../e2e/e2eHarness';
 import { FULL_PERCENT } from '../engine/learning';
 import {
   NotificationPermissionState,
@@ -450,7 +451,10 @@ export function SettingsScreen({
     });
 
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView
+        edges={IS_E2E_ENABLED ? ['top', 'left', 'right'] : undefined}
+        style={styles.container}
+      >
         <View style={styles.editorHeader}>
           <Pressable
             testID="editor-cancel-button"
@@ -782,7 +786,10 @@ export function SettingsScreen({
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView
+      edges={IS_E2E_ENABLED ? ['top', 'left', 'right'] : undefined}
+      style={styles.container}
+    >
       <View style={styles.topBar}>
         <Pressable
           testID="settings-back-button"
