@@ -6,6 +6,11 @@ name: 01-happy-path-and-persistence
     permissions:
       notifications: allow
       microphone: allow
+- runFlow:
+    when:
+      visible: "Close app"
+    commands:
+      - tapOn: "Close app"
 - assertVisible:
     id: "current-lesson-hero"
 

@@ -5,6 +5,7 @@ export PATH="${HOME}/.maestro/bin:${PATH}"
 export MAESTRO_CLI_NO_ANALYTICS=1
 
 adb wait-for-device
+adb shell settings put secure anr_show_background 0 || true
 adb install -r frontend/android/app/build/outputs/apk/release/app-release.apk
 
 mkdir -p e2e-videos/android

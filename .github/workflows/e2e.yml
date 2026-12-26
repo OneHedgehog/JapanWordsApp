@@ -99,24 +99,12 @@ jobs:
 
   e2e-ios:
     name: iOS Simulator E2E
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 45
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Select Xcode 26 (Swift 6.2)
-        run: |
-          XCODE_26="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1 || true)"
-          if [[ -z "${XCODE_26}" ]]; then
-            echo "Xcode 26 not found on runner; available installs:" >&2
-            ls -d /Applications/Xcode*.app >&2 || true
-            exit 1
-          fi
-          sudo xcode-select -s "${XCODE_26}/Contents/Developer"
-          xcodebuild -version
-          swift --version
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
