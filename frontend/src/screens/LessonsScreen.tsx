@@ -229,6 +229,7 @@ export function LessonsScreen({
           {!isCurrent && !isCompleted ? (
             <Pressable
               testID={`lesson-set-current-${item.id}`}
+              hitSlop={8}
               style={({ pressed }) => [styles.setCurrentButton, pressed && styles.pressed]}
               onPress={() => onSetCurrentLesson?.(item)}
               accessibilityRole="button"
@@ -240,6 +241,7 @@ export function LessonsScreen({
           )}
           <Pressable
             testID={`lesson-view-words-${item.id}`}
+            hitSlop={8}
             style={({ pressed }) => [styles.wordsButton, pressed && styles.pressed]}
             onPress={() => onViewLessonWords(item)}
           >
@@ -262,6 +264,8 @@ export function LessonsScreen({
         renderItem={renderLesson}
         ListHeaderComponent={renderHeader}
         contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={!IS_E2E_ENABLED}
+        showsHorizontalScrollIndicator={!IS_E2E_ENABLED}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       />
     </SafeAreaView>

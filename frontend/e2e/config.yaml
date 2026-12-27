@@ -1,5 +1,10 @@
 flows:
   - "flows/*"
+platform:
+  ios:
+    disableAnimations: true
+  android:
+    disableAnimations: true
 executionOrder:
   continueOnFailure: false
   flowsOrder:

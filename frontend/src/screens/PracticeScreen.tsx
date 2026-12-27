@@ -663,6 +663,8 @@ export function PracticeScreen({
           ref={practiceScrollRef}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={!IS_E2E_ENABLED}
+          showsHorizontalScrollIndicator={!IS_E2E_ENABLED}
         >
           {card.isIntro ? (
             <View style={styles.stageSection}>

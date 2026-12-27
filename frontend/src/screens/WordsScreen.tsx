@@ -324,6 +324,7 @@ export function WordsScreen({
           <View style={styles.cardActions}>
             <Pressable
               testID={`word-reset-${item.id}`}
+              hitSlop={8}
               style={({ pressed }) => [
                 styles.resetButton,
                 pressed && styles.pressed,
@@ -348,6 +349,7 @@ export function WordsScreen({
       <View style={styles.topBar}>
         <Pressable
           testID="words-back-button"
+          hitSlop={8}
           style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
           onPress={onBack}
         >
@@ -419,6 +421,8 @@ export function WordsScreen({
         renderSectionHeader={renderSectionHeader}
         ListEmptyComponent={renderEmptyState}
         stickySectionHeadersEnabled={false}
+        showsVerticalScrollIndicator={!IS_E2E_ENABLED}
+        showsHorizontalScrollIndicator={!IS_E2E_ENABLED}
         contentContainerStyle={styles.listContent}
       />
     </SafeAreaView>

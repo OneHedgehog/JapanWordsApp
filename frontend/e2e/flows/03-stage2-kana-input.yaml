@@ -18,6 +18,7 @@ name: 03-stage2-kana-input
 # 1. Katakana word プール ("бассейн") accepted in BOTH Hiragana (あ) and Katakana (ア) modes
 - tapOn:
     id: "current-lesson-cta"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "practice-stage-badge-text"
     text: "Stage 2 · Romaji"
@@ -27,43 +28,52 @@ name: 03-stage2-kana-input
 - assertVisible: "ぷーる"
 - tapOn:
     id: "romaji-check-button"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "feedback-banner"
     text: "Correct!"
 - tapOn:
     id: "feedback-next-button"
+    retryTapIfNoChange: true
 
 - tapOn:
     id: "script-toggle-katakana"
+    retryTapIfNoChange: true
 - tapOn:
     id: "romaji-input"
 - inputText: "pu-ru"
 - assertVisible: "プール"
 - tapOn:
     id: "romaji-check-button"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "feedback-banner"
     text: "Correct!"
 - tapOn:
     id: "practice-back-button"
+    retryTapIfNoChange: true
 
 # 2. Mixed Katakana + Hiragana word アメリカじん via script toggle (ア -> あ) + trailing n finalization
 - tapOn:
     id: "lesson-open-lesson-01"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "practice-stage-badge-text"
     text: "Stage 2 · Romaji"
 - tapOn:
     id: "script-toggle-katakana"
+    retryTapIfNoChange: true
 - tapOn:
     id: "romaji-input"
 - inputText: "amerika"
 - assertVisible: "アメリカ"
 - tapOn:
     id: "script-toggle-hiragana"
+    retryTapIfNoChange: true
 - inputText: "jin"
 - tapOn:
     id: "romaji-check-button"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "feedback-banner"
     text: "Correct!"

@@ -95,15 +95,21 @@ export default function App() {
   }, []);
 
   const applyE2ESeed = useCallback(async (seed: E2ESeedPayload): Promise<void> => {
+    setActiveE2EPreset(null);
     setE2eApplying(true);
     await Promise.all([saveProgress(seed.progress), saveSettings(seed.settings)]);
     setProgress(seed.progress);
     setSettings(seed.settings);
     setForcedChoiceDirection(seed.forcedChoiceDirection);
-    setActiveE2EPreset(seed.preset);
     setE2eSeedVersion((prev) => prev + 1);
     setActiveScreen({ kind: 'lessons' });
     setE2eApplying(false);
+    // Expose e2e-active-<preset> only after LessonsScreen commits its native touch responders
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setActiveE2EPreset(seed.preset);
+      });
+    });
   }, []);
 
   const applyE2EUrl = useCallback(

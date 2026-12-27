@@ -36,6 +36,7 @@ name: 05-current-lesson-tracking
     direction: DOWN
 - tapOn:
     id: "lesson-set-current-lesson-02"
+    retryTapIfNoChange: true
 - scrollUntilVisible:
     element:
       id: "current-lesson-title"
@@ -50,8 +51,10 @@ name: 05-current-lesson-tracking
     direction: DOWN
 - tapOn:
     id: "lesson-view-words-lesson-03"
+    retryTapIfNoChange: true
 - tapOn:
     id: "words-back-button"
+    retryTapIfNoChange: true
 - scrollUntilVisible:
     element:
       id: "current-lesson-title"
@@ -78,15 +81,19 @@ name: 05-current-lesson-tracking
     text: "Урок 1 — 1課 単語"
 - tapOn:
     id: "current-lesson-cta"
+    retryTapIfNoChange: true
 - tapOn:
     id: "e2e-speech-pass"
+    retryTapIfNoChange: true
 - tapOn:
     id: "feedback-next-button"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "summary-title"
     text: "Lesson Complete!"
 - tapOn:
     id: "summary-primary-button"
+    retryTapIfNoChange: true
 
 # Auto-advanced to Lesson 2
 - assertVisible:
@@ -96,19 +103,23 @@ name: 05-current-lesson-tracking
 # Viewing words and reviewing 100% Completed Lesson 1 preserves Lesson 2 as CURRENT LESSON
 - tapOn:
     id: "lesson-view-words-lesson-01"
+    retryTapIfNoChange: true
 - tapOn:
     id: "words-back-button"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "current-lesson-title"
     text: "2課 単語"
 
 - tapOn:
     id: "lesson-open-lesson-01"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "practice-session-deck-text"
     text: ".*Review.*"
 - tapOn:
     id: "practice-back-button"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "current-lesson-title"
     text: "2課 単語"
@@ -121,12 +132,16 @@ name: 05-current-lesson-tracking
 
 - tapOn:
     id: "current-lesson-cta"
+    retryTapIfNoChange: true
 - tapOn:
     id: "e2e-speech-pass"
+    retryTapIfNoChange: true
 - tapOn:
     id: "feedback-next-button"
+    retryTapIfNoChange: true
 - tapOn:
     id: "summary-primary-button"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "current-lesson-title"
     text: "All Lessons Completed ✓"
