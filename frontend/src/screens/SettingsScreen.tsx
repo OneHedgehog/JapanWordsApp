@@ -501,6 +501,7 @@ export function SettingsScreen({
             style={styles.flex}
             contentContainerStyle={styles.editorContent}
             keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={!IS_E2E_ENABLED}
           >
             <Text style={styles.sectionLabel}>TIME (24H)</Text>
             <View style={styles.timePickerCard}>
@@ -803,7 +804,10 @@ export function SettingsScreen({
         </Text>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={!IS_E2E_ENABLED}
+      >
         <View style={styles.sectionBlock}>
           <Text style={styles.sectionLabel}>DISPLAY</Text>
           <View style={styles.card}>

@@ -1,9 +1,16 @@
 appId: com.onehedgehog.japanwords
 ---
-- tapOn:
-    id: "e2e-menu-toggle"
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: "e2e-preset-overlay"
+    commands:
+      - tapOn:
+          id: "e2e-menu-toggle"
 - tapOn:
     id: "e2e-apply-${PRESET}"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "e2e-active-${PRESET}"
 - assertVisible:

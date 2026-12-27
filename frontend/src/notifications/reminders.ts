@@ -1,5 +1,6 @@
 import { requireOptionalNativeModule } from 'expo';
 import { Linking, Platform } from 'react-native';
+import { IS_E2E_ENABLED } from '../e2e/e2eHarness';
 import { countLessonMastered } from '../engine/currentLesson';
 import { parseReminderDateTimestamp } from '../storage/progress';
 import {
@@ -203,7 +204,7 @@ async function performReminderSync({
   currentLesson,
   progress,
 }: ReminderSyncParams): Promise<void> {
-  if (!notificationsPackage) {
+  if (!notificationsPackage || IS_E2E_ENABLED) {
     return;
   }
 

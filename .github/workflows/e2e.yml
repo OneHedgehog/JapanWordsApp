@@ -7,6 +7,13 @@ on:
   workflow_call:
   workflow_dispatch:
 
+concurrency:
+  group: e2e-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  MAESTRO_VERSION: '2.14.0'
+
 jobs:
   e2e-android:
     name: Android Emulator E2E
@@ -70,9 +77,18 @@ jobs:
           unzip -p frontend/android/app/build/outputs/apk/release/app-release.apk assets/index.android.bundle | grep -aq "e2e-menu-toggle"
           echo "Verified e2e-menu-toggle present in Android bundle."
 
+      - name: Cache Maestro CLI
+        id: maestro-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.maestro
+          key: maestro-${{ runner.os }}-${{ runner.arch }}-${{ env.MAESTRO_VERSION }}
+
       - name: Install Maestro CLI
         run: |
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          if [[ "${{ steps.maestro-cache.outputs.cache-hit }}" != "true" ]]; then
+            curl -fsSL "https://get.maestro.mobile.dev" | MAESTRO_VERSION="${MAESTRO_VERSION}" bash
+          fi
           echo "${HOME}/.maestro/bin" >> "$GITHUB_PATH"
 
       - name: Run Maestro E2E flows on Android Emulator
@@ -119,17 +135,46 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Resolve Xcode version
+        id: xcode
+        run: |
+          XCODE_VER="$(xcodebuild -version | tr '\n' '-' | tr ' ' '_')"
+          echo "version=${XCODE_VER}" >> "$GITHUB_OUTPUT"
+
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
 
-      - name: Prebuild iOS E2E project
+      - name: Prebuild iOS E2E project (without pod install)
         working-directory: frontend
         env:
           EXPO_PUBLIC_E2E: '1'
         run: |
           echo "EXPO_PUBLIC_E2E=1" > .env.local
-          npx expo prebuild --platform ios --clean
+          npx expo prebuild --platform ios --clean --no-install
+
+      - name: Cache iOS CocoaPods
+        uses: actions/cache@v4
+        with:
+          path: |
+            frontend/ios/Pods
+            frontend/ios/Podfile.lock
+            ~/Library/Caches/CocoaPods
+          key: ios-pods-${{ runner.os }}-${{ runner.arch }}-${{ steps.xcode.outputs.version }}-${{ hashFiles('frontend/package-lock.json', 'frontend/app.json', 'frontend/app.config.ts', 'frontend/ios/Podfile') }}
+          restore-keys: |
+            ios-pods-${{ runner.os }}-${{ runner.arch }}-${{ steps.xcode.outputs.version }}-
+
+      - name: Install iOS CocoaPods
+        working-directory: frontend/ios
+        run: pod install
+
+      - name: Cache iOS Xcode DerivedData
+        uses: actions/cache@v4
+        with:
+          path: frontend/ios/build
+          key: ios-deriveddata-${{ runner.os }}-${{ runner.arch }}-${{ steps.xcode.outputs.version }}-${{ hashFiles('frontend/package-lock.json', 'frontend/app.json', 'frontend/app.config.ts', 'frontend/ios/Podfile.lock') }}
+          restore-keys: |
+            ios-deriveddata-${{ runner.os }}-${{ runner.arch }}-${{ steps.xcode.outputs.version }}-
 
       - name: Build unsigned iOS Simulator app
         working-directory: frontend
@@ -138,6 +183,9 @@ jobs:
         run: |
           WORKSPACE="$(find ios -maxdepth 1 -name '*.xcworkspace' | head -n 1)"
           SCHEME="$(basename "${WORKSPACE}" .xcworkspace)"
+          # Force a fresh app target build + JS bundle from the current checkout while reusing cached native Pods
+          rm -rf "ios/build/Build/Products/Release-iphonesimulator/${SCHEME}.app" \
+                 "ios/build/Build/Intermediates.noindex/${SCHEME}.build"
           xcodebuild \
             -workspace "${WORKSPACE}" \
             -scheme "${SCHEME}" \
@@ -180,9 +228,18 @@ jobs:
           APP_BUNDLE="$(find ios/build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -n 1)"
           xcrun simctl install "${DEVICE_UDID}" "${APP_BUNDLE}"
 
+      - name: Cache Maestro CLI
+        id: maestro-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.maestro
+          key: maestro-${{ runner.os }}-${{ runner.arch }}-${{ env.MAESTRO_VERSION }}
+
       - name: Install Maestro CLI
         run: |
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          if [[ "${{ steps.maestro-cache.outputs.cache-hit }}" != "true" ]]; then
+            curl -fsSL "https://get.maestro.mobile.dev" | MAESTRO_VERSION="${MAESTRO_VERSION}" bash
+          fi
           echo "${HOME}/.maestro/bin" >> "$GITHUB_PATH"
 
       - name: Run Maestro E2E flows on iOS Simulator

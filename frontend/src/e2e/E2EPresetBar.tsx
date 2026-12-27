@@ -44,7 +44,10 @@ export function E2EPresetBar({ activePreset, onSelectPreset }: E2EPresetBarProps
               <Text style={styles.closeButtonText}>Close</Text>
             </Pressable>
           </View>
-          <ScrollView contentContainerStyle={styles.overlayList}>
+          <ScrollView
+            contentContainerStyle={styles.overlayList}
+            showsVerticalScrollIndicator={!IS_E2E_ENABLED}
+          >
             {E2E_PRESET_LIST.map((preset) => (
               <Pressable
                 key={preset}

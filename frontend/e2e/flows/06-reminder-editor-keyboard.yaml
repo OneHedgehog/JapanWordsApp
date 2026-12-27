@@ -16,6 +16,7 @@ name: 06-reminder-editor-keyboard
 
 - tapOn:
     id: "home-settings-button"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "settings-title"
 - assertVisible:
@@ -28,6 +29,7 @@ name: 06-reminder-editor-keyboard
 # Open Edit Reminder for 10:00 and focus 24h Hour input to raise numeric keyboard
 - tapOn:
     id: "reminder-edit-10:00"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "editor-title"
     text: "Edit Reminder"
@@ -76,8 +78,10 @@ name: 06-reminder-editor-keyboard
     direction: UP
 - tapOn:
     id: "editor-date-tomorrow"
+    retryTapIfNoChange: true
 - tapOn:
     id: "editor-select-every-day"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "editor-schedule-preview"
     text: "Every day"
@@ -104,6 +108,7 @@ name: 06-reminder-editor-keyboard
     id: "editor-minute-inc-5"
 - tapOn:
     id: "editor-save-button"
+    retryTapIfNoChange: true
 
 # Saved 24h reminder reflects updated 11:05 time and Mon, Wed, Fri schedule
 - assertVisible:

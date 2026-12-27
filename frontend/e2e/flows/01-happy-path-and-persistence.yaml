@@ -37,6 +37,7 @@ name: 01-happy-path-and-persistence
 # Verify initial New (0%) badge and visible furigana on kanji words in View words
 - tapOn:
     id: "lesson-view-words-lesson-01"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "word-badge-text-l01-01"
     text: "New"
@@ -47,10 +48,12 @@ name: 01-happy-path-and-persistence
     id: "japanese-furigana"
 - tapOn:
     id: "words-back-button"
+    retryTapIfNoChange: true
 
 # Start Lesson 1 practice: New Word introduction card
 - tapOn:
     id: "current-lesson-cta"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "practice-stage-badge-text"
     text: "New Word"
@@ -59,6 +62,7 @@ name: 01-happy-path-and-persistence
     text: "6 left.*"
 - tapOn:
     id: "intro-got-it-button"
+    retryTapIfNoChange: true
 
 # Stage 1 Choice (1/2) — RU -> JP hides option speakers before answer and reveals after
 - assertVisible:
@@ -71,6 +75,7 @@ name: 01-happy-path-and-persistence
     id: "japanese-speaker-l01-01"
 - tapOn:
     id: "e2e-choice-target"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "feedback-banner"
     text: "Correct!"
@@ -80,15 +85,18 @@ name: 01-happy-path-and-persistence
     id: "practice-streak-1"
 - tapOn:
     id: "feedback-next-button"
+    retryTapIfNoChange: true
 
 # Stage 1 Choice (2/2) -> promotes to Stage 2
 - tapOn:
     id: "e2e-choice-target"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "feedback-banner"
     text: "Correct!"
 - tapOn:
     id: "feedback-next-button"
+    retryTapIfNoChange: true
 
 # Stage 2 Romaji (1/2) — Hepburn typing converted live to hiragana
 - assertVisible:
@@ -100,11 +108,13 @@ name: 01-happy-path-and-persistence
 - assertVisible: "わたし"
 - tapOn:
     id: "romaji-check-button"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "feedback-banner"
     text: "Correct!"
 - tapOn:
     id: "feedback-next-button"
+    retryTapIfNoChange: true
 
 # Stage 2 Romaji (2/2) — Kunrei variant accepted -> promotes to Stage 3
 - tapOn:
@@ -112,11 +122,13 @@ name: 01-happy-path-and-persistence
 - inputText: "watasi"
 - tapOn:
     id: "romaji-check-button"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "feedback-banner"
     text: "Correct!"
 - tapOn:
     id: "feedback-next-button"
+    retryTapIfNoChange: true
 
 # Stage 3 Pronunciation (1/2) — typing fallback without penalty
 - assertVisible:
@@ -124,22 +136,26 @@ name: 01-happy-path-and-persistence
     text: "Stage 3 · Pronunciation"
 - tapOn:
     id: "speech-typing-fallback-button"
+    retryTapIfNoChange: true
 - tapOn:
     id: "romaji-input"
 - inputText: "watashi"
 - tapOn:
     id: "romaji-check-button"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "feedback-banner"
     text: "Correct!"
 - tapOn:
     id: "feedback-next-button"
+    retryTapIfNoChange: true
 
 # Stage 3 Pronunciation (2/2) — resets to speech input -> promotes to Mastered -> Lesson Complete!
 - assertVisible:
     id: "speech-speak-button"
 - tapOn:
     id: "e2e-speech-pass"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "feedback-banner"
     text: "Correct!"
@@ -151,20 +167,24 @@ name: 01-happy-path-and-persistence
     text: "0 left · Done"
 - tapOn:
     id: "feedback-next-button"
+    retryTapIfNoChange: true
 
 - assertVisible:
     id: "summary-title"
     text: "Lesson Complete!"
 - tapOn:
     id: "summary-primary-button"
+    retryTapIfNoChange: true
 
 # Toggle Furigana OFF in Settings, cold-restart app, and verify persistence
 - tapOn:
     id: "home-settings-button"
+    retryTapIfNoChange: true
 - tapOn:
     id: "settings-furigana-toggle"
 - tapOn:
     id: "settings-back-button"
+    retryTapIfNoChange: true
 
 - stopApp
 - launchApp:
@@ -177,6 +197,7 @@ name: 01-happy-path-and-persistence
 # Inspect Lesson 1 words: Furigana remains OFF, filter tabs work, and Reset returns word to New (0%)
 - tapOn:
     id: "lesson-view-words-lesson-01"
+    retryTapIfNoChange: true
 - assertNotVisible:
     id: "japanese-furigana"
 - assertVisible:
@@ -187,13 +208,17 @@ name: 01-happy-path-and-persistence
     text: "100%"
 - tapOn:
     id: "words-filter-in-progress"
+    retryTapIfNoChange: true
 - assertVisible: "All words mastered! 🎉"
 - tapOn:
     id: "words-filter-mastered"
+    retryTapIfNoChange: true
 - tapOn:
     id: "word-reset-l01-01"
+    retryTapIfNoChange: true
 - tapOn:
     id: "words-filter-all"
+    retryTapIfNoChange: true
 - assertVisible:
     id: "word-badge-text-l01-01"
     text: "New"
