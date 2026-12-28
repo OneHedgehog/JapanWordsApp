@@ -11,23 +11,25 @@ Follow this runbook to ship one or more features autonomously through isolated s
 
 ## Core Invariants
 
-1. **Mostly-Autonomous Execution (Avoid Mid-Run Escalations)**: Confirm **all** unknowns upfront in **one single batched prompt** (`Step 0`), then execute `Steps 1–10` hands-off to merge. Escalation to the human is a last-resort safety valve, not a routine step.
-2. **Strictly `origin/main`-Only Branching**: Every feature branch (`feat/<slug>`) is created exclusively from `origin/main` (`./scripts/worktree.sh create <slug>`). **Never** branch one feature from another unmerged feature branch.
-3. **Separate `git` and `gh` Commands**: Run `./scripts/worktree.sh` (`git` operations) and `gh` / `./scripts/poll-pr.sh` (`~/.gemini/config/plugins/github/skills/github/scripts/gh`) as separate commands, never chained with `&&` on the same command line.
-4. **Post-Green Spec Sync & Archive**: Keep `openspec/specs/` untouched during initial implementation and CI fixes (editing only `openspec/changes/<slug>/`). Sync into `openspec/specs/` and archive under `openspec/changes/archive/` **only after** all required PR checks pass, as the final `--spec-only` commit of the same PR.
+1. **Pull Latest `main` First**: Before making any change or scanning `openspec/specs/` / `frontend/src/` in `Step 0`, always sync local `main` via `git pull --ff-only origin main`.
+2. **Mostly-Autonomous Execution (Avoid Mid-Run Escalations)**: Confirm **all** unknowns upfront in **one single batched prompt** (`Step 0`), then execute `Steps 1–10` hands-off to merge. Escalation to the human is a last-resort safety valve, not a routine step.
+3. **Strictly `origin/main`-Only Branching**: Every feature branch (`feat/<slug>`) is created exclusively from `origin/main` (`./scripts/worktree.sh create <slug>`). **Never** branch one feature from another unmerged feature branch.
+4. **Separate `git` and `gh` Commands**: Run `./scripts/worktree.sh` (`git` operations) and `gh` / `./scripts/poll-pr.sh` (`~/.gemini/config/plugins/github/skills/github/scripts/gh`) as separate commands, never chained with `&&` on the same command line.
+5. **Post-Green Spec Sync & Archive**: Keep `openspec/specs/` untouched during initial implementation and CI fixes (editing only `openspec/changes/<slug>/`). Sync into `openspec/specs/` and archive under `openspec/changes/archive/` **only after** all required PR checks pass, as the final `--spec-only` commit of the same PR (which fast-passes E2E via `.github/workflows/e2e.yml`'s `detect-changes` gate).
 
 ---
 
-## Step 0: Upfront Batched Discovery & Dependency Waves
+## Step 0: Pull Latest `main`, Upfront Batched Discovery & Dependency Waves
 
 Before creating any worktree:
 
-1. **Scan specs & affected code in `main`**:
+1. **Pull latest `main`**: Run `git pull --ff-only origin main` in the main workspace so spec and code discovery uses the latest upstream state.
+2. **Scan specs & affected code in `main`**:
    - Read relevant `openspec/specs/*/spec.md` and `frontend/src/` files to identify every material ambiguity at once:
      - Underspecified UX states, persistence rules, or validation edge cases.
      - Whether an intentional change to an existing screen/flow replaces UI asserted by E2E tests (since `AGENTS.md` forbids reading/modifying `frontend/e2e/` unless the user explicitly authorizes it—ask for that authorization here if an existing flow is intentionally being replaced!).
      - Multi-feature dependency ordering (**Wave 1**: independent features run in parallel from `origin/main`; **Wave 2+**: dependent features wait until their prerequisite PR finishes `Step 10` and lands on `origin/main`).
-2. **Ask ALL questions together in ONE batch**:
+3. **Ask ALL questions together in ONE batch**:
    - If any material unknowns exist, ask them **all at once** using `ask_question` (with `(Recommended)` defaults first) or a single numbered batch. **Never** ask one question per turn.
    - If requirements are already clear against existing specs, state brief assumptions and start `Step 1` immediately.
 
@@ -68,7 +70,7 @@ All subsequent work happens inside `../JapanWordsApp-worktrees/<slug>`:
 
 1. Implement every task in `openspec/changes/<slug>/tasks.md`, checking off `- [x]` as each completes.
 2. **Do NOT sync `openspec/specs/` or archive the change yet.**
-3. Stage and commit all code changes together with `openspec/changes/<slug>/` on `feat/<slug>`, then run:
+3. Stage and commit all code changes together with `openspec/changes/<slug>/` on `feat/<slug>` using a conventional subject (`<type>(<scope>): <concise title>`) and a commit body matching the plain-language PR summary with basic references to the key changed files (e.g., `Files: frontend/src/..., openspec/changes/<slug>/`), then run:
    ```bash
    ./scripts/worktree.sh sync-and-push
    ```
@@ -83,10 +85,10 @@ All subsequent work happens inside `../JapanWordsApp-worktrees/<slug>`:
 
 ## Step 7: Open Pull Request (`<= 500` Characters)
 
-Draft a concise, **plain-language human-readable PR summary** describing what changed and why—**never** copy raw OpenSpec markdown—and verify its length is at most `500` characters before creating the PR:
+Draft a concise, **plain-language human-readable PR summary** describing what changed and why—including basic references to the key changed files and **never** copying raw OpenSpec markdown—and verify its length is at most `500` characters before creating the PR:
 
 ```bash
-BODY="<plain-language summary <= 500 chars>"
+BODY="<plain-language summary + basic key file refs, <= 500 chars>"
 test "$(printf '%s' "${BODY}" | wc -m | tr -d ' ')" -le 500
 ~/.gemini/config/plugins/github/skills/github/scripts/gh pr create \
   -R OneHedgehog/JapanWordsApp \
@@ -136,12 +138,15 @@ When `./scripts/poll-pr.sh <pr-number>` exits `0` (`READY_TO_MERGE`):
        git commit -m "docs(openspec): sync & archive <slug>"
        ./scripts/worktree.sh sync-and-push --spec-only
        ```
-     - Loop back to **Step 8** (`./scripts/poll-pr.sh <pr-number>`) so required checks (`Android Emulator E2E`, `iOS Simulator E2E`, `CodeQL`) verify the final head commit.
+     - Loop back to **Step 8** (`./scripts/poll-pr.sh <pr-number>`) so `detect-changes` fast-passes E2E (marking `Android Emulator E2E` and `iOS Simulator E2E` as `skipped` because `frontend/` is unchanged since the passing commit) and CodeQL verifies the final head commit.
    - **If `openspec/changes/<slug>` is ALREADY ARCHIVED (`yes` branch on diagram)**:
-     - **9d. Squash-Merge**:
+     - **9d. Squash-Merge (with matching PR summary & file refs)**:
+       Pass `--subject` and `--body` so the squash commit on `main` mirrors the GitHub PR description with basic changed-file references (instead of GitHub's default bullet list of intermediate commit subjects):
        ```bash
        ~/.gemini/config/plugins/github/skills/github/scripts/gh pr merge <pr-number> \
-         -R OneHedgehog/JapanWordsApp --squash --delete-branch
+         -R OneHedgehog/JapanWordsApp --squash --delete-branch \
+         --subject "<type>(<scope>): <concise title> (#<pr-number>)" \
+         --body "<same plain-language PR summary + basic changed-file refs>"
        ```
      - **10. Finalize**:
        ```bash

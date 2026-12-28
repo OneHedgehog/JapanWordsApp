@@ -1,5 +1,9 @@
 # Project Instructions
 
+## Always Pull Latest `main` Before Making Any Change
+
+- Before starting any change (code, specs, docs, scripts, workflows, or Step 0 discovery on `main`), always fetch and fast-forward local `main` to `origin/main` first (`git pull --ff-only origin main`).
+
 ## Keep OpenSpec Specs in Sync with Code Changes
 
 Whenever code is added, modified, or removed in a way that changes behavior, data contracts, UI flows, or requirements:
@@ -28,11 +32,11 @@ Whenever code is added, modified, or removed in a way that changes behavior, dat
   - *Dependent changes* (Change B requires Change A's new types, components, or storage schema): execute in **waves**; do not create Change B's worktree until Change A's PR merges into `origin/main`. If a dependency is discovered mid-flight between two open worktrees, merge the prerequisite PR first, then rebase the second worktree onto `origin/main` via `./scripts/worktree.sh sync-and-push`.
 - **Specs during a feature PR:** "Keep specs in sync" means keeping the active change's delta spec (`openspec/changes/<slug>/`) in sync with the code during development and CI fixes. Main specs (`openspec/specs/`) are synced (`9a`), and the change archived (`9b`), only after the PR's checks are green, as the final spec-only commit (`9c`) of the same PR.
 - **End-to-end execution rules (`Step 0` → `Step 10`):**
-  0. Confirm all unknowns upfront in **one single batch**, then execute Steps 1–10 autonomously.
+  0. Pull latest `origin/main` (`git pull --ff-only origin main`), confirm all unknowns upfront in **one single batch**, then execute Steps 1–10 autonomously.
   1–2. Sync `main` & create the worktree (`./scripts/worktree.sh create <slug>`).
   3–4. Author the feature description (`proposal.md`, `design.md`, `tasks.md`) and delta `specs/` inside the worktree.
   5. Validate the change (`openspec validate <slug>`); fix any invalid spec via OpenSpec update before coding.
-  6. Implement tasks, commit code together with the active change folder (no sync/archive yet), and run `./scripts/worktree.sh sync-and-push` (resolve Tier 1/2 rebase conflicts locally; abort and escalate Tier 3 spec conflicts or unapproved `frontend/e2e/` edits).
-  7. Open a PR with a **plain-language human-readable summary (at most 500 characters, not copied from the spec)**.
+  6. Implement tasks, commit code together with the active change folder (no sync/archive yet) using the same plain-language summary and basic changed-file refs as the PR description, and run `./scripts/worktree.sh sync-and-push` (resolve Tier 1/2 rebase conflicts locally; abort and escalate Tier 3 spec conflicts or unapproved `frontend/e2e/` edits).
+  7. Open a PR with a **plain-language human-readable summary (at most 500 characters, not copied from the spec) including basic references to key changed files**.
   8. Poll checks via `./scripts/poll-pr.sh <pr>`: on `BEHIND` rebase via `sync-and-push`; on `FAILED` run `./scripts/worktree.sh drop-archive` (no-op unless archived) and apply the Code-Miss vs. Spec-Miss litmus test (spec misses edit only `openspec/changes/<slug>/`) for up to **3 fix attempts**, escalating via `🚨 Escalation:` (`Stop` hook → Telegram) only if unfixable or >3 attempts.
-  9–10. On `GREEN`: if not yet archived, run `9a` sync → `9b` archive → `9c` spec-only commit + `./scripts/worktree.sh sync-and-push --spec-only` → re-poll (`8`); once archived and `GREEN`, run `9d` `gh pr merge --squash --delete-branch` and `10` `./scripts/worktree.sh finalize <slug>`.
+  9–10. On `GREEN`: if not yet archived, run `9a` sync → `9b` archive → `9c` spec-only commit + `./scripts/worktree.sh sync-and-push --spec-only` → re-poll (`8`, where `detect-changes` skips rerunning E2E because `frontend/` is unchanged since the passing commit); once archived and `GREEN`, run `9d` `gh pr merge --squash --delete-branch --subject "<PR title> (#<pr>)" --body "<PR summary + basic file refs>"` and `10` `./scripts/worktree.sh finalize <slug>`.
