@@ -1,5 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import {
+  Platform,
   Pressable,
   SectionList,
   StyleSheet,
@@ -8,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { JapaneseWord } from '../components/JapaneseWord';
+import { useAppState } from '../context/AppStateContext';
 import { IS_E2E_ENABLED } from '../e2e/e2eHarness';
 import {
   FULL_PERCENT,
@@ -15,6 +19,7 @@ import {
   isWordIntroduced,
   wordMasteryPercent,
 } from '../engine/learning';
+import { RootStackParamList } from '../navigation/types';
 import { Stage, WordEntry, WordProgress } from '../types';
 
 const SINGLE_SECTION_COUNT = 1;
@@ -48,16 +53,6 @@ interface RenderedWordSection {
   data: WordEntry[];
 }
 
-interface WordsScreenProps {
-  title: string;
-  sections: WordSection[];
-  showSectionHeaders: boolean;
-  progress: Record<string, WordProgress>;
-  showFurigana: boolean;
-  onResetWord: (wordId: string) => void;
-  onBack: () => void;
-}
-
 function isWordUntouched(wordProgress: WordProgress): boolean {
   return !isWordIntroduced(wordProgress);
 }
@@ -73,15 +68,35 @@ function buildInitialExpanded(
   return initial;
 }
 
-export function WordsScreen({
-  title,
-  sections,
-  showSectionHeaders,
-  progress,
-  showFurigana,
-  onResetWord,
-  onBack,
-}: WordsScreenProps) {
+export function WordsScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'Words'>>();
+  const route = useRoute<RouteProp<RootStackParamList, 'Words'>>();
+  const { lessons, progress, settings, onResetWord } = useAppState();
+  const showFurigana = settings.showFurigana;
+
+  const { title, sections, showSectionHeaders } = useMemo(() => {
+    if (route.params.mode === 'lesson') {
+      const { lessonId } = route.params;
+      const matched = lessons.find((item) => item.id === lessonId);
+      if (matched) {
+        return {
+          title: matched.title,
+          sections: [{ id: matched.id, title: matched.title, words: matched.words }],
+          showSectionHeaders: false,
+        };
+      }
+      return { title: '', sections: [] as WordSection[], showSectionHeaders: false };
+    }
+    return {
+      title: 'All Words',
+      sections: lessons.map((lesson) => ({
+        id: lesson.id,
+        title: lesson.title,
+        words: lesson.words,
+      })),
+      showSectionHeaders: true,
+    };
+  }, [route.params, lessons]);
   const [filter, setFilter] = useState<WordFilter>(WordFilter.All);
   const defaultExpanded = !showSectionHeaders || sections.length <= SINGLE_SECTION_COUNT;
   const [expandedById, setExpandedById] = useState<Record<string, boolean>>(() =>
@@ -341,21 +356,24 @@ export function WordsScreen({
     );
   };
 
-  return (
-    <SafeAreaView
-      edges={IS_E2E_ENABLED ? ['top', 'left', 'right'] : undefined}
-      style={styles.container}
-    >
-      <View style={styles.topBar}>
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerShown: true,
+      headerBackVisible: false,
+      headerStyle: { backgroundColor: '#ffffff' },
+      headerLeft: () => (
         <Pressable
           testID="words-back-button"
           hitSlop={8}
           style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
-          onPress={onBack}
+          onPress={() => navigation.goBack()}
+          accessibilityRole="button"
         >
           <Text style={styles.backText}>← Back</Text>
         </Pressable>
-        <View style={styles.titleBlock}>
+      ),
+      headerTitle: () => (
+        <View style={styles.headerTitleBlock}>
           <Text testID="words-title" style={styles.titleText} numberOfLines={1}>
             {title}
           </Text>
@@ -363,8 +381,15 @@ export function WordsScreen({
             {counts.mastered} / {counts.all} mastered
           </Text>
         </View>
-      </View>
+      ),
+    });
+  }, [navigation, title, counts.mastered, counts.all]);
 
+  return (
+    <SafeAreaView
+      edges={IS_E2E_ENABLED ? ['left', 'right'] : ['left', 'right', 'bottom']}
+      style={styles.container}
+    >
       <View style={styles.filterBar}>
         {filterOptions.map((option) => {
           const active = filter === option.key;
@@ -434,17 +459,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#f5f5f7',
   },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: '#ffffff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
-    gap: 12,
-  },
   backButton: {
     paddingVertical: 6,
     paddingHorizontal: 4,
@@ -454,9 +468,8 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#2563eb',
   },
-  titleBlock: {
-    flex: 1,
-    alignItems: 'flex-end',
+  headerTitleBlock: {
+    alignItems: Platform.OS === 'ios' ? 'center' : 'flex-start',
   },
   titleText: {
     fontSize: 16,
@@ -466,7 +479,7 @@ const styles = StyleSheet.create({
   summaryText: {
     fontSize: 12,
     color: '#6b7280',
-    marginTop: 2,
+    marginTop: 1,
   },
   filterBar: {
     flexDirection: 'row',

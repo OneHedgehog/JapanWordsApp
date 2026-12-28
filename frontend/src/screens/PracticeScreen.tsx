@@ -1,4 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -12,6 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { JapaneseWord, speakJapaneseWord } from '../components/JapaneseWord';
 import { SpeechInput } from '../components/SpeechInput';
+import { useAppState } from '../context/AppStateContext';
 import { E2EChoiceDirection, IS_E2E_ENABLED } from '../e2e/e2eHarness';
 import {
   KanaDiffKind,
@@ -34,6 +37,7 @@ import {
   recordAnswer,
   resolveSpokenKana,
 } from '../engine/learning';
+import { RootStackParamList } from '../navigation/types';
 import { saveProgress } from '../storage/progress';
 import { Stage, WordEntry, WordProgress } from '../types';
 
@@ -89,17 +93,6 @@ interface SessionState {
   masteredAtStart: number;
   sessionFinished: boolean;
   card: CardState | null;
-}
-
-interface PracticeScreenProps {
-  title: string;
-  words: WordEntry[];
-  choicePool: WordEntry[];
-  progress: Record<string, WordProgress>;
-  showFurigana: boolean;
-  forcedChoiceDirection?: E2EChoiceDirection | null;
-  onProgressChange: (nextProgress: Record<string, WordProgress>) => void;
-  onBack: () => void;
 }
 
 function countMasteredWords(
@@ -192,16 +185,35 @@ function createSessionState(
   };
 }
 
-export function PracticeScreen({
-  title,
-  words,
-  choicePool,
-  progress,
-  showFurigana,
-  forcedChoiceDirection = null,
-  onProgressChange,
-  onBack,
-}: PracticeScreenProps) {
+export function PracticeScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'Practice'>>();
+  const route = useRoute<RouteProp<RootStackParamList, 'Practice'>>();
+  const {
+    lessons,
+    allWords,
+    progress,
+    settings,
+    forcedChoiceDirection,
+    setProgress: onProgressChange,
+  } = useAppState();
+
+  const { title, words } = useMemo(() => {
+    if (route.params.mode === 'lesson') {
+      const { lessonId } = route.params;
+      const matched = lessons.find((item) => item.id === lessonId);
+      if (matched) {
+        return { title: matched.title, words: matched.words };
+      }
+      return { title: '', words: [] as WordEntry[] };
+    }
+    return { title: 'All Lessons', words: allWords };
+  }, [route.params, lessons, allWords]);
+
+  const showFurigana = settings.showFurigana;
+  const onBack = () => {
+    navigation.goBack();
+  };
+  const choicePool = words;
   const effectivePool =
     choicePool.length >= MIN_CHOICES_POOL_SIZE ? choicePool : words;
 

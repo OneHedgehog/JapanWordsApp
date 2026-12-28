@@ -1,7 +1,10 @@
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Linking, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AppStateProvider } from './src/context/AppStateContext';
 import { assetLessons } from './src/data/assetLessons';
 import { E2EPresetBar } from './src/e2e/E2EPresetBar';
 import {
@@ -18,6 +21,7 @@ import {
   resolveCurrentLesson,
 } from './src/engine/currentLesson';
 import { resetWordProgress } from './src/engine/learning';
+import { RootStackParamList, navigationRef } from './src/navigation/types';
 import {
   NotificationPermissionState,
   ParsedNotificationTap,
@@ -31,7 +35,7 @@ import {
 import { LessonsScreen } from './src/screens/LessonsScreen';
 import { PracticeScreen } from './src/screens/PracticeScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
-import { WordSection, WordsScreen } from './src/screens/WordsScreen';
+import { WordsScreen } from './src/screens/WordsScreen';
 import {
   createDefaultSettings,
   disableExpiredOneTimeReminders,
@@ -45,22 +49,12 @@ import {
   Lesson,
   NotificationTarget,
   PracticeReminder,
-  WordEntry,
   WordProgress,
 } from './src/types';
 
 const EMPTY_COUNT = 0;
 
-type ActiveScreen =
-  | { kind: 'lessons' }
-  | { kind: 'settings' }
-  | { kind: 'practice'; title: string; words: WordEntry[] }
-  | {
-      kind: 'words';
-      title: string;
-      sections: WordSection[];
-      showSectionHeaders: boolean;
-    };
+const Stack = createNativeStackNavigator<RootStackParamList>();
 
 async function fetchAllLessons(): Promise<Lesson[]> {
   const manifest = await assetLessons.getManifest();
@@ -75,6 +69,7 @@ export default function App() {
     NotificationPermissionState.Undetermined,
   );
   const [hydrated, setHydrated] = useState(false);
+  const [navReady, setNavReady] = useState(false);
   const [e2eApplying, setE2eApplying] = useState(false);
   const [activeE2EPreset, setActiveE2EPreset] = useState<E2EPreset | null>(null);
   const [e2eSeedVersion, setE2eSeedVersion] = useState(0);
@@ -82,7 +77,6 @@ export default function App() {
   const [forcedChoiceDirection, setForcedChoiceDirection] =
     useState<E2EChoiceDirection | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [activeScreen, setActiveScreen] = useState<ActiveScreen>({ kind: 'lessons' });
   const [pendingTap, setPendingTap] = useState<ParsedNotificationTap | null>(() =>
     consumeInitialNotificationTap(),
   );
@@ -102,7 +96,12 @@ export default function App() {
     setSettings(seed.settings);
     setForcedChoiceDirection(seed.forcedChoiceDirection);
     setE2eSeedVersion((prev) => prev + 1);
-    setActiveScreen({ kind: 'lessons' });
+    if (navigationRef.isReady()) {
+      navigationRef.reset({
+        index: 0,
+        routes: [{ name: 'Lessons' }],
+      });
+    }
     setE2eApplying(false);
     // Expose e2e-active-<preset> only after LessonsScreen commits its native touch responders
     requestAnimationFrame(() => {
@@ -293,7 +292,13 @@ export default function App() {
   );
 
   useEffect(() => {
-    if (!hydrated || lessons.length === EMPTY_COUNT || !pendingTap) {
+    if (
+      !hydrated ||
+      !navReady ||
+      !navigationRef.isReady() ||
+      lessons.length === EMPTY_COUNT ||
+      !pendingTap
+    ) {
       return;
     }
     setPendingTap(null);
@@ -308,21 +313,16 @@ export default function App() {
           ? lessons.find((item) => item.id === pendingTap.lessonId)
           : null) ?? currentLesson;
       if (matchedLesson) {
-        setActiveScreen({
-          kind: 'practice',
-          title: matchedLesson.title,
-          words: matchedLesson.words,
+        navigationRef.navigate('Practice', {
+          mode: 'lesson',
+          lessonId: matchedLesson.id,
         });
         return;
       }
     }
 
-    setActiveScreen({
-      kind: 'practice',
-      title: 'All Lessons',
-      words: allWords,
-    });
-  }, [hydrated, lessons, pendingTap, currentLesson, allWords]);
+    navigationRef.navigate('Practice', { mode: 'all' });
+  }, [hydrated, navReady, lessons, pendingTap, currentLesson]);
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -387,56 +387,6 @@ export default function App() {
     [progress],
   );
 
-  const handleSelectLesson = useCallback(
-    (lesson: Lesson) => {
-      markVisitedLessonIfActive(lesson);
-      setActiveScreen({ kind: 'practice', title: lesson.title, words: lesson.words });
-    },
-    [markVisitedLessonIfActive],
-  );
-
-  const handlePracticeAll = useCallback(() => {
-    setActiveScreen({
-      kind: 'practice',
-      title: 'All Lessons',
-      words: allWords,
-    });
-  }, [allWords]);
-
-  const handleViewLessonWords = useCallback(
-    (lesson: Lesson) => {
-      markVisitedLessonIfActive(lesson);
-      setActiveScreen({
-        kind: 'words',
-        title: lesson.title,
-        sections: [{ id: lesson.id, title: lesson.title, words: lesson.words }],
-        showSectionHeaders: false,
-      });
-    },
-    [markVisitedLessonIfActive],
-  );
-
-  const handleViewAllWords = useCallback(() => {
-    setActiveScreen({
-      kind: 'words',
-      title: 'All Words',
-      sections: lessons.map((lesson) => ({
-        id: lesson.id,
-        title: lesson.title,
-        words: lesson.words,
-      })),
-      showSectionHeaders: true,
-    });
-  }, [lessons]);
-
-  const handleOpenSettings = useCallback(() => {
-    setActiveScreen({ kind: 'settings' });
-  }, []);
-
-  const handleBackToLessons = useCallback(() => {
-    setActiveScreen({ kind: 'lessons' });
-  }, []);
-
   const handleResetWord = useCallback((wordId: string) => {
     setProgress((prev) => {
       const next = resetWordProgress(prev, wordId);
@@ -445,84 +395,88 @@ export default function App() {
     });
   }, []);
 
-  const renderScreen = () => {
-    if (e2eApplying) {
-      return null;
-    }
-
-    if (activeScreen.kind === 'practice') {
-      return (
-        <PracticeScreen
-          title={activeScreen.title}
-          words={activeScreen.words}
-          choicePool={activeScreen.words}
-          progress={progress}
-          showFurigana={settings.showFurigana}
-          forcedChoiceDirection={forcedChoiceDirection}
-          onProgressChange={setProgress}
-          onBack={handleBackToLessons}
-        />
-      );
-    }
-
-    if (activeScreen.kind === 'words') {
-      return (
-        <WordsScreen
-          title={activeScreen.title}
-          sections={activeScreen.sections}
-          showSectionHeaders={activeScreen.showSectionHeaders}
-          progress={progress}
-          showFurigana={settings.showFurigana}
-          onResetWord={handleResetWord}
-          onBack={handleBackToLessons}
-        />
-      );
-    }
-
-    if (activeScreen.kind === 'settings') {
-      return (
-        <SettingsScreen
-          showFurigana={settings.showFurigana}
-          reminders={settings.reminders}
-          permissionState={permissionState}
-          onToggleFurigana={handleToggleFurigana}
-          onRemindersChange={handleRemindersChange}
-          onRequestPermission={handleRequestPermission}
-          onBack={handleBackToLessons}
-        />
-      );
-    }
-
-    return (
-      <LessonsScreen
-        key={`lessons-${e2eSeedVersion}`}
-        lessons={lessons}
-        progress={progress}
-        currentLesson={currentLesson}
-        refreshing={refreshing}
-        onRefresh={handleRefresh}
-        onSelectLesson={handleSelectLesson}
-        onSetCurrentLesson={handleSetCurrentLesson}
-        onPracticeAll={handlePracticeAll}
-        onViewLessonWords={handleViewLessonWords}
-        onViewAllWords={handleViewAllWords}
-        onOpenSettings={handleOpenSettings}
-      />
-    );
-  };
+  const appStateValue = useMemo(
+    () => ({
+      lessons,
+      allWords,
+      progress,
+      settings,
+      currentLesson,
+      permissionState,
+      refreshing,
+      forcedChoiceDirection,
+      e2eSeedVersion,
+      setProgress,
+      onRefresh: handleRefresh,
+      onToggleFurigana: handleToggleFurigana,
+      onSetCurrentLesson: handleSetCurrentLesson,
+      onMarkVisitedLessonIfActive: markVisitedLessonIfActive,
+      onRemindersChange: handleRemindersChange,
+      onRequestPermission: handleRequestPermission,
+      onResetWord: handleResetWord,
+    }),
+    [
+      lessons,
+      allWords,
+      progress,
+      settings,
+      currentLesson,
+      permissionState,
+      refreshing,
+      forcedChoiceDirection,
+      e2eSeedVersion,
+      handleRefresh,
+      handleToggleFurigana,
+      handleSetCurrentLesson,
+      markVisitedLessonIfActive,
+      handleRemindersChange,
+      handleRequestPermission,
+      handleResetWord,
+    ],
+  );
 
   return (
     <SafeAreaProvider>
       <StatusBar style="auto" />
-      <View style={styles.root}>
-        <View style={styles.screenContainer}>{renderScreen()}</View>
-        {IS_E2E_ENABLED && hydrated && lessons.length > EMPTY_COUNT && !e2eApplying && (
-          <E2EPresetBar
-            activePreset={activeE2EPreset}
-            onSelectPreset={handleSelectE2EPreset}
-          />
-        )}
-      </View>
+      <AppStateProvider value={appStateValue}>
+        <View style={styles.root}>
+          <View style={styles.screenContainer}>
+            <NavigationContainer
+              ref={navigationRef}
+              onReady={() => setNavReady(true)}
+            >
+              <Stack.Navigator initialRouteName="Lessons">
+                <Stack.Screen
+                  name="Lessons"
+                  component={LessonsScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="Practice"
+                  component={PracticeScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="Words"
+                  component={WordsScreen}
+                  options={{ headerShown: true }}
+                />
+                <Stack.Screen
+                  name="Settings"
+                  component={SettingsScreen}
+                  options={{ headerShown: true }}
+                />
+              </Stack.Navigator>
+            </NavigationContainer>
+          </View>
+          {IS_E2E_ENABLED && hydrated && lessons.length > EMPTY_COUNT && !e2eApplying && (
+            <E2EPresetBar
+              activePreset={activeE2EPreset}
+              onSelectPreset={handleSelectE2EPreset}
+            />
+          )}
+        </View>
+      </AppStateProvider>
     </SafeAreaProvider>
   );
 }
