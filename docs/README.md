@@ -13,8 +13,8 @@ This document describes the autonomous multi-feature development workflow for `J
 
 ## End-to-End Flow (`Step 0` → `Step 10`)
 
-0. **Upfront Batched Alignment (Pre-Pipeline)**:
-   - Before creating a worktree, the agent scans `openspec/specs/` and affected `frontend/src/` modules to surface **all** material unknowns (UX edge cases, multi-feature wave dependencies, or permission to update `frontend/e2e/` when an existing UI flow is intentionally changed) and confirms them **together in one single batched prompt**.
+0. **Pull Latest `main` & Upfront Batched Alignment (Pre-Pipeline)**:
+   - Before making any change or creating a worktree, the agent pulls the latest `origin/main` (`git pull --ff-only origin main`), then scans `openspec/specs/` and affected `frontend/src/` modules to surface **all** material unknowns (UX edge cases, multi-feature wave dependencies, or permission to update `frontend/e2e/` when an existing UI flow is intentionally changed) and confirms them **together in one single batched prompt**.
    - Once confirmed, Steps `1–10` run autonomously end-to-end so mid-pipeline escalations are avoided.
 1. **Sync `main` (`1–2` on diagram)**:
    - `./scripts/worktree.sh create <slug>` fetches `origin` and fast-forwards clean `main`.
@@ -28,10 +28,10 @@ This document describes the autonomous multi-feature development workflow for `J
 5. **Validate Spec (`5. openspec validate`)**:
    - Run `openspec validate <slug> --strict`; if invalid, fix via `OpenSpec update` before coding.
 6. **Implement & Push (`6. OpenSpec apply` → `Code creation`)**:
-   - Implement all tasks and commit the code **together with the still-active `openspec/changes/<slug>/` folder** (`openspec/specs/` remains untouched).
+   - Implement all tasks and commit the code **together with the still-active `openspec/changes/<slug>/` folder** (`openspec/specs/` remains untouched), using the same concise plain-language summary and basic changed-file references as the PR description.
    - Run `./scripts/worktree.sh sync-and-push` (rebases onto `origin/main`, runs `npm run typecheck` + OpenSpec validations, and pushes).
 7. **Open Pull Request (`7. gh pr create`)**:
-   - Open a PR against `main` with a plain-language human-readable summary of **at most 500 characters** (not copied from the spec), triggering `Android Emulator E2E`, `iOS Simulator E2E`, and `CodeQL scan`.
+   - Open a PR against `main` with a plain-language human-readable summary of **at most 500 characters** (not copied from the spec) including basic references to key changed files, triggering `Android Emulator E2E`, `iOS Simulator E2E`, and `CodeQL scan`.
 8. **Poll PR Status (`8. poll-pr.sh <pr>`)**:
    - Polls `gh pr view` every 30 seconds without webhooks:
      - **`BEHIND main`**: Rebases onto updated `origin/main` via `./scripts/worktree.sh sync-and-push`.
@@ -43,8 +43,8 @@ This document describes the autonomous multi-feature development workflow for `J
    - **`Change archived?` = no**:
      - **9a.** Sync delta specs into `openspec/specs/`.
      - **9b.** Archive `openspec/changes/<slug>/` → `openspec/changes/archive/YYYY-MM-DD-<slug>/`.
-     - **9c.** Commit `docs(openspec): sync & archive <slug>` and push via `./scripts/worktree.sh sync-and-push --spec-only` (which refuses any files outside `openspec/`), then re-poll (`Step 8`) until E2E + CodeQL pass on the final commit.
+     - **9c.** Commit `docs(openspec): sync & archive <slug>` and push via `./scripts/worktree.sh sync-and-push --spec-only` (which refuses any files outside `openspec/`), then re-poll (`Step 8`); `.github/workflows/e2e.yml`'s `detect-changes` job skips rerunning mobile E2E (fast-passing as `skipped`) because `frontend/` is unchanged since the passing commit.
    - **`Change archived?` = yes**:
-     - **9d.** Run `gh pr merge <pr> --squash --delete-branch`.
+     - **9d.** Run `gh pr merge <pr> --squash --delete-branch --subject "<PR title> (#<pr>)" --body "<PR summary + basic file refs>"` so the squash commit on `main` mirrors the GitHub PR description.
 10. **Finalize (`10. worktree.sh finalize <slug>`)**:
     - Fast-forwards local `main` (now containing the code, synced `openspec/specs/`, and archived change) and deletes the sibling worktree and local branch.
