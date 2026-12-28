@@ -15,7 +15,7 @@ This document describes the autonomous multi-feature development workflow for `J
 
 0. **Pull Latest `main` & Upfront Batched Alignment (Pre-Pipeline)**:
    - Before making any change or creating a worktree, the agent pulls the latest `origin/main` (`git pull --ff-only origin main`), then scans `openspec/specs/` and affected `frontend/src/` modules to surface **all** material unknowns (UX edge cases, multi-feature wave dependencies, or permission to update `frontend/e2e/` when an existing UI flow is intentionally changed) and confirms them **together in one single batched prompt**.
-   - Once confirmed, Steps `1–10` run autonomously end-to-end so mid-pipeline escalations are avoided.
+   - Once confirmed, Steps `1–9` run autonomously end-to-end so mid-pipeline escalations are avoided, stopping with a green, archived PR ready for manual user merge.
 1. **Sync `main` (`1–2` on diagram)**:
    - `./scripts/worktree.sh create <slug>` fetches `origin` and fast-forwards clean `main`.
 2. **Create Sibling Worktree**:
@@ -39,12 +39,12 @@ This document describes the autonomous multi-feature development workflow for `J
        - *Code miss* (fixing code keeps every spec requirement true) → fix app code only.
        - *Spec miss* (delta spec omitted an invariant without contradicting user intent) → update **only** `openspec/changes/<slug>/`, re-validate, then fix code.
        - *Clash or >3 attempts* → stop and escalate to human on Telegram via the `.agents/hooks.json` `Stop` hook.
-9. **Post-Green OpenSpec Sync, Archive, & Squash-Merge (`9a`–`9d`)**:
+9. **Post-Green OpenSpec Sync, Archive, & Manual Merge Handoff (`9a`–`9d`)**:
    - **`Change archived?` = no**:
      - **9a.** Sync delta specs into `openspec/specs/`.
      - **9b.** Archive `openspec/changes/<slug>/` → `openspec/changes/archive/YYYY-MM-DD-<slug>/`.
      - **9c.** Commit `docs(openspec): sync & archive <slug>` and push via `./scripts/worktree.sh sync-and-push --spec-only` (which refuses any files outside `openspec/`), then re-poll (`Step 8`); `.github/workflows/e2e.yml`'s `detect-changes` job skips rerunning mobile E2E (fast-passing as `skipped`) because `frontend/` is unchanged since the passing commit.
    - **`Change archived?` = yes**:
-     - **9d.** Run `gh pr merge <pr> --squash --delete-branch --subject "<PR title> (#<pr>)" --body "<PR summary + basic file refs>"` so the squash commit on `main` mirrors the GitHub PR description.
-10. **Finalize (`10. worktree.sh finalize <slug>`)**:
-    - Fast-forwards local `main` (now containing the code, synced `openspec/specs/`, and archived change) and deletes the sibling worktree and local branch.
+     - **9d.** **No auto-merge**: hand off the green, archived PR URL to the user for manual review and merge (the agent does not run `gh pr merge`).
+10. **Finalize Post-Merge (`10. worktree.sh finalize <slug>`)**:
+    - Run only after the user merges the PR: fast-forwards local `main` (now containing the code, synced `openspec/specs/`, and archived change) and deletes the sibling worktree and local branch.
