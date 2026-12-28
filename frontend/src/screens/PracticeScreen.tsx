@@ -35,7 +35,7 @@ import {
   markWordIntroduced,
   pickNextWord,
   recordAnswer,
-  resolveSpokenKana,
+  resolveSpokenTranscript,
 } from '../engine/learning';
 import { RootStackParamList } from '../navigation/types';
 import { saveProgress } from '../storage/progress';
@@ -79,6 +79,7 @@ interface CardState {
   kanaScript: KanaScript;
   useTypingFallback: boolean;
   heardTranscript: string;
+  heardKana: string;
   isCorrect: boolean | null;
 }
 
@@ -150,6 +151,7 @@ function createCardState(
     kanaScript: KanaScript.Hiragana,
     useTypingFallback: false,
     heardTranscript: '',
+    heardKana: '',
     isCorrect: null,
   };
 }
@@ -510,12 +512,16 @@ export function PracticeScreen() {
       return;
     }
     const correct = checkSpeechCandidates(card.word, candidates);
-    const spokenKana =
-      resolveSpokenKana(candidates, effectivePool, correct ? card.word : undefined) ||
-      primaryTranscript;
+    const resolved = resolveSpokenTranscript(
+      candidates,
+      allWords,
+      correct ? card.word : undefined,
+    );
+    const heardTranscript = resolved.display || primaryTranscript;
+    const heardKana = resolved.kana || primaryTranscript;
     setSession((prev) =>
       prev.card
-        ? { ...prev, card: { ...prev.card, heardTranscript: spokenKana } }
+        ? { ...prev, card: { ...prev.card, heardTranscript, heardKana } }
         : prev,
     );
     void speakJapaneseWord(card.word);
@@ -839,7 +845,7 @@ export function PracticeScreen() {
                   disabled={answered}
                   expectedReading={card.word.readings[0] ?? card.word.kana}
                   formatTranscript={(candidates) =>
-                    resolveSpokenKana(candidates, effectivePool)
+                    resolveSpokenTranscript(candidates, allWords).display
                   }
                   onResult={handleSpeechResult}
                   onFallbackToTyping={handleFallbackToTyping}
@@ -875,7 +881,10 @@ export function PracticeScreen() {
                     >
                       <Text style={styles.diffLabel}>Character diff</Text>
                       <View style={styles.diffTokensRow}>
-                        {buildKanaDiff(card.word, card.heardTranscript).map(
+                        {buildKanaDiff(
+                          card.word,
+                          card.heardKana || card.heardTranscript,
+                        ).map(
                           (token, index) => (
                             <Text
                               key={`${index}-${token.kind}-${token.text}`}

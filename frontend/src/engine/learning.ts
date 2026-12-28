@@ -1,5 +1,6 @@
 import { isKana, toHiragana, toKana, toKatakana } from 'wanakana';
 import { Stage, WordEntry, WordProgress } from '../types';
+import { containsKanji, convertKanjiToKana } from './kanjiToKana';
 
 export enum KanaScript {
   Hiragana = 'hiragana',
@@ -372,18 +373,16 @@ function resolveWordKanjiToKana(
   return null;
 }
 
-export function resolveSpokenKana(
-  candidates: string[],
-  knownWords: WordEntry[] = [],
+export interface SpokenTranscript {
+  display: string;
+  kana: string;
+}
+
+function resolveKanaFromCandidates(
+  cleaned: string[],
+  knownWords: WordEntry[],
   matchedWord?: WordEntry,
 ): string {
-  const cleaned = candidates
-    .map((candidate) => stripPunctuationAndSpace(candidate))
-    .filter((candidate) => candidate.length > 0);
-  if (cleaned.length === 0) {
-    return '';
-  }
-
   if (matchedWord) {
     for (const candidate of cleaned) {
       if (isPureKana(candidate) && checkSpeechAnswer(matchedWord, candidate)) {
@@ -410,7 +409,42 @@ export function resolveSpokenKana(
     }
   }
 
+  const kanjiCandidate = cleaned.find((candidate) => containsKanji(candidate));
+  if (kanjiCandidate) {
+    return convertKanjiToKana(kanjiCandidate);
+  }
+
   return cleaned[0];
+}
+
+export function resolveSpokenTranscript(
+  candidates: string[],
+  knownWords: WordEntry[] = [],
+  matchedWord?: WordEntry,
+): SpokenTranscript {
+  const cleaned = candidates
+    .map((candidate) => stripPunctuationAndSpace(candidate))
+    .filter((candidate) => candidate.length > 0);
+  if (cleaned.length === 0) {
+    return { display: '', kana: '' };
+  }
+
+  const kana = resolveKanaFromCandidates(cleaned, knownWords, matchedWord);
+  const kanjiCandidate = cleaned.find((candidate) => containsKanji(candidate));
+  const display =
+    kanjiCandidate && kana && kana !== kanjiCandidate
+      ? `${kanjiCandidate} (${kana})`
+      : kana || cleaned[0];
+
+  return { display, kana: kana || cleaned[0] };
+}
+
+export function resolveSpokenKana(
+  candidates: string[],
+  knownWords: WordEntry[] = [],
+  matchedWord?: WordEntry,
+): string {
+  return resolveSpokenTranscript(candidates, knownWords, matchedWord).kana;
 }
 
 function applyCooldown<T>(
