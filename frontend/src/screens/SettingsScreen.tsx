@@ -873,6 +873,7 @@ export function SettingsScreen() {
                   >
                     <Pressable
                       testID={`reminder-main-${formattedTime}`}
+                      accessible={false}
                       style={({ pressed }) => [styles.reminderMain, pressed && styles.pressed]}
                       onPress={() => openEditEditor(reminder)}
                     >
