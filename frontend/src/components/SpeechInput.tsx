@@ -9,6 +9,7 @@ const SPEECH_MAX_ALTERNATIVES = 5;
 const MIN_KANA_FOR_PARTIAL = 2;
 const PARTIAL_TRIM_CHARS = 1;
 const FALLBACK_WRONG_KANA = 'あ';
+const E2E_WRONG_KANJI_TRANSCRIPT = '明日';
 
 type SpeechRecognitionPackage = typeof import('expo-speech-recognition');
 
@@ -220,7 +221,15 @@ function NativeSpeechInput({
             disabled={disabled}
             onPress={() => handleSimulatedSpeech(buildPartialReading(expectedReading))}
           >
-            <Text style={styles.e2eButtonText}>E2E Speak Partial</Text>
+            <Text style={styles.e2eButtonText}>E2E Partial</Text>
+          </Pressable>
+          <Pressable
+            testID="e2e-speech-fail-kanji"
+            style={styles.e2eButton}
+            disabled={disabled}
+            onPress={() => handleSimulatedSpeech(E2E_WRONG_KANJI_TRANSCRIPT)}
+          >
+            <Text style={styles.e2eButtonText}>E2E Kanji</Text>
           </Pressable>
         </View>
       )}
@@ -284,7 +293,15 @@ export function SpeechInput(props: SpeechInputProps) {
             disabled={props.disabled}
             onPress={() => triggerFallbackSim(buildPartialReading(props.expectedReading))}
           >
-            <Text style={styles.e2eButtonText}>E2E Speak Partial</Text>
+            <Text style={styles.e2eButtonText}>E2E Partial</Text>
+          </Pressable>
+          <Pressable
+            testID="e2e-speech-fail-kanji"
+            style={styles.e2eButton}
+            disabled={props.disabled}
+            onPress={() => triggerFallbackSim(E2E_WRONG_KANJI_TRANSCRIPT)}
+          >
+            <Text style={styles.e2eButtonText}>E2E Kanji</Text>
           </Pressable>
         </View>
       )}

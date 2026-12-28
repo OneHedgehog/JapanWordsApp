@@ -64,11 +64,33 @@ name: 04-stage3-pronunciation
     id: "feedback-next-button"
     retryTapIfNoChange: true
 
-# 3. Next card resets back to speech input; accurate pronunciation promotes word to Mastered
+# 3. Next card resets back to speech input; kanji-only ASR transcript ("明日") renders both kanji and kana in Heard and diffs in kana
 - assertVisible:
     id: "speech-speak-button"
 - assertNotVisible:
     id: "romaji-input"
+- tapOn:
+    id: "e2e-speech-fail-kanji"
+    retryTapIfNoChange: true
+- assertVisible:
+    id: "feedback-banner"
+    text: "Incorrect"
+- assertVisible:
+    id: "feedback-heard-transcript"
+    text: "Heard: \"明日 (あした)\""
+- assertVisible:
+    id: "feedback-diff-box"
+- assertVisible:
+    id: "diff-token-extra-あ"
+- assertVisible:
+    id: "diff-token-missing-ん"
+- assertNotVisible:
+    id: "diff-token-extra-明"
+- tapOn:
+    id: "feedback-next-button"
+    retryTapIfNoChange: true
+
+# 4. Two accurate pronunciations promote word to Mastered
 - tapOn:
     id: "e2e-speech-pass"
     retryTapIfNoChange: true
@@ -78,6 +100,17 @@ name: 04-stage3-pronunciation
 - assertVisible:
     id: "feedback-heard-transcript"
     text: "Heard: \"せんせい\""
+- assertVisible:
+    id: "practice-streak-1"
+- tapOn:
+    id: "feedback-next-button"
+    retryTapIfNoChange: true
+- tapOn:
+    id: "e2e-speech-pass"
+    retryTapIfNoChange: true
+- assertVisible:
+    id: "feedback-banner"
+    text: "Correct!"
 - tapOn:
     id: "feedback-next-button"
     retryTapIfNoChange: true

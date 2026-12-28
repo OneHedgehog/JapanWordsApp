@@ -11,3 +11,4 @@
 
 - [x] 3.1 Update `PracticeScreen.tsx` to store `heardTranscript` and `heardKana` in `CardState`, pass `allWords` to `resolveSpokenTranscript`, display `"kanji (kana)"` in `"Heard:"` (and live transcript), and pass `heardKana` to `buildKanaDiff`
 - [x] 3.2 Run `npm run typecheck` and verify `convertKanjiToKana` / `resolveSpokenTranscript` behavior on common kanji compounds, inflected forms, lesson words, and pure-kana transcripts
+- [x] 3.3 Add Maestro E2E coverage in `frontend/e2e/flows/04-stage3-pronunciation.yaml` (and `e2e-speech-fail-kanji` trigger in `SpeechInput.tsx`) asserting `Heard: "明日 (あした)"` and kana diff tokens without raw kanji tokens
