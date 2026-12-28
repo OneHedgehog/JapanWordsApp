@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   BackHandler,
   Keyboard,
@@ -13,8 +15,10 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAppState } from '../context/AppStateContext';
 import { IS_E2E_ENABLED } from '../e2e/e2eHarness';
 import { FULL_PERCENT } from '../engine/learning';
+import { RootStackParamList } from '../navigation/types';
 import {
   NotificationPermissionState,
   WEEKDAY_SHORT_LABELS,
@@ -58,16 +62,6 @@ const MONTH_NAMES: readonly string[] = [
   'November',
   'December',
 ];
-
-interface SettingsScreenProps {
-  showFurigana: boolean;
-  reminders: PracticeReminder[];
-  permissionState: NotificationPermissionState;
-  onToggleFurigana: (value: boolean) => void;
-  onRemindersChange: (nextReminders: PracticeReminder[]) => void;
-  onRequestPermission: () => void;
-  onBack: () => void;
-}
 
 interface EditorDraft {
   editingId: string | null;
@@ -134,19 +128,45 @@ function createDraftFromReminder(reminder: PracticeReminder | null): EditorDraft
   };
 }
 
-export function SettingsScreen({
-  showFurigana,
-  reminders,
-  permissionState,
-  onToggleFurigana,
-  onRemindersChange,
-  onRequestPermission,
-  onBack,
-}: SettingsScreenProps) {
+export function SettingsScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'Settings'>>();
+  const {
+    settings,
+    permissionState,
+    onToggleFurigana,
+    onRemindersChange,
+    onRequestPermission,
+  } = useAppState();
+  const { showFurigana, reminders } = settings;
   const [draft, setDraft] = useState<EditorDraft | null>(null);
   const editorScrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
 
   const isEditing = draft !== null;
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerShown: !isEditing,
+      gestureEnabled: !isEditing,
+      headerBackVisible: false,
+      headerStyle: { backgroundColor: '#ffffff' },
+      headerLeft: () => (
+        <Pressable
+          testID="settings-back-button"
+          hitSlop={8}
+          style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
+          onPress={() => navigation.goBack()}
+          accessibilityRole="button"
+        >
+          <Text style={styles.backText}>← Back</Text>
+        </Pressable>
+      ),
+      headerTitle: () => (
+        <Text testID="settings-title" style={styles.titleText}>
+          Settings
+        </Text>
+      ),
+    });
+  }, [navigation, isEditing]);
 
   useEffect(() => {
     if (!isEditing) {
@@ -787,23 +807,9 @@ export function SettingsScreen({
 
   return (
     <SafeAreaView
-      edges={IS_E2E_ENABLED ? ['top', 'left', 'right'] : undefined}
+      edges={IS_E2E_ENABLED ? ['left', 'right'] : ['left', 'right', 'bottom']}
       style={styles.container}
     >
-      <View style={styles.topBar}>
-        <Pressable
-          testID="settings-back-button"
-          style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
-          onPress={onBack}
-          accessibilityRole="button"
-        >
-          <Text style={styles.backText}>← Back</Text>
-        </Pressable>
-        <Text testID="settings-title" style={styles.titleText}>
-          Settings
-        </Text>
-      </View>
-
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={!IS_E2E_ENABLED}
@@ -867,6 +873,7 @@ export function SettingsScreen({
                   >
                     <Pressable
                       testID={`reminder-main-${formattedTime}`}
+                      accessible={false}
                       style={({ pressed }) => [styles.reminderMain, pressed && styles.pressed]}
                       onPress={() => openEditEditor(reminder)}
                     >
@@ -928,16 +935,6 @@ const styles = StyleSheet.create({
   },
   flex: {
     flex: 1,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: '#ffffff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
-    gap: 12,
   },
   backButton: {
     paddingVertical: 6,

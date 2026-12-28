@@ -1,3 +1,5 @@
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import React from 'react';
 import {
   FlatList,
@@ -8,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAppState } from '../context/AppStateContext';
 import { IS_E2E_ENABLED } from '../e2e/e2eHarness';
 import {
   countLessonMastered,
@@ -15,37 +18,45 @@ import {
   resolveCurrentLesson,
 } from '../engine/currentLesson';
 import { FULL_PERCENT } from '../engine/learning';
-import { Lesson, WordProgress } from '../types';
+import { RootStackParamList } from '../navigation/types';
+import { Lesson } from '../types';
 
 const EMPTY_COUNT = 0;
 
-interface LessonsScreenProps {
-  lessons: Lesson[];
-  progress: Record<string, WordProgress>;
-  currentLesson: Lesson | null;
-  refreshing: boolean;
-  onRefresh: () => void;
-  onSelectLesson: (lesson: Lesson) => void;
-  onSetCurrentLesson: (lesson: Lesson) => void;
-  onPracticeAll: () => void;
-  onViewLessonWords: (lesson: Lesson) => void;
-  onViewAllWords: () => void;
-  onOpenSettings: () => void;
-}
+export function LessonsScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'Lessons'>>();
+  const {
+    lessons,
+    progress,
+    currentLesson: currentLessonProp,
+    refreshing,
+    e2eSeedVersion,
+    onRefresh,
+    onSetCurrentLesson,
+    onMarkVisitedLessonIfActive,
+  } = useAppState();
 
-export function LessonsScreen({
-  lessons,
-  progress,
-  currentLesson: currentLessonProp,
-  refreshing,
-  onRefresh,
-  onSelectLesson,
-  onSetCurrentLesson,
-  onPracticeAll,
-  onViewLessonWords,
-  onViewAllWords,
-  onOpenSettings,
-}: LessonsScreenProps) {
+  const onSelectLesson = (lesson: Lesson) => {
+    onMarkVisitedLessonIfActive(lesson);
+    navigation.navigate('Practice', { mode: 'lesson', lessonId: lesson.id });
+  };
+
+  const onPracticeAll = () => {
+    navigation.navigate('Practice', { mode: 'all' });
+  };
+
+  const onViewLessonWords = (lesson: Lesson) => {
+    onMarkVisitedLessonIfActive(lesson);
+    navigation.navigate('Words', { mode: 'lesson', lessonId: lesson.id });
+  };
+
+  const onViewAllWords = () => {
+    navigation.navigate('Words', { mode: 'all' });
+  };
+
+  const onOpenSettings = () => {
+    navigation.navigate('Settings');
+  };
   const activeLesson =
     currentLessonProp !== undefined
       ? currentLessonProp
@@ -258,6 +269,7 @@ export function LessonsScreen({
       style={styles.container}
     >
       <FlatList
+        key={`lessons-${e2eSeedVersion}`}
         testID="lessons-flat-list"
         data={lessons}
         keyExtractor={(item) => item.id}
