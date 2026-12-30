@@ -1,0 +1,98 @@
+name: Epic Slice
+description: Structured kickoff contract for one worktree, OpenSpec change, and PR
+title: "[slice] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One slice issue maps 1-to-1 to one worktree (`feat/<slug>`), one OpenSpec change, and one PR (`Closes #N`).
+        Only owner-approved issues in allowlisted Projects with the `ready` label (applied by the owner) and empty `Open questions` are dispatched.
+
+  - type: input
+    id: slug
+    attributes:
+      label: Change slug
+      description: Kebab-case identifier used for the worktree, branch (`feat/<slug>`), and `openspec/changes/<slug>/`.
+      placeholder: 11-kanji-data-contract
+    validations:
+      required: true
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: One or two sentences describing what this slice delivers in plain language.
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope_in
+    attributes:
+      label: In scope
+      description: Concrete deliverables included in this PR.
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope_out
+    attributes:
+      label: Out of scope
+      description: Explicit non-goals deferred to other slices.
+    validations:
+      required: true
+
+  - type: input
+    id: affected_specs
+    attributes:
+      label: Affected specs
+      description: Comma-separated capability names under `openspec/specs/` (or new capability names).
+      placeholder: learning-engine, lesson-data-contract
+    validations:
+      required: true
+
+  - type: textarea
+    id: decisions
+    attributes:
+      label: Decisions already made
+      description: UX, architecture, and edge-case answers settled during epic planning so the agent can execute autonomously.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checklist of verifiable outcomes (translated into OpenSpec scenarios).
+      placeholder: |
+        - [ ] ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: e2e_allowed
+    attributes:
+      label: E2E edits allowed?
+      description: Pre-approval required by AGENTS.md before touching `frontend/e2e/`.
+      options:
+        - "No"
+        - "Yes"
+    validations:
+      required: true
+
+  - type: input
+    id: feature_flag
+    attributes:
+      label: Feature flag
+      description: Feature flag name gating unfinished UI, or `none`.
+      placeholder: none
+    validations:
+      required: true
+
+  - type: textarea
+    id: open_questions
+    attributes:
+      label: Open questions
+      description: Must be empty (or `none`) before the owner applies the `ready` label.
+    validations:
+      required: false
