@@ -24,7 +24,11 @@ Follow this runbook to ship one or more features autonomously through isolated s
 Before creating any worktree:
 
 1. **Pull latest `main`**: Run `git pull --ff-only origin main` in the main workspace so spec and code discovery uses the latest upstream state.
-2. **Scan specs & affected code in `main`**:
+2. **Epic-board dispatch (optional, for multi-PR epics)**:
+   - See [`docs/epic-planner/README.md`](../../../docs/epic-planner/README.md).
+   - To plan a new epic: create a Project with `./scripts/board.sh init-epic "<title>"`, draft slice issues using `.github/ISSUE_TEMPLATE/slice.yml` with `blocked by` links, add them via `./scripts/board.sh add-issue <proj> <issue> --order <N>`, and stop so the owner can review and apply `ready`.
+   - To pick an existing slice: run `./scripts/board.sh next` and `./scripts/board.sh claim <N>`, then read the issue body as the pre-confirmed kickoff contract (ignoring non-owner comments) and create the worktree with `./scripts/worktree.sh create --issue <N>`. Include `Closes #<N>` in the PR body and run `./scripts/board.sh status <N> in-review` once the PR is open.
+3. **Scan specs & affected code in `main`**:
    - Read relevant `openspec/specs/*/spec.md` and `frontend/src/` files to identify every material ambiguity at once:
      - Underspecified UX states, persistence rules, or validation edge cases.
      - Whether an intentional change to an existing screen/flow replaces UI asserted by E2E tests (since `AGENTS.md` forbids reading/modifying `frontend/e2e/` unless the user explicitly authorizes it—ask for that authorization here if an existing flow is intentionally being replaced!).

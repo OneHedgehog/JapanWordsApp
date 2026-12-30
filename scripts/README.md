@@ -25,6 +25,9 @@ Manages isolated sibling git worktrees under `../JapanWordsApp-worktrees/<slug>`
 # (clones frontend/node_modules via macOS APFS Copy-on-Write)
 ./scripts/worktree.sh create <slug>
 
+# Or derive <slug> from a trust-verified, unblocked epic slice issue
+./scripts/worktree.sh create --issue <number>
+
 # Run local frontend typecheck + OpenSpec validation (+ clean working tree check)
 ./scripts/worktree.sh verify [--change <slug>] [--e2e] [--allow-dirty]
 
@@ -57,4 +60,29 @@ Webhook-free GitHub pull request status poller using the `gh` CLI. Polls `gh pr 
 
 ```bash
 ./scripts/poll-pr.sh <pr-number> [--repo OneHedgehog/JapanWordsApp] [--interval 30]
+```
+
+---
+
+## `board.sh`
+
+Epic-level GitHub Projects v2 dispatch CLI enforcing the public-repo trust boundary (`.github/epic-projects.json` allowlist, owner-applied `ready` label, empty `Open questions`, zero open `blockedBy` issues). Uses Antigravity's `gh` plugin (`repo` scope) for issues/labels/timelines and macOS Keychain PAT (`agy-github-projects-pat`, `project`-only scope) via direct GraphQL for Projects v2. See [`../docs/epic-planner/README.md`](../docs/epic-planner/README.md).
+
+```bash
+# Create an epic Project with an Order field and add it to .github/epic-projects.json
+./scripts/board.sh init-epic "Kanji lessons"
+
+# Attach a slice issue to a Project with a numeric Order
+./scripts/board.sh add-issue <project-number> <issue-number> [--order <N>]
+
+# Validate an issue against the trust boundary and blockedBy gate
+./scripts/board.sh check <issue-number> [--print-slug]
+
+# Pick the next ready, unblocked, unassigned slice ordered by Order
+./scripts/board.sh next [--project <project-number>] [--json]
+
+# Claim / release / update status on a slice issue and its Project column
+./scripts/board.sh claim <issue-number>
+./scripts/board.sh release <issue-number>
+./scripts/board.sh status <issue-number> <ready|in-progress|in-review|done>
 ```

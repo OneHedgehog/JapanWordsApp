@@ -5,6 +5,7 @@ usage() {
   cat >&2 <<'EOF'
 Usage:
   scripts/worktree.sh create <slug>
+  scripts/worktree.sh create --issue <number>
   scripts/worktree.sh verify [--change <slug>] [--e2e] [--allow-dirty]
   scripts/worktree.sh sync-and-push [--spec-only]
   scripts/worktree.sh drop-archive
@@ -92,9 +93,23 @@ bootstrap_worktree() {
 }
 
 cmd_create() {
-  [[ $# -eq 1 ]] || usage
+  local raw_slug=""
+  local issue_num=""
+  if [[ $# -eq 2 ]] && [[ "$1" == "--issue" ]]; then
+    issue_num="$2"
+    if [[ ! "${issue_num}" =~ ^[0-9]+$ ]]; then
+      echo "Error: --issue expects a numeric issue number, got '${issue_num}'." >&2
+      exit 1
+    fi
+    echo "Validating issue #${issue_num} via scripts/board.sh check..."
+    raw_slug="$("${SCRIPT_REPO_ROOT}/scripts/board.sh" check "${issue_num}" --print-slug)"
+  elif [[ $# -eq 1 ]]; then
+    raw_slug="$1"
+  else
+    usage
+  fi
   local slug
-  slug="$(normalize_slug "$1")"
+  slug="$(normalize_slug "${raw_slug}")"
 
   local main_repo wt_root wt_path branch base_sha
   main_repo="$(resolve_main_repo)"
@@ -134,6 +149,9 @@ cmd_create() {
   local port
   port="$(suggest_metro_port "${slug}")"
   echo "Ready:"
+  if [[ -n "${issue_num}" ]]; then
+    echo "  Issue:      #${issue_num}"
+  fi
   echo "  Worktree:   ${wt_path}"
   echo "  Branch:     ${branch} (based on origin/main @ ${base_sha::7})"
   echo "  Metro port: ${port} (npx expo start --port ${port})"
