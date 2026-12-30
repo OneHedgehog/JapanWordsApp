@@ -1,0 +1,114 @@
+appId: com.onehedgehog.japanwords
+name: 07-reveal-practice-answer
+---
+- launchApp:
+    clearState: false
+    permissions:
+      notifications: allow
+      microphone: allow
+- assertVisible:
+    id: "current-lesson-hero"
+
+# Seed Lesson 1 l01-05 (先生 / せんせい) at Stage 3 streak 1
+- runFlow:
+    file: ../subflows/open-preset.yaml
+    env:
+      PRESET: "stage-downgrade"
+
+- tapOn:
+    id: "current-lesson-cta"
+    retryTapIfNoChange: true
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 3 · Pronunciation"
+- assertVisible:
+    id: "practice-streak-1"
+- assertVisible:
+    id: "speech-speak-button"
+- assertVisible:
+    id: "reveal-answer-button"
+
+# 1. Stage 3 reveal resets streak without speaking and omits heard transcript and character diff
+- tapOn:
+    id: "reveal-answer-button"
+    retryTapIfNoChange: true
+- assertVisible:
+    id: "feedback-banner"
+    text: "Answer revealed"
+- assertVisible:
+    id: "practice-streak-0"
+- assertNotVisible:
+    id: "feedback-heard-transcript"
+- assertNotVisible:
+    id: "feedback-diff-box"
+- tapOn:
+    id: "feedback-next-button"
+    retryTapIfNoChange: true
+
+# 2. Second consecutive Stage 3 reveal demotes word to Stage 2
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 3 · Pronunciation"
+- tapOn:
+    id: "reveal-answer-button"
+    retryTapIfNoChange: true
+- assertVisible:
+    id: "feedback-banner"
+    text: "Answer revealed"
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 2 · Romaji"
+- assertVisible:
+    id: "practice-streak-0"
+- assertNotVisible:
+    id: "feedback-heard-transcript"
+- assertNotVisible:
+    id: "feedback-diff-box"
+- tapOn:
+    id: "feedback-next-button"
+    retryTapIfNoChange: true
+
+# 3. Stage 2 reveal works with empty input, omits character diff, and demotes to Stage 1 on 2nd consecutive reveal
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 2 · Romaji"
+- assertVisible:
+    id: "romaji-input"
+- assertVisible:
+    id: "reveal-answer-button"
+- tapOn:
+    id: "reveal-answer-button"
+    retryTapIfNoChange: true
+- assertVisible:
+    id: "feedback-banner"
+    text: "Answer revealed"
+- assertNotVisible:
+    id: "feedback-diff-box"
+- tapOn:
+    id: "feedback-next-button"
+    retryTapIfNoChange: true
+
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 2 · Romaji"
+- tapOn:
+    id: "reveal-answer-button"
+    retryTapIfNoChange: true
+- assertVisible:
+    id: "feedback-banner"
+    text: "Answer revealed"
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 1 · Choice"
+- assertNotVisible:
+    id: "feedback-diff-box"
+- tapOn:
+    id: "feedback-next-button"
+    retryTapIfNoChange: true
+
+# 4. Stage 1 Multiple Choice does not render the Show answer button
+- assertVisible:
+    id: "practice-stage-badge-text"
+    text: "Stage 1 · Choice"
+- assertNotVisible:
+    id: "reveal-answer-button"
