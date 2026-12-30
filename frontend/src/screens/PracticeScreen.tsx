@@ -81,6 +81,7 @@ interface CardState {
   heardTranscript: string;
   heardKana: string;
   isCorrect: boolean | null;
+  answerRevealed: boolean;
 }
 
 interface SessionState {
@@ -153,6 +154,7 @@ function createCardState(
     heardTranscript: '',
     heardKana: '',
     isCorrect: null,
+    answerRevealed: false,
   };
 }
 
@@ -426,7 +428,11 @@ export function PracticeScreen() {
   const liveProgress = progress[card.word.id] ?? defaultProgress();
   const answered = card.isCorrect !== null;
 
-  const applyAnswer = (correct: boolean, selectedChoice: WordEntry | null) => {
+  const applyAnswer = (
+    correct: boolean,
+    selectedChoice: WordEntry | null,
+    revealed = false,
+  ) => {
     const activeWordId = card.word.id;
     const currentWordProgress = progress[activeWordId] ?? defaultProgress();
     const updatedWordProgress = recordAnswer(currentWordProgress, correct);
@@ -466,6 +472,7 @@ export function PracticeScreen() {
             selectedChoiceId: selectedChoice?.id ?? null,
             demotedChoice,
             isCorrect: correct,
+            answerRevealed: revealed,
           }
         : null,
     }));
@@ -537,6 +544,14 @@ export function PracticeScreen() {
         ? { ...prev, card: { ...prev.card, useTypingFallback: true } }
         : prev,
     );
+  };
+
+  const handleRevealAnswer = () => {
+    if (answered) {
+      return;
+    }
+    void speakJapaneseWord(card.word);
+    applyAnswer(false, null, true);
   };
 
   const advanceToNextCard = (currentProgress: Record<string, WordProgress>) => {
@@ -849,6 +864,7 @@ export function PracticeScreen() {
                   }
                   onResult={handleSpeechResult}
                   onFallbackToTyping={handleFallbackToTyping}
+                  onRevealAnswer={handleRevealAnswer}
                 />
               ) : (
                 <View testID="feedback-card" style={styles.feedbackCard}>
@@ -859,9 +875,13 @@ export function PracticeScreen() {
                       card.isCorrect ? styles.feedbackCorrect : styles.feedbackWrong,
                     ]}
                   >
-                    {card.isCorrect ? 'Correct!' : 'Incorrect'}
+                    {card.isCorrect
+                      ? 'Correct!'
+                      : card.answerRevealed
+                        ? 'Answer revealed'
+                        : 'Incorrect'}
                   </Text>
-                  {card.heardTranscript.length > 0 && (
+                  {!card.answerRevealed && card.heardTranscript.length > 0 && (
                     <Text
                       testID="feedback-heard-transcript"
                       style={styles.heardTranscriptText}
@@ -873,7 +893,9 @@ export function PracticeScreen() {
                     <JapaneseWord word={card.word} showFurigana={showFurigana} />
                     <Text style={styles.feedbackSubtext}>{card.word.romaji}</Text>
                   </View>
-                  {!card.isCorrect && card.heardTranscript.length > 0 && (
+                  {!card.isCorrect &&
+                    !card.answerRevealed &&
+                    card.heardTranscript.length > 0 && (
                     <View
                       testID="feedback-diff-box"
                       collapsable={false}
@@ -1020,18 +1042,31 @@ export function PracticeScreen() {
               </View>
 
               {!answered ? (
-                <Pressable
-                  testID="romaji-check-button"
-                  style={({ pressed }) => [
-                    styles.primaryButton,
-                    !card.romajiInput.trim() && styles.buttonDisabled,
-                    pressed && card.romajiInput.trim() && styles.pressed,
-                  ]}
-                  disabled={!card.romajiInput.trim()}
-                  onPress={handleSubmitRomaji}
-                >
-                  <Text style={styles.primaryButtonText}>Check</Text>
-                </Pressable>
+                <View style={styles.typingActions}>
+                  <Pressable
+                    testID="romaji-check-button"
+                    style={({ pressed }) => [
+                      styles.primaryButton,
+                      !card.romajiInput.trim() && styles.buttonDisabled,
+                      pressed && card.romajiInput.trim() && styles.pressed,
+                    ]}
+                    disabled={!card.romajiInput.trim()}
+                    onPress={handleSubmitRomaji}
+                  >
+                    <Text style={styles.primaryButtonText}>Check</Text>
+                  </Pressable>
+                  <Pressable
+                    testID="reveal-answer-button"
+                    style={({ pressed }) => [
+                      styles.revealButton,
+                      pressed && styles.pressed,
+                    ]}
+                    onPress={handleRevealAnswer}
+                    accessibilityRole="button"
+                  >
+                    <Text style={styles.revealButtonText}>Show answer</Text>
+                  </Pressable>
+                </View>
               ) : (
                 <View testID="feedback-card" style={styles.feedbackCard}>
                   <Text
@@ -1041,13 +1076,17 @@ export function PracticeScreen() {
                       card.isCorrect ? styles.feedbackCorrect : styles.feedbackWrong,
                     ]}
                   >
-                    {card.isCorrect ? 'Correct!' : 'Incorrect'}
+                    {card.isCorrect
+                      ? 'Correct!'
+                      : card.answerRevealed
+                        ? 'Answer revealed'
+                        : 'Incorrect'}
                   </Text>
                   <View style={styles.feedbackWord}>
                     <JapaneseWord word={card.word} showFurigana={showFurigana} />
                     <Text style={styles.feedbackSubtext}>{card.word.romaji}</Text>
                   </View>
-                  {!card.isCorrect && (
+                  {!card.isCorrect && !card.answerRevealed && (
                     <View
                       testID="feedback-diff-box"
                       collapsable={false}
@@ -1353,6 +1392,22 @@ const styles = StyleSheet.create({
   secondaryButtonText: {
     color: '#1d4ed8',
     fontSize: 16,
+    fontWeight: '600',
+  },
+  typingActions: {
+    gap: 10,
+  },
+  revealButton: {
+    backgroundColor: 'transparent',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  revealButtonText: {
+    color: '#6b7280',
+    fontSize: 14,
     fontWeight: '600',
   },
   feedbackCard: {

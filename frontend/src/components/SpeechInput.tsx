@@ -24,6 +24,7 @@ interface SpeechInputProps {
   formatTranscript?: (candidates: string[]) => string;
   onResult: (primaryTranscript: string, candidates: string[]) => void;
   onFallbackToTyping: () => void;
+  onRevealAnswer?: () => void;
 }
 
 function buildPartialReading(expectedReading?: string): string {
@@ -48,6 +49,7 @@ function NativeSpeechInput({
   formatTranscript,
   onResult,
   onFallbackToTyping,
+  onRevealAnswer,
 }: NativeSpeechInputProps) {
   const { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } = pkg;
   const [listening, setListening] = useState(false);
@@ -138,6 +140,19 @@ function NativeSpeechInput({
     onFallbackToTyping();
   };
 
+  const handleRevealAnswer = () => {
+    if (disabled || submittedRef.current) {
+      return;
+    }
+    submittedRef.current = true;
+    if (listeningRef.current) {
+      ExpoSpeechRecognitionModule.stop();
+      listeningRef.current = false;
+      setListening(false);
+    }
+    onRevealAnswer?.();
+  };
+
   const handleSimulatedSpeech = (spoken: string) => {
     if (disabled || submittedRef.current) {
       return;
@@ -204,6 +219,22 @@ function NativeSpeechInput({
           Can't speak now (type instead)
         </Text>
       </Pressable>
+
+      {onRevealAnswer && (
+        <Pressable
+          testID="reveal-answer-button"
+          style={({ pressed }) => [
+            styles.revealButton,
+            disabled && styles.buttonDisabled,
+            pressed && !disabled && styles.pressed,
+          ]}
+          disabled={disabled}
+          onPress={handleRevealAnswer}
+          accessibilityRole="button"
+        >
+          <Text style={styles.revealButtonText}>Show answer</Text>
+        </Pressable>
+      )}
 
       {IS_E2E_ENABLED && expectedReading && (
         <View style={styles.e2eRow}>
@@ -276,6 +307,22 @@ export function SpeechInput(props: SpeechInputProps) {
           Can't speak now (type instead)
         </Text>
       </Pressable>
+
+      {props.onRevealAnswer && (
+        <Pressable
+          testID="reveal-answer-button"
+          style={({ pressed }) => [
+            styles.revealButton,
+            props.disabled && styles.buttonDisabled,
+            pressed && !props.disabled && styles.pressed,
+          ]}
+          disabled={props.disabled}
+          onPress={props.onRevealAnswer}
+          accessibilityRole="button"
+        >
+          <Text style={styles.revealButtonText}>Show answer</Text>
+        </Pressable>
+      )}
 
       {IS_E2E_ENABLED && props.expectedReading && (
         <View style={styles.e2eRow}>
@@ -360,6 +407,19 @@ const styles = StyleSheet.create({
   },
   fallbackButtonText: {
     color: '#4b5563',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  revealButton: {
+    backgroundColor: 'transparent',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  revealButtonText: {
+    color: '#6b7280',
     fontSize: 14,
     fontWeight: '600',
   },
